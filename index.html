@@ -170,7 +170,7 @@ function planImport(parsed,meta,existing,ctx){
 
 
 /* ===== Supabase ===== */
-const APP_VERSION='02/11/2026, boletas de sindicatos, lector de recibos mejorado y anticipos de Ganancias por arrastre y tickets de la cooperativa, bandeja de archivos, buscador global y control de comprobantes';
+const APP_VERSION='01/12/2026, recibos de sueldo electrónicos de ARCA (servicio doméstico) en el lector de Sueldos, boletas de sindicatos, lector de recibos mejorado y anticipos de Ganancias por arrastre y tickets de la cooperativa, bandeja de archivos, buscador global y control de comprobantes';
 const SUPABASE_URL='https://tugdqcoxcpsiynlvnqdu.supabase.co';
 const SUPABASE_KEY='sb_publishable_2-96VeZrsNNftRXkzA1l_A_YG7ThJrL'; // clave pública: los permisos los da la base (RLS)
 const sb=(typeof supabase!=='undefined')?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
@@ -1948,6 +1948,46 @@ function sueNombreLinea(t,lineas,P){
   }
   return false;
 }
+/** Recibo de sueldo electrónico de ARCA (formato nuevo, Ley 27.802): bloques "Datos del empleador" y "Datos del trabajador". Si la página tiene ese formato completa P y devuelve true; si no, no toca nada. */
+function sueArcaPagina(lineas,t,P){
+  if(!/Datos del empleador/i.test(t)||!/Datos del trabajador/i.test(t)||!/Recibo de sueldo/i.test(t))return false;
+  const L=lineas.map(x=>String(x)),IT=Array.isArray(lineas.items)&&lineas.items.length?lineas.items:null;
+  const ix=rx=>L.findIndex(x=>rx.test(x)),iE=ix(/^Datos del empleador/i),iT=ix(/^Datos del trabajador/i),iP=ix(/^Datos del per[ií]odo/i);
+  if(iE<0||iT<=iE)return false;
+  const reCu=/^(\d{2})-?(\d{8})-?(\d)(?:\s+(.*))?$/;
+  const bus=(a,b)=>{for(let i=a;i<b;i++){const m=L[i].match(reCu);if(m)return {cu:m[1]+m[2]+m[3],resto:(m[4]||'').trim()}}return null};
+  const e=bus(iE+1,iT),w=bus(iT+1,iP>iT?iP:L.length);
+  if(!e||!w)return false;
+  let nomE=e.resto,nomT=w.resto,fIni=null,osoc=null;
+  if(IT){
+    /* Con las posiciones del texto se separan las columnas (nombre / domicilio / fecha / obra social) sin mezclarlas. */
+    const esCu=(i,cu)=>/^\d{2}-?\d{8}-?\d$/.test(i.s)&&i.s.replace(/\D/g,'')===cu,hx=rx=>IT.find(i=>rx.test(i.s));
+    const cE=IT.find(i=>esCu(i,e.cu)),cW=IT.find(i=>esCu(i,w.cu)),hDom=hx(/^Domicilio laboral/i),hFec=hx(/^Fecha de inicio/i),hOs=hx(/^Obra social/i),hPer=hx(/^Datos del per[ií]odo/i);
+    const fila=(c,xMax)=>IT.filter(i=>Math.abs(i.y-c.y)<2.5&&i.x>c.x+1&&i.x<xMax-1).sort((a,b)=>a.x-b.x).map(i=>i.s).join(' ').replace(/\s+/g,' ').trim();
+    if(cE&&hDom){const n=fila(cE,hDom.x);if(n)nomE=n}
+    if(cW&&hFec){const n=fila(cW,hFec.x);if(n)nomT=n;const f=IT.find(i=>Math.abs(i.y-cW.y)<2.5&&i.x>=hFec.x-1&&i.x<(hOs?hOs.x-1:1e9)&&/^\d{2}\/\d{2}\/\d{4}$/.test(i.s));if(f)fIni=f.s}
+    if(hOs&&hPer){const o=IT.filter(i=>i.x>=hOs.x-1&&i.y<hOs.y-1&&i.y>hPer.y+1).sort((a,b)=>b.y-a.y||a.x-b.x).map(i=>i.s).join(' ').replace(/\s+/g,' ').trim();if(o)osoc=o}
+  }
+  const wm=nomT.match(/^(.+?)\s+(\d{2}\/\d{2}\/\d{4})\s*$/);if(wm){nomT=wm[1].trim();fIni=fIni||wm[2]}
+  P.arca=true;P.cab=true;P.cuit=e.cu;P.cuil=w.cu;P.empleador=nomE||null;P.nombre=nomT||null;P.ingreso=fIni;P.osocial=osoc;
+  const sig=rx=>{const i=ix(rx);return i>=0&&i+1<L.length?L[i+1]:null},gr=rx=>{const m=t.match(rx);return m?m[1]:null};
+  /* Período: se toma del rango de fechas y, si falta, del texto "período noviembre 2026" */
+  const pf=t.match(/Datos del per[ií]odo\s+(\d{2})\/(\d{2})\/(\d{4})/i),pt=t.match(/Liquidaci[oó]n correspondiente al per[ií]odo\s+([A-Za-zÁÉÍÓÚáéíóúÑñ]+)\s+(20\d\d)/i);
+  if(pf){P.mes=SUE_MES_LISTA[Number(pf[2])-1]||null;P.anio=pf[3]}
+  if(!P.mes&&pt){P.mes=sueMesAprox(pt[1]);P.anio=pt[2]}
+  const mod=sig(/^Modalidad de liquidaci[oó]n/i);
+  P.tipoTxt=((mod&&!/^N[uú]mero de comprobante/i.test(mod)?mod:'')+' '+(pt?pt[0]:'')).trim();
+  const cp=sig(/^Categor[ií]a profesional/i);
+  if(cp){const m=cp.match(/^(.+?)\s+((?:Con|Sin)\s+retiro\b.*)$/i);P.cargo=(m?m[1]:cp).trim()||null;P.modalidadPrest=m?m[2].trim():null}
+  const cr=sig(/^Condici[oó]n registrada/i);
+  if(cr){const m=cr.match(/^(.+?)\s+((?:Menos de|M[aá]s de|De)\s.*|\d.*)$/i);P.horasSem=m?m[2].trim():null}
+  const th=sig(/^Total de horas trabajadas/i);P.horasMes=th&&/^\d+([.,]\d+)?\s*h/i.test(th.trim())?th.trim():null;
+  P.neto=gr(/^Total\s+\$\s*([\d.]+,\d{2})/m);P.rem=gr(/^Remuneraci[oó]n\s+\$\s*([\d.]+,\d{2})/m);
+  const nr=(sig(/^N[uú]mero de Recibo/i)||'').split(/\s+/)[0];P.nroRec=/^\d{10,}$/.test(nr)?nr:null;
+  const co=t.match(/(Original|Duplicado) para el (Trabajador|Empleador)/i);P.copia=co?co[1]:null;
+  P.dom=!!(P.horasSem||/retiro/i.test(P.modalidadPrest||'')||/tareas generales|caser|asistencia|cuidado de personas|conductor|tareas espec[ií]ficas|supervis/i.test(P.cargo||''));
+  return true;
+}
 /** Lee los datos de una página de recibo a partir de sus renglones de texto. */
 function sueMultiPagina(lineas,n){
   const t=lineas.join('\n'),P={n,texto:t};
@@ -1961,6 +2001,7 @@ function sueMultiPagina(lineas,n){
   if(ing){P.ingreso=ing[2];P.cargo=(ing[4]||'').trim()||null}
   const ne=t.match(/SUELDO NETO\s+([\d.]+,\d{2})/i);P.neto=ne?ne[1]:null;
   const co=t.match(/\((Original|Duplicado)\)/i);P.copia=co?co[1]:null;
+  if(!P.cab)sueArcaPagina(lineas,t,P);
   return P;
 }
 /** Lee los datos de una página de VEP de ARCA (volante electrónico de pago). */
@@ -2009,10 +2050,11 @@ function sueMultiAnalizar(pags){
     if(!g){R.sinId.push(P.n);continue}
     g.pags.push(P.n);ultG=g;
     g.nombre=g.nombre||P.nombre||null;g.legajo=g.legajo||P.legajo||null;g.ingreso=g.ingreso||P.ingreso||null;g.cargo=g.cargo||P.cargo||null;g.neto=g.neto||P.neto||null;
+    if(P.arca){g.arca=true;g.dom=!!P.dom;g.horasSem=g.horasSem||P.horasSem||null;g.horasMes=g.horasMes||P.horasMes||null;g.modalidad=g.modalidad||P.modalidadPrest||null;g.osocial=g.osocial||P.osocial||null;g.nroRec=g.nroRec||P.nroRec||null}
     if(E&&P.cab){if(P.empleador&&!E.razon)E.razon=P.empleador;if(P.tipoTxt&&!E.tipoTxt)E.tipoTxt=P.tipoTxt;if(P.mes){const per=P.anio+'-'+String(MESES.indexOf(P.mes==='setiembre'?'septiembre':P.mes)+1).padStart(2,'0');E.pers[per]=(E.pers[per]||0)+1}}
   }
   R.emps.forEach(E=>{
-    E.grupos.forEach(g=>g.pags.sort((a,b)=>a-b));
+    E.grupos.forEach(g=>g.pags.sort((a,b)=>a-b));E.dom=E.grupos.length>0&&E.grupos.every(g=>g.dom);
     const top=Object.entries(E.pers).sort((a,b)=>b[1]-a[1])[0];E.per=top?top[0]:workPeriod();
     E.tipo=/aguinaldo|s\.?a\.?c\b/i.test(E.tipoTxt)?'SAC (aguinaldo)':/vacaciones/i.test(E.tipoTxt)?'Vacaciones':'Mensual';
     E.aviso=Object.keys(E.pers).length>1?'Los recibos de este empleador son de períodos distintos: se propone el más frecuente. Revisalo antes de confirmar.':null;
@@ -2150,7 +2192,7 @@ async function sueMultiConfirmar(){
     else if(it.kind==='boleta')it.res.boletas.forEach(B=>{if(!B.omitir&&B.cuit)tb.push({it,B})});
     else it.res.emps.forEach(E=>{if(!E.omitir)tr.push({it,E})})});
   if(!tr.length&&!tv.length&&!tb.length){flash('No hay nada para cargar: todo está omitido.','warn');return draw()}
-  const mal=[],porEmpl=[],nuevosEmpl=[],vepOk=[],bolOk=[],avisos=[],todosOk=[],todosMal=[],omit=[];let ok=0,creados=0,ult=null;
+  const mal=[],porEmpl=[],nuevosEmpl=[],vepOk=[],bolOk=[],avisos=[],avisosR=[],todosOk=[],todosMal=[],omit=[];let ok=0,creados=0,ult=null;
   const total=tr.reduce((a,t)=>a+t.E.grupos.length,0)+tv.length+tb.length,srcs=new Map();
   M.fase='guardando';M.prog=0;M.total=total;draw();
   try{
@@ -2160,7 +2202,7 @@ async function sueMultiConfirmar(){
       const etqE=(k&&k.razon_social)||E.razon||cuitF(E.cuit);
       try{
         if(!k){
-          const {data,error}=await sb.from('clients').insert({razon_social:E.razon||('Empleador '+cuitF(E.cuit)),cuit:E.cuit,impuestos:[SUE_IMP.dependencia],solo_sueldos:true}).select('id').single();
+          const {data,error}=await sb.from('clients').insert({razon_social:E.razon||('Empleador '+cuitF(E.cuit)),cuit:E.cuit,impuestos:[...new Set(E.grupos.map(g=>g.dom?SUE_IMP.domestico:SUE_IMP.dependencia))],solo_sueldos:true}).select('id').single();
           if(error)throw ((error.code==='23505')?new Error('ya existe un cliente con ese CUIT que no podés ver desde este perfil (pedile al estudio que lo habilite en Sueldos)'):error);
           nuevosEmpl.push(E.razon||cuitF(E.cuit));await loadClients();await loadSueldosAll();k=sueCli(data.id)||{id:data.id,razon_social:E.razon};
         }
@@ -2172,8 +2214,8 @@ async function sueMultiConfirmar(){
             if(e&&!E.reemplazar&&ui.sdAll.pay.some(p=>p.employee_id===e.id&&p.periodo.slice(0,7)===E.per&&p.tipo===E.tipo)){omit.push(etqE+': '+etq);M.prog++;draw();continue}
             if(!e){
               if(!g.nombre)throw new Error('no se pudo leer el nombre para crear al empleado');
-              const obs=['Legajo '+(g.legajo||'-'),g.ingreso?'Ingreso '+g.ingreso:null,'(cargado desde el PDF de recibos)'].filter(Boolean).join(' · ');
-              const r=await sb.from('employees').insert({client_id:k.id,nombre:sueTitulo(g.nombre),cuil:g.cuil,whatsapp:null,cargo:g.cargo||null,tipo:'dependencia',horas_semanales:null,observaciones:obs}).select('*').single();
+              const obs=(g.arca?[g.ingreso?'Inicio de actividad '+g.ingreso:null,g.horasSem?'Horas semanales: '+g.horasSem:null,g.horasMes?g.horasMes+' en el mes':null,g.modalidad||null,g.osocial?'Obra social: '+g.osocial:null,'(cargado desde el recibo electrónico de ARCA)']:['Legajo '+(g.legajo||'-'),g.ingreso?'Ingreso '+g.ingreso:null,'(cargado desde el PDF de recibos)']).filter(Boolean).join(' · ');
+              const r=await sb.from('employees').insert({client_id:k.id,nombre:sueTitulo(g.nombre),cuil:g.cuil,whatsapp:null,cargo:g.cargo||null,tipo:g.dom?'domestico':'dependencia',horas_semanales:null,observaciones:obs}).select('*').single();
               if(r.error)throw (/cuil_uniq|duplicate/i.test(r.error.message)?new Error('ya hay un empleado con ese CUIL'):r.error);
               e=r.data;creados++;ui.sdAll.emp.push(e);
             }else{
@@ -2185,6 +2227,9 @@ async function sueMultiConfirmar(){
             await sueGuardarPdf(k.id,e,file,E.per,E.tipo);ok++;okE++;
           }catch(x){mal.push(etqE+': '+etq+' ('+((x&&x.message)||x)+')')}
           M.prog++;draw();
+        }
+        if(okE>0&&E.grupos.some(g=>g.dom)&&!(k.impuestos||[]).includes(SUE_IMP.domestico)){
+          try{const r=await sb.from('clients').update({impuestos:[...new Set([...(k.impuestos||[]),SUE_IMP.domestico])]}).eq('id',k.id).select('id');avisosR.push((r.error||!r.data||!r.data.length)?`en ${etqE} tildá "Servicio doméstico" en la ficha para ver sus vencimientos`:`en ${etqE} se tildó "Servicio doméstico"`)}catch(x){avisosR.push(`en ${etqE} tildá "Servicio doméstico" en la ficha para ver sus vencimientos`)}
         }
         if(E.todos!==false&&okE>0){
           /* El archivo con todos los recibos juntos (para mandárselo completo al empleador) se guarda además de los individuales. */
@@ -2247,7 +2292,7 @@ async function sueMultiConfirmar(){
     if(ult){ui.sueCfg=ui.sueCfg||{periodo:ult.per,tipo:ult.tipo,horas:24,msg:MSG_REC,editEmp:null};ui.sueCfg.periodo=ult.per;ui.sueCfg.tipo=ult.tipo;setSd(ult.k.id)}
     ui.sueMulti=null;sueMultiBufs.clear();
     const partes=[];
-    if(tr.length)partes.push(`Se cargaron ${ok} de ${tr.reduce((a,t)=>a+t.E.grupos.length,0)} recibo(s): ${porEmpl.join(', ')}.${creados?` Se crearon ${creados} empleado(s) nuevo(s).`:''}${nuevosEmpl.length?' Empleadores que no existían (creados como "solo Sueldos"): '+nuevosEmpl.join(', ')+'.':''}${todosOk.length?' Archivo con todos los recibos guardado: '+todosOk.join(', ')+'.':''}${todosMal.length?' No se pudo guardar el archivo con todos los recibos: '+todosMal.join('; ')+'.':''}`);
+    if(tr.length)partes.push(`Se cargaron ${ok} de ${tr.reduce((a,t)=>a+t.E.grupos.length,0)} recibo(s): ${porEmpl.join(', ')}.${creados?` Se crearon ${creados} empleado(s) nuevo(s).`:''}${nuevosEmpl.length?' Empleadores que no existían (creados como "solo Sueldos"): '+nuevosEmpl.join(', ')+'.':''}${todosOk.length?' Archivo con todos los recibos guardado: '+todosOk.join(', ')+'.':''}${todosMal.length?' No se pudo guardar el archivo con todos los recibos: '+todosMal.join('; ')+'.':''}${avisosR.length?' Ojo: '+avisosR.join('; ')+'.':''}`);
     if(tv.length)partes.push(`VEP cargados: ${vepOk.length} de ${tv.length}${vepOk.length?' ('+vepOk.join('; ')+')':''}.${avisos.length?' Ojo: '+avisos.join('; ')+'.':''}`);
     if(tb.length)partes.push(`Boletas cargadas: ${bolOk.length} de ${tb.length}${bolOk.length?' ('+bolOk.join('; ')+')':''}.`);
     if(omit.length)partes.push('Ya estaban cargados y se omitieron: '+omit.join('; ')+'. Para reemplazarlos marcá "Reemplazar" en la vista previa.');
@@ -2276,7 +2321,7 @@ function sueMultiPrevHtml(M){
       const P=sueMultiPrev(E),k=P.k,n=P.filas.filter(f=>!f.sinNombre&&(!f.reemplaza||E.reemplazar)).length,dups=P.filas.filter(f=>f.reemplaza).length;if(!E.omitir)nRec+=n;
       const lista=P.filas.map(f=>{
         const est=f.accion==='existe'?'<span class="tag" style="background:var(--grn);color:var(--grnt)">Ya existe</span>':f.accion==='reactiva'?'<span class="tag" style="background:var(--amb);color:var(--ambt)">Estaba de baja: se reactiva</span>':f.sinNombre?'<span class="tag" style="background:var(--red);color:var(--redt)">No se leyó el nombre</span>':'<span class="tag" style="background:var(--blu);color:var(--blut)">Se creará</span>';
-        return `<tr><td>${esc(f.g.nombre?sueTitulo(f.g.nombre):'(sin nombre)')}<span class="s">${f.g.legajo?'Legajo '+esc(f.g.legajo):''}${f.g.neto?' · Neto $ '+esc(f.g.neto):''}</span></td><td>${cuitF(f.g.cuil)}</td><td>${esc(f.g.cargo||'')}</td><td>${f.g.pags.join(', ')}</td><td>${est}${f.reemplaza?(E.reemplazar?'<span class="tag" style="background:var(--amb);color:var(--ambt)">Ya cargado: se reemplaza</span>':'<span class="tag" style="background:var(--amb);color:var(--ambt)">Ya estaba cargado: se omite</span>'):''}</td></tr>`}).join('');
+        return `<tr><td>${esc(f.g.nombre?sueTitulo(f.g.nombre):'(sin nombre)')}<span class="s">${f.g.legajo?'Legajo '+esc(f.g.legajo):''}${f.g.neto?' · '+(f.g.arca?'Total':'Neto')+' $ '+esc(f.g.neto):''}</span></td><td>${cuitF(f.g.cuil)}</td><td>${esc(f.g.cargo||'')}${f.g.dom?`<span class="s">Servicio doméstico${f.g.horasSem?' · '+esc(f.g.horasSem):''}${f.g.horasMes?' · '+esc(f.g.horasMes)+' en el mes':''}</span>`:''}</td><td>${f.g.pags.join(', ')}</td><td>${est}${f.reemplaza?(E.reemplazar?'<span class="tag" style="background:var(--amb);color:var(--ambt)">Ya cargado: se reemplaza</span>':'<span class="tag" style="background:var(--amb);color:var(--ambt)">Ya estaba cargado: se omite</span>'):''}</td></tr>`}).join('');
       return `<div class="card" style="margin:8px 0;${E.omitir?'opacity:.55':''}"><div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><b>${esc(k?k.razon_social:(E.razon||'(sin nombre)'))}</b><span class="s">CUIT ${cuitF(E.cuit)}</span>${k?'<span class="tag" style="background:var(--grn);color:var(--grnt)">Empleador cargado</span>':'<span class="tag" style="background:var(--amb);color:var(--ambt)">No está cargado: se creará como solo Sueldos</span>'}<label class="row" style="gap:5px;align-items:center;margin-left:auto"><input type="checkbox" ${E.omitir?'checked':''} onchange="sueMultiSet(${i},${j},'omitir',this.checked)"> No cargar este empleador</label></div>
        ${E.aviso?`<div class="msg warn" style="margin-top:6px">${esc(E.aviso)}</div>`:''}
        ${dups?`<div class="msg warn" style="margin-top:6px"><b>${dups} de ${P.filas.length}</b> recibo(s) de este período y tipo ya estaban cargados.${E.reemplazar?' Se van a reemplazar.':' Se van a omitir.'} <label class="row" style="gap:5px;align-items:center;display:inline-flex"><input type="checkbox" ${E.reemplazar?'checked':''} onchange="sueMultiSet(${i},${j},'reemplazar',this.checked)"> Reemplazar los que ya estaban cargados</label></div>`:''}
