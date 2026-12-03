@@ -170,7 +170,7 @@ function planImport(parsed,meta,existing,ctx){
 
 
 /* ===== Supabase ===== */
-const APP_VERSION='03/12/2026, facturas sueltas: archivos sin extensión y varias alícuotas de IVA, recibos de sueldo electrónicos de ARCA (servicio doméstico) en el lector de Sueldos, boletas de sindicatos, lector de recibos mejorado y anticipos de Ganancias por arrastre y tickets de la cooperativa, bandeja de archivos, buscador global y control de comprobantes';
+const APP_VERSION='03/12/2026, facturas sueltas: archivos sin extensión y alícuotas de IVA discriminadas por separado, recibos de sueldo electrónicos de ARCA (servicio doméstico) en el lector de Sueldos, boletas de sindicatos, lector de recibos mejorado y anticipos de Ganancias por arrastre y tickets de la cooperativa, bandeja de archivos, buscador global y control de comprobantes';
 const SUPABASE_URL='https://tugdqcoxcpsiynlvnqdu.supabase.co';
 const SUPABASE_KEY='sb_publishable_2-96VeZrsNNftRXkzA1l_A_YG7ThJrL'; // clave pública: los permisos los da la base (RLS)
 const sb=(typeof supabase!=='undefined')?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
@@ -4491,11 +4491,11 @@ function cmpResolver(T,N,tasasTexto){
   for(const n of N){if(n>=T-0.005||n<T/1.5)continue;
     for(const r of R){const iva=cmpR2(n*r/100);if(iva<=0||!has(iva,6))continue;const o=cmpR2(T-n-iva);if(o<-0.03)continue;
       const sc=(Math.abs(o)<=0.03?3:has(o,2)?2:has(cmpR2(T-iva),2)?2:0);if(!sc)continue;uno.push({neto:n,iva:Math.abs(o)<=0.03?cmpR2(T-n):iva,otros:Math.abs(o)<=0.03?0:Math.max(0,o),r,sc:sc+(pref(r)?1:0)+(Math.abs(cmpR2(T-n)-iva)<=0.03?0:0)})}}
-  if(uno.length){uno.sort((a,b)=>b.sc-a.sc||b.neto-a.neto);return {neto:uno[0].neto,iva:uno[0].iva,otros:uno[0].otros,tasas:[uno[0].r]}}
+  if(uno.length){uno.sort((a,b)=>b.sc-a.sc||b.neto-a.neto);return {neto:uno[0].neto,iva:uno[0].iva,otros:uno[0].otros,tasas:[uno[0].r],porTasa:[{tasa:uno[0].r,neto:uno[0].neto,iva:uno[0].iva}]}}
   const dos=[],M=N.filter(n=>n<T);
   for(let i=0;i<M.length;i++)for(let j=i+1;j<M.length;j++)for(const r1 of R)for(const r2 of R){if(r1===r2)continue;
     const n1=M[i],n2=M[j],i1=cmpR2(n1*r1/100),i2=cmpR2(n2*r2/100);if(!has(i1,6)||!has(i2,6))continue;
-    const o=cmpR2(T-n1-n2-i1-i2);if(o<-0.03)continue;if(Math.abs(o)<=0.03||has(o,2))dos.push({neto:cmpR2(n1+n2),iva:cmpR2(i1+i2),otros:Math.abs(o)<=0.03?0:o,tasas:[r1,r2],sc:Math.abs(o)<=0.03?2:1})}
+    const o=cmpR2(T-n1-n2-i1-i2);if(o<-0.03)continue;if(Math.abs(o)<=0.03||has(o,2))dos.push({neto:cmpR2(n1+n2),iva:cmpR2(i1+i2),otros:Math.abs(o)<=0.03?0:o,tasas:[r1,r2],porTasa:[{tasa:r1,neto:n1,iva:i1},{tasa:r2,neto:n2,iva:i2}].sort((a,b)=>b.tasa-a.tasa),sc:Math.abs(o)<=0.03?2:1})}
   if(dos.length){dos.sort((a,b)=>b.sc-a.sc||b.neto-a.neto);return dos[0]}
   return null;
 }
@@ -4509,10 +4509,13 @@ function cmpDesglose(txt,T){
   const mx=rx=>{let v=null;for(const m of t.matchAll(rx)){const x=cmpNum(m[1]);if(x!==null&&(v===null||x>v))v=x}return v};
   const otros=mx(/Importe\s+Otros\s+Tributos\s*:?\s*\$?\s*(-?[\d.,]*\d)/gi)||0,nog=mx(/(?:Importe\s+)?(?:Neto\s+)?No\s+Gravado\s*:?\s*\$?\s*(-?[\d.,]*\d)/gi)||0,exe=mx(/Importe\s+Exento\s*:?\s*\$?\s*(-?[\d.,]*\d)/gi)||0;
   if(neto===null||!(neto>0))return null;
-  const porTasa=[...iv].map(([tasa,v])=>({tasa,iva:v})).sort((a,b)=>b.tasa-a.tasa),iva=cmpR2(porTasa.reduce((a,x)=>a+x.iva,0));
+  const pos=[...iv].filter(([r,v])=>v>0&&r>0).map(([tasa,v])=>({tasa,iva:v,neto:ne.has(tasa)?ne.get(tasa):cmpR2(v/(tasa/100))})).sort((a,b)=>b.tasa-a.tasa),iva=cmpR2([...iv.values()].reduce((a,x)=>a+x,0));
   if(iva<0||iva>neto*0.3)return null;
   if(Math.abs(cmpR2(neto+iva+otros+nog+exe)-T)>0.06)return null;
-  return {neto,iva,otros,nog,exe,tasas:porTasa.filter(x=>x.iva>0).map(x=>x.tasa),porTasa};
+  /* el neto de cada alícuota tiene que sumar el neto gravado total: la diferencia de centavos va a la más grande; si sobra neto y hay IVA 0%, es de esa alícuota */
+  const porTasa=pos.map(x=>({...x})),dif=cmpR2(neto-porTasa.reduce((a,x)=>a+x.neto,0));
+  if(porTasa.length){if(Math.abs(dif)<=1){if(dif)porTasa.reduce((m,x)=>x.neto>m.neto?x:m,porTasa[0]).neto=cmpR2(porTasa.reduce((m,x)=>x.neto>m.neto?x:m,porTasa[0]).neto+dif)}else if(dif>1&&iv.has(0))porTasa.push({tasa:0,neto:dif,iva:0})}
+  return {neto,iva,otros,nog,exe,tasas:pos.map(x=>x.tasa),porTasa};
 }
 const CMP_CODIGOS=new Set([1,2,3,4,5,6,7,8,9,10,11,12,13,15,34,35,39,40,41,49,51,52,53,54,60,61,63,64,81,82,83,88,91,201,202,203,206,207,208]);
 /** Código ARCA del comprobante a partir del texto ("FACTURA A", "COD. 006", "Nota Debito Int. A"). */
@@ -4577,9 +4580,9 @@ function cmpExtraer(txt,qr,clientes){
     const tipo=d.tipo,sinIva=[11,12,13,15,6,7,8,82,83,81].includes(tipo)&&![81].includes(tipo);
     const dg=sinIva?null:cmpDesglose(txt,T),s=sinIva?null:(dg||cmpResolver(T,N,tasas));
     if(s){d.neto=s.neto;d.iva=s.iva;d.otros=s.otros||0;d.tasas=s.tasas;
-      if(s.nog)d.nog=s.nog;if(s.exe)d.exe=s.exe;if(dg)d.porTasa=dg.porTasa;
-      const tz=dg?dg.porTasa.filter(x=>x.iva>0).map(x=>x.tasa):(s.tasas||[]);
-      if(tz.length>1)av.push(`Tiene más de una alícuota de IVA (${tz.map(x=>String(x).replace('.',',')+'%').join(' y ')}): se cargó el IVA sumado de todas.`);
+      if(s.nog)d.nog=s.nog;if(s.exe)d.exe=s.exe;if(s.porTasa)d.porTasa=s.porTasa;
+      const pt=(s.porTasa||[]).filter(x=>x.iva>0);
+      if(pt.length>1)av.push(`Tiene más de una alícuota de IVA: ${pt.map(x=>`${String(x.tasa).replace('.',',')}% (neto ${money(x.neto)}, IVA ${money(x.iva)})`).join(' y ')}. Se cargan discriminadas.`);
       if(s.nog||s.exe)av.push('Incluye importes no gravados o exentos.')}
     else if(tipo===11||tipo===12||tipo===13||tipo===15){d.neto=T;d.iva=0}
     else av.push('No se pudo repartir el neto, el IVA y los otros tributos con seguridad: completalos a mano (el total sí está verificado por el QR).');
@@ -4587,9 +4590,24 @@ function cmpExtraer(txt,qr,clientes){
   if(extranjera&&d.total!==null){
     d.orig={moneda:d.moneda,tipo_cambio:d.ctz,importe_total:d.total,neto_gravado:d.neto,iva:d.iva,otros_tributos:d.otros};
     for(const k of ['total','neto','iva','otros'])if(d[k]!==null&&d[k]!==undefined)d[k]=cmpR2(d[k]*d.ctz);
+    if(d.porTasa)d.porTasa=d.porTasa.map(x=>({tasa:x.tasa,neto:cmpR2(x.neto*d.ctz),iva:cmpR2(x.iva*d.ctz)}));
     av.push(`Moneda extranjera (${d.moneda}, cambio ${d.ctz}): los importes se guardaron en pesos.`);
   }
   return {d,av,cuitCli,cuits:hall};
+}
+/** Claves por alícuota con el mismo nombre que trae el Excel de ARCA ("Neto Grav. IVA 10,5%" / "IVA 10,5%"): de ahí arma las columnas el export de compras. Solo si suman el neto y el IVA del comprobante. */
+function cmpAlicRaw(pt,neto,iva){
+  const o={};if(!pt||!pt.length)return o;
+  const sn=pt.reduce((a,x)=>a+Number(x.neto||0),0),si=pt.reduce((a,x)=>a+Number(x.iva||0),0);
+  if(Math.abs(sn-Number(neto))>0.05||Math.abs(si-Number(iva))>0.05)return o;
+  for(const x of pt){if(!(x.neto||x.iva))continue;const k=String(x.tasa).replace('.',',')+'%';o['Neto Grav. IVA '+k]=cmpR2(x.neto);o['IVA '+k]=cmpR2(x.iva)}
+  return o;
+}
+/** Comprobante ya cargado, con más de una alícuota y sin el reparto por alícuota: devuelve las claves a agregar. */
+function cmpAlicFalta(it,v){
+  const pt=it.d&&it.d.porTasa;if(!pt||pt.filter(x=>x.iva>0).length<2)return null;
+  if(Object.keys(alicDeRaw(v.raw||{})).length)return null;
+  const a=cmpAlicRaw(pt,Number(v.neto_gravado),Number(v.iva));return Object.keys(a).length?a:null;
 }
 const CMP={items:null,fase:null,prog:'',busy:false};
 const cmpNombreTipo=c=>`${c} - ${tipoNombre(c)}`;
@@ -4655,7 +4673,7 @@ async function cmpLeer(files){
       if(!d.nombre){const nm=await cmpNombreProv(d.cuit);d.nombre=nm||cmpNombreTexto(L.texto)||''}
       await cmpClasificar(it);
       const k=x=>x.d&&[x.cid,x.d.cuit,x.d.tipo,x.d.pv,x.d.num].join('|');
-      if(['nuevo','marcar','adjuntar','yaTenia'].includes(it.estado)&&CMP.items.some(x=>k(x)===k(it)&&x.estado!=='err')){it.estado='rep';it.sel=false;it.motivo='Es el mismo comprobante que otro archivo de esta lista.'}
+      if(['nuevo','marcar','adjuntar','yaTenia','alicuotas'].includes(it.estado)&&CMP.items.some(x=>k(x)===k(it)&&x.estado!=='err')){it.estado='rep';it.sel=false;it.motivo='Es el mismo comprobante que otro archivo de esta lista.'}
     }catch(e){it.estado='err';it.error=e.message||String(e)}
     CMP.items.push(it);
     await new Promise(r=>setTimeout(r,0));
@@ -4683,14 +4701,15 @@ async function cmpClasificar(it){
   if(CMP_B.has(d.tipo)){it.estado='noB';it.motivo='Es un comprobante tipo B: no se carga.';return}
   if(!it.cid){it.estado='sinCliente';return}
   const ex=exentoMsg(it.cid);if(ex){it.estado='exento';it.motivo=ex;return}
-  const {data,error}=await sb.from('vouchers').select('id,doc_status,fecha,importe_total,raw,emisor_nombre,client_periods(periodo)').eq('client_id',it.cid).eq('emisor_cuit',d.cuit).eq('tipo_cmp',d.tipo).eq('punto_venta',d.pv).eq('numero',d.num).limit(2);
+  const {data,error}=await sb.from('vouchers').select('id,doc_status,fecha,importe_total,neto_gravado,iva,raw,emisor_nombre,client_periods(periodo)').eq('client_id',it.cid).eq('emisor_cuit',d.cuit).eq('tipo_cmp',d.tipo).eq('punto_venta',d.pv).eq('numero',d.num).limit(2);
   if(error){it.estado='err';it.error=errTxt(error);return}
   if(data&&data.length){
     const v=data[0];it.existe=v;
     if(v.fecha!==d.fecha)it.dif.push(`fecha: archivo ${fAR(d.fecha)} y ARCA ${fAR(v.fecha)}`);
     if(d.total!==null&&Math.abs(Number(v.importe_total)-d.total)>0.02)it.dif.push(`importe: archivo ${money(d.total)} y ARCA ${money(Number(v.importe_total))}`);
     if(v.doc_status==='no_recibida'||v.doc_status==='pendiente_revision'){it.estado='marcar';it.sel=!it.dif.length}
-    else{it.estado=(v.raw&&v.raw.archivo_path)?'yaTenia':'adjuntar';it.sel=it.estado==='adjuntar'&&!it.dif.length}
+    else{it.estado=(v.raw&&v.raw.archivo_path)?'yaTenia':'adjuntar';it.sel=it.estado==='adjuntar'&&!it.dif.length;
+      if(it.estado==='yaTenia'&&!it.dif.length&&cmpAlicFalta(it,v)){it.estado='alicuotas';it.sel=true}}
   }else{
     it.estado='nuevo';
     it.sel=cmpCompleto(it).length===0;
@@ -4704,7 +4723,7 @@ function cmpCompleto(it){
   else{const s=cmpR2(d.neto+d.iva+(d.otros||0)+(d.nog||0)+(d.exe||0));if(Math.abs(s-d.total)>0.06)f.push(`que cierren los importes (suman ${money(s)}, el total es ${money(d.total)})`)}
   return f;
 }
-const CMP_EST={nuevo:['Nuevo: se carga','grn'],marcar:['Ya cargado: se marca recibido (digital)','blu'],adjuntar:['Ya estaba recibido: se guarda el archivo','blu'],yaTenia:['Ya estaba recibido y con archivo','gry'],rep:['Repetido en la lista','amb'],noB:['Tipo B: no se carga','amb'],exento:['Cliente exento','amb'],sinCliente:['Falta elegir el cliente','amb'],err:['No se pudo leer','red']};
+const CMP_EST={alicuotas:['Ya cargado: se completan las alícuotas de IVA','blu'],nuevo:['Nuevo: se carga','grn'],marcar:['Ya cargado: se marca recibido (digital)','blu'],adjuntar:['Ya estaba recibido: se guarda el archivo','blu'],yaTenia:['Ya estaba recibido y con archivo','gry'],rep:['Repetido en la lista','amb'],noB:['Tipo B: no se carga','amb'],exento:['Cliente exento','amb'],sinCliente:['Falta elegir el cliente','amb'],err:['No se pudo leer','red']};
 function cmpDrop(e){e.preventDefault();const z=e.currentTarget;z.style.background='';z.style.borderColor='';cmpLeer(e.dataTransfer?e.dataTransfer.files:[])}
 function cmpZona(){
   return `<div ondragover="event.preventDefault();this.style.background='rgba(120,160,255,.14)';this.style.borderColor='var(--blut,#3b6fd4)'" ondragleave="this.style.background='';this.style.borderColor=''" ondrop="cmpDrop(event)" style="border:2px dashed var(--bd,#cbd5e1);border-radius:12px;padding:18px;text-align:center"><div><b>Arrastrá acá facturas en PDF o fotos</b> (todas juntas, de distintos clientes si hace falta)</div><div class="s" style="margin:4px 0 10px">Cada una se lee por su QR de ARCA y por su texto. Si ya está cargada se marca como recibida (digital); si no, se carga con todos sus datos. Los comprobantes tipo B no se cargan.</div>
@@ -4721,14 +4740,14 @@ function cmpCard(){
 function cmpHtml(){
   const L=CMP.items||[],cnt=k=>L.filter(x=>x.estado===k).length,sel=L.filter(x=>x.sel).length;
   const res=CMP.res?`<div class="msg ${CMP.res.k}" style="margin:10px 0">${CMP.res.t.map(esc).join('<br>')}</div>`:'';
-  const cab=`<div class="grid" style="margin:12px 0">${[['Para cargar',cnt('nuevo')],['Ya cargadas',cnt('marcar')+cnt('adjuntar')+cnt('yaTenia')],['A revisar',cnt('sinCliente')+L.filter(x=>x.estado==='nuevo'&&cmpCompleto(x).length).length],['No se cargan',cnt('noB')+cnt('exento')+cnt('err')]].map(([t,n])=>`<div class="card kpi"><b>${n}</b><span>${t}</span></div>`).join('')}</div>`;
+  const cab=`<div class="grid" style="margin:12px 0">${[['Para cargar',cnt('nuevo')],['Ya cargadas',cnt('marcar')+cnt('adjuntar')+cnt('yaTenia')+cnt('alicuotas')],['A revisar',cnt('sinCliente')+L.filter(x=>x.estado==='nuevo'&&cmpCompleto(x).length).length],['No se cargan',cnt('noB')+cnt('exento')+cnt('err')]].map(([t,n])=>`<div class="card kpi"><b>${n}</b><span>${t}</span></div>`).join('')}</div>`;
   if(!L.length)return res;
   return res+cab+`<div class="tw"><table><thead><tr><th></th><th>Archivo</th><th>Cliente</th><th>Comprobante</th><th>Proveedor</th><th>Neto</th><th>IVA</th><th>Otros</th><th>Total</th><th>Estado</th></tr></thead><tbody>`+L.map(cmpFila).join('')+`</tbody></table></div>
   <div class="row" style="margin-top:10px"><button class="b" id="cmpbtn" ${sel&&!ui.busy?'':'disabled'} onclick="cmpConfirmar()">Confirmar ${sel} comprobante${sel===1?'':'s'}</button><button class="g" onclick="cmpCancelar()">Limpiar</button></div>`;
 }
 function cmpFila(it){
   const e=CMP_EST[it.estado]||['',''],d=it.d;
-  const base=`<td><input type="checkbox" ${it.sel?'checked':''} ${['nuevo','marcar','adjuntar'].includes(it.estado)?'':'disabled'} onchange="cmpSel('${it.id}',this.checked)"></td><td style="max-width:170px;overflow-wrap:anywhere">${esc(it.nombre)}${it.fuente?`<div class="s">${esc(it.fuente)}</div>`:''}</td>`;
+  const base=`<td><input type="checkbox" ${it.sel?'checked':''} ${['nuevo','marcar','adjuntar','alicuotas'].includes(it.estado)?'':'disabled'} onchange="cmpSel('${it.id}',this.checked)"></td><td style="max-width:170px;overflow-wrap:anywhere">${esc(it.nombre)}${it.fuente?`<div class="s">${esc(it.fuente)}</div>`:''}</td>`;
   if(it.estado==='err')return `<tr>${base}<td colspan="8"><div class="msg err" style="margin:0">${esc(it.error||'No se pudo leer.')}</div></td><td><span class="tag">${e[0]}</span></td></tr>`;
   const cli=`<select onchange="cmpCliente('${it.id}',this.value)" style="max-width:170px"><option value="">Elegir cliente…</option>${ui.clients.filter(c=>c.active!==false).map(c=>`<option value="${c.id}" ${c.id===it.cid?'selected':''}>${esc(c.razon_social)}</option>`).join('')}</select>`;
   const ed=it.estado==='nuevo'||it.estado==='sinCliente';
@@ -4763,7 +4782,7 @@ async function cmpSubir(it){
 }
 async function cmpHash(it){try{return [...new Uint8Array(await crypto.subtle.digest('SHA-256',await (it.blob||it.file).arrayBuffer()))].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return null}}
 async function cmpConfirmar(){
-  if(ui.busy)return;const L=CMP.items.filter(x=>x.sel&&['nuevo','marcar','adjuntar'].includes(x.estado));if(!L.length)return;
+  if(ui.busy)return;const L=CMP.items.filter(x=>x.sel&&['nuevo','marcar','adjuntar','alicuotas'].includes(x.estado));if(!L.length)return;
   ui.busy=true;draw();const ok=[],mal=[];
   for(const it of L){
     const d=it.d,cli=ui.clients.find(c=>c.id===it.cid),rotulo=`${d.nombre||d.cuit} ${nroF(d.pv,d.num)}`;let path=null,batchId=null,vid=null;
@@ -4778,13 +4797,14 @@ async function cmpConfirmar(){
         const {data:b,error:e2}=await sb.from('import_batches').insert({client_id:it.cid,period_id:per.id,file_name:'Comprobante suelto: '+it.nombre,file_sha256:hash,imported_by:me.id,kind:'libro_iva',rows_read:1,rows_new:1,rows_duplicate:0,rows_rejected:0,errors:[]}).select('id').single();if(e2)throw e2;batchId=b.id;
         const ahora=new Date().toISOString(),raw={Tipo:cmpNombreTipo(d.tipo),fuente:'comprobante_suelto',lectura:it.fuente,archivo_path:path,archivo_nombre:it.nombre,qr_arca:!!it.qr};
         if(d.orig)raw._moneda_original={...d.orig,convertido_a_pesos:true};
-        if(d.porTasa&&d.porTasa.length)raw.iva_por_alicuota=d.porTasa.map(x=>({alicuota:x.tasa,iva:x.iva}));
+        Object.assign(raw,cmpAlicRaw(d.porTasa,d.neto,d.iva));
         const {data:v,error:e3}=await sb.from('vouchers').insert({client_id:it.cid,period_id:per.id,batch_id:batchId,fecha:d.fecha,tipo_cmp:d.tipo,punto_venta:d.pv,numero:d.num,emisor_cuit:d.cuit,emisor_nombre:d.nombre.trim(),moneda:d.moneda||'PES',tipo_cambio:d.ctz||1,importe_total:d.total,neto_gravado:d.neto,no_gravado:d.nog||0,exento:d.exe||0,otros_tributos:d.otros||0,iva:d.iva,raw,origen:'libro_iva',doc_status:'recibida_digital',proc_status:'pendiente',received_at:ahora,updated_by:me.id}).select('id').single();if(e3)throw e3;vid=v.id;
         const {error:e4}=await sb.from('document_receipts').insert({voucher_id:vid,method:'archivo',received_by:me.id,match_result:'comprobante_suelto_nuevo'});if(e4)throw e4;
         ok.push(`${cli?cli.razon_social+': ':''}${rotulo}, cargado (${money(d.total)})`);
       }else{
         const v=it.existe;let cambios={},hizo=[];
         if(!(v.raw&&v.raw.archivo_path)){path=await cmpSubir(it);cambios.raw={...(v.raw||{}),archivo_path:path,archivo_nombre:it.nombre,fuente_archivo:'comprobante_suelto'};hizo.push('archivo guardado')}
+        {const al=cmpAlicFalta(it,v);if(al){cambios.raw={...(cambios.raw||v.raw||{}),...al};hizo.push('alícuotas de IVA completadas')}}
         if(it.estado==='marcar'){cambios.doc_status='recibida_digital';cambios.received_at=new Date().toISOString();cambios.updated_by=me.id;hizo.push('marcado como recibido (digital)')}
         if(!Object.keys(cambios).length)throw new Error('no había nada para cambiar');
         let q=sb.from('vouchers').update(cambios).eq('id',v.id);if(it.estado==='marcar')q=q.in('doc_status',['no_recibida','pendiente_revision']);
