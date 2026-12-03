@@ -170,7 +170,7 @@ function planImport(parsed,meta,existing,ctx){
 
 
 /* ===== Supabase ===== */
-const APP_VERSION='01/12/2026, recibos de sueldo electrónicos de ARCA (servicio doméstico) en el lector de Sueldos, boletas de sindicatos, lector de recibos mejorado y anticipos de Ganancias por arrastre y tickets de la cooperativa, bandeja de archivos, buscador global y control de comprobantes';
+const APP_VERSION='03/12/2026, facturas sueltas: archivos sin extensión y varias alícuotas de IVA, recibos de sueldo electrónicos de ARCA (servicio doméstico) en el lector de Sueldos, boletas de sindicatos, lector de recibos mejorado y anticipos de Ganancias por arrastre y tickets de la cooperativa, bandeja de archivos, buscador global y control de comprobantes';
 const SUPABASE_URL='https://tugdqcoxcpsiynlvnqdu.supabase.co';
 const SUPABASE_KEY='sb_publishable_2-96VeZrsNNftRXkzA1l_A_YG7ThJrL'; // clave pública: los permisos los da la base (RLS)
 const sb=(typeof supabase!=='undefined')?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
@@ -4490,7 +4490,7 @@ function cmpResolver(T,N,tasasTexto){
   const uno=[];
   for(const n of N){if(n>=T-0.005||n<T/1.5)continue;
     for(const r of R){const iva=cmpR2(n*r/100);if(iva<=0||!has(iva,6))continue;const o=cmpR2(T-n-iva);if(o<-0.03)continue;
-      const sc=(Math.abs(o)<=0.03?3:has(o,2)?2:0);if(!sc)continue;uno.push({neto:n,iva:Math.abs(o)<=0.03?cmpR2(T-n):iva,otros:Math.abs(o)<=0.03?0:Math.max(0,o),r,sc:sc+(pref(r)?1:0)+(Math.abs(cmpR2(T-n)-iva)<=0.03?0:0)})}}
+      const sc=(Math.abs(o)<=0.03?3:has(o,2)?2:has(cmpR2(T-iva),2)?2:0);if(!sc)continue;uno.push({neto:n,iva:Math.abs(o)<=0.03?cmpR2(T-n):iva,otros:Math.abs(o)<=0.03?0:Math.max(0,o),r,sc:sc+(pref(r)?1:0)+(Math.abs(cmpR2(T-n)-iva)<=0.03?0:0)})}}
   if(uno.length){uno.sort((a,b)=>b.sc-a.sc||b.neto-a.neto);return {neto:uno[0].neto,iva:uno[0].iva,otros:uno[0].otros,tasas:[uno[0].r]}}
   const dos=[],M=N.filter(n=>n<T);
   for(let i=0;i<M.length;i++)for(let j=i+1;j<M.length;j++)for(const r1 of R)for(const r2 of R){if(r1===r2)continue;
@@ -4498,6 +4498,21 @@ function cmpResolver(T,N,tasasTexto){
     const o=cmpR2(T-n1-n2-i1-i2);if(o<-0.03)continue;if(Math.abs(o)<=0.03||has(o,2))dos.push({neto:cmpR2(n1+n2),iva:cmpR2(i1+i2),otros:Math.abs(o)<=0.03?0:o,tasas:[r1,r2],sc:Math.abs(o)<=0.03?2:1})}
   if(dos.length){dos.sort((a,b)=>b.sc-a.sc||b.neto-a.neto);return dos[0]}
   return null;
+}
+/** Desglose impreso al pie de la factura ("Importe Neto Gravado", "IVA 21%", "IVA 10.5%", "Importe Otros Tributos"…). Es lo que permite leer facturas con más de una alícuota: el neto de cada alícuota casi nunca está impreso, pero el IVA de cada una sí. Devuelve null si no hay desglose o si no cierra con el total T. */
+function cmpDesglose(txt,T){
+  if(T===null||T===undefined)return null;
+  const t=String(txt),iv=new Map(),ne=new Map();let neSin=null;
+  for(const m of t.matchAll(/\bIVA\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%\s*:?\s*\$?\s*(-?[\d.,]*\d)/gi)){const r=cmpNum(m[1]),v=cmpNum(m[2]);if(r!==null&&v!==null&&!iv.has(r))iv.set(r,v)}
+  for(const m of t.matchAll(/(?:Importe\s+)?Neto\s+Gravado(?:\s+(?:IVA\s*)?(\d{1,2}(?:[.,]\d{1,2})?)\s*%)?\s*:?\s*\$?\s*(-?[\d.,]*\d)/gi)){const r=m[1]?cmpNum(m[1]):null,v=cmpNum(m[2]);if(v===null)continue;if(r!==null){if(!ne.has(r))ne.set(r,v)}else if(neSin===null||v>neSin)neSin=v}
+  const neto=ne.size?cmpR2([...ne.values()].reduce((a,b)=>a+b,0)):neSin;
+  const mx=rx=>{let v=null;for(const m of t.matchAll(rx)){const x=cmpNum(m[1]);if(x!==null&&(v===null||x>v))v=x}return v};
+  const otros=mx(/Importe\s+Otros\s+Tributos\s*:?\s*\$?\s*(-?[\d.,]*\d)/gi)||0,nog=mx(/(?:Importe\s+)?(?:Neto\s+)?No\s+Gravado\s*:?\s*\$?\s*(-?[\d.,]*\d)/gi)||0,exe=mx(/Importe\s+Exento\s*:?\s*\$?\s*(-?[\d.,]*\d)/gi)||0;
+  if(neto===null||!(neto>0))return null;
+  const porTasa=[...iv].map(([tasa,v])=>({tasa,iva:v})).sort((a,b)=>b.tasa-a.tasa),iva=cmpR2(porTasa.reduce((a,x)=>a+x.iva,0));
+  if(iva<0||iva>neto*0.3)return null;
+  if(Math.abs(cmpR2(neto+iva+otros+nog+exe)-T)>0.06)return null;
+  return {neto,iva,otros,nog,exe,tasas:porTasa.filter(x=>x.iva>0).map(x=>x.tasa),porTasa};
 }
 const CMP_CODIGOS=new Set([1,2,3,4,5,6,7,8,9,10,11,12,13,15,34,35,39,40,41,49,51,52,53,54,60,61,63,64,81,82,83,88,91,201,202,203,206,207,208]);
 /** Código ARCA del comprobante a partir del texto ("FACTURA A", "COD. 006", "Nota Debito Int. A"). */
@@ -4529,6 +4544,12 @@ function cmpExtraer(txt,qr,clientes){
   if(!d.cuit){const e=hall.find(c=>c!==cuitCli&&!cids.includes(c));if(e)d.cuit=e;else if(hall.length)av.push('No se pudo distinguir el CUIT del proveedor.')}
   /* tipo, punto de venta y número */
   if(d.tipo===null){const t=cmpTipoTexto(txt);if(t)d.tipo=t}
+  if(d.tipo===null){
+    for(const m of txt.matchAll(/(?<![\p{L}\d])([ABCM])\s?-\s?(\d{4,5})\s?-\s?(\d{8})(?!\d)/gu)){
+      if(/interno/i.test(txt.slice(Math.max(0,m.index-25),m.index)))continue;
+      d.tipo={A:1,B:6,C:11,M:51}[m[1]];if(d.pv===null)d.pv=+m[2];if(d.num===null)d.num=+m[3];
+      av.push(`El tipo salió de la letra del número (${m[1]}-${m[2]}-${m[3]}): se tomó como ${cmpNombreTipo(d.tipo)}. Revisalo contra lo que informa ARCA.`);break}
+  }
   if(d.pv===null||d.num===null){
     let m=txt.match(/(?<!\d)(\d{4,5})\s*-\s*(\d{8})(?!\d)/);
     if(m){d.pv=+m[1];d.num=+m[2]}
@@ -4548,14 +4569,18 @@ function cmpExtraer(txt,qr,clientes){
   if(T===null){
     const cand=usd?[...usd]:[];if(!usd)for(const m of txt.matchAll(/(?:importe\s+total|total\s+a\s+pagar|total\s+factura|total)\s*:?\s*\$?\s*((?:\d[\d.,\s]*\d|\d))/gi)){const v=cmpNum(m[1]);if(v&&v>0)cand.push(v)}
     if(!usd)cand.push(...N.slice(0,3));
-    for(const c of [...new Set(cand)]){const s=cmpResolver(c,N,tasas);if(s){T=c;break}}
+    for(const c of [...new Set(cand)]){const s=cmpDesglose(txt,c)||cmpResolver(c,N,tasas);if(s){T=c;break}}
     if(T===null&&cand.length){T=cand[0];av.push('El importe total salió del texto y no pudo verificarse: revisalo.')}
     d.total=T;
   }
   if(T!==null){
     const tipo=d.tipo,sinIva=[11,12,13,15,6,7,8,82,83,81].includes(tipo)&&![81].includes(tipo);
-    const s=sinIva?null:cmpResolver(T,N,tasas);
-    if(s){d.neto=s.neto;d.iva=s.iva;d.otros=s.otros||0;d.tasas=s.tasas}
+    const dg=sinIva?null:cmpDesglose(txt,T),s=sinIva?null:(dg||cmpResolver(T,N,tasas));
+    if(s){d.neto=s.neto;d.iva=s.iva;d.otros=s.otros||0;d.tasas=s.tasas;
+      if(s.nog)d.nog=s.nog;if(s.exe)d.exe=s.exe;if(dg)d.porTasa=dg.porTasa;
+      const tz=dg?dg.porTasa.filter(x=>x.iva>0).map(x=>x.tasa):(s.tasas||[]);
+      if(tz.length>1)av.push(`Tiene más de una alícuota de IVA (${tz.map(x=>String(x).replace('.',',')+'%').join(' y ')}): se cargó el IVA sumado de todas.`);
+      if(s.nog||s.exe)av.push('Incluye importes no gravados o exentos.')}
     else if(tipo===11||tipo===12||tipo===13||tipo===15){d.neto=T;d.iva=0}
     else av.push('No se pudo repartir el neto, el IVA y los otros tributos con seguridad: completalos a mano (el total sí está verificado por el QR).');
   }
@@ -4584,6 +4609,14 @@ async function cmpLeerPdf(f){
   }
   return {texto,qr};
 }
+/** Qué es el archivo según sus primeros bytes (sirve cuando el nombre no tiene extensión). */
+async function cmpMagia(f){
+  try{const b=new Uint8Array(await f.slice(0,12).arrayBuffer());
+    if(String.fromCharCode(...b.slice(0,5))==='%PDF-')return 'pdf';
+    if(b[0]===0xFF&&b[1]===0xD8&&b[2]===0xFF)return 'img';
+    if(b[0]===0x89&&b[1]===0x50&&b[2]===0x4E&&b[3]===0x47)return 'img'}catch(e){}
+  return null;
+}
 /** Foto de una factura: QR + texto por OCR. */
 async function cmpLeerFoto(f){
   let qr=null,texto='',blob=null;
@@ -4606,7 +4639,8 @@ async function cmpLeer(files){
     const it={id:'c'+Date.now()+'_'+n+'_'+Math.random().toString(36).slice(2,6),nombre:f.name,file:f,estado:'err',avisos:[],d:null,cid:null,existe:null,sel:false};
     try{
       if(f.size>15*1048576)throw new Error('El archivo supera los 15 MB.');
-      const esImg=/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name),esP=/\.pdf$/i.test(f.name)||f.type==='application/pdf';
+      const mg=await cmpMagia(f),esImg=/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name)||mg==='img',esP=/\.pdf$/i.test(f.name)||f.type==='application/pdf'||mg==='pdf';
+      if(esP&&!/\.pdf$/i.test(f.name))it.nombre=f.name+'.pdf';else if(esImg&&!esP&&!/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name))it.nombre=f.name+'.jpg';
       if(!esImg&&!esP)throw new Error('Solo se leen PDF y fotos (JPG, PNG).');
       let L;if(esP)L=await cmpLeerPdf(f);else{L=await cmpLeerFoto(f);it.blob=L.blob}
       it.texto=L.texto;it.qr=!!L.qr;
@@ -4634,7 +4668,7 @@ async function cmpNombreProv(cuit){
 }
 function cmpNombreTexto(t){
   const nc=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,''),cl=ui.clients.map(c=>nc(c.razon_social)).filter(x=>x.length>=8);
-  const limpia=x=>x.replace(/\s+(?:[ABCM]\s+)?(?:factura|comprobante|original|nota\b.*)$/i,'').replace(/^(?:[ABCM]\s+)?(?:factura|comprobante)\s+/i,'').trim();
+  const limpia=x=>x.replace(/\s+[ABCM]\s?-\s?\d{4,5}\s?-\s?\d{8}\s*$/,'').replace(/\s+(?:[ABCM]\s+)?(?:factura|comprobante|original|nota\b.*)$/i,'').replace(/^(?:[ABCM]\s+)?(?:factura|comprobante)\s+/i,'').trim();
   const ls=String(t).split('\n').map(x=>x.trim()).filter(x=>x.length>=4);
   const ok=x=>/[A-Za-zÁÉÍÓÚáéíóú]{4}/.test(x)&&!/^(original|duplicado|triplicado|factura|comprobante|nota|cod|c[oó]digo|fecha|punto|raz[oó]n|domicilio|tel|cuit|iva|ing|[ABCM]$)/i.test(x)&&!/\d{5,}/.test(x);
   const suf=/\b(S\.?A\.?|S\.?R\.?L\.?|LTDA|COOPERATIVA|HERMANOS|S\.?H\.?|S\.?A\.?S\.?|CIA|SOCIEDAD)\b/i;
@@ -4722,7 +4756,7 @@ async function cmpCliente(id,cid){
 function cmpCancelar(){CMP.items=null;CMP.fase=null;CMP.res=null;draw()}
 /** Sube el archivo del comprobante al almacenamiento del cliente. */
 async function cmpSubir(it){
-  const f=it.file,ext=(f.name.match(/\.(\w{2,5})$/)||[0,'bin'])[1].toLowerCase(),path=`${it.cid}/compras/${crypto.randomUUID()}.${ext}`;
+  const f=it.file,ext=(String(it.nombre||f.name).match(/\.(\w{2,5})$/)||[0,'bin'])[1].toLowerCase(),path=`${it.cid}/compras/${crypto.randomUUID()}.${ext}`;
   const blob=it.blob||f,tipo=it.blob?'image/jpeg':(f.type||(ext==='pdf'?'application/pdf':'application/octet-stream'));
   const up=await sb.storage.from('clientes').upload(path,blob,{contentType:tipo,upsert:false});if(up.error)throw up.error;return path;
 }
@@ -4743,6 +4777,7 @@ async function cmpConfirmar(){
         const {data:b,error:e2}=await sb.from('import_batches').insert({client_id:it.cid,period_id:per.id,file_name:'Comprobante suelto: '+it.nombre,file_sha256:hash,imported_by:me.id,kind:'libro_iva',rows_read:1,rows_new:1,rows_duplicate:0,rows_rejected:0,errors:[]}).select('id').single();if(e2)throw e2;batchId=b.id;
         const ahora=new Date().toISOString(),raw={Tipo:cmpNombreTipo(d.tipo),fuente:'comprobante_suelto',lectura:it.fuente,archivo_path:path,archivo_nombre:it.nombre,qr_arca:!!it.qr};
         if(d.orig)raw._moneda_original={...d.orig,convertido_a_pesos:true};
+        if(d.porTasa&&d.porTasa.length)raw.iva_por_alicuota=d.porTasa.map(x=>({alicuota:x.tasa,iva:x.iva}));
         const {data:v,error:e3}=await sb.from('vouchers').insert({client_id:it.cid,period_id:per.id,batch_id:batchId,fecha:d.fecha,tipo_cmp:d.tipo,punto_venta:d.pv,numero:d.num,emisor_cuit:d.cuit,emisor_nombre:d.nombre.trim(),moneda:d.moneda||'PES',tipo_cambio:d.ctz||1,importe_total:d.total,neto_gravado:d.neto,no_gravado:d.nog||0,exento:d.exe||0,otros_tributos:d.otros||0,iva:d.iva,raw,origen:'libro_iva',doc_status:'recibida_digital',proc_status:'pendiente',received_at:ahora,updated_by:me.id}).select('id').single();if(e3)throw e3;vid=v.id;
         const {error:e4}=await sb.from('document_receipts').insert({voucher_id:vid,method:'archivo',received_by:me.id,match_result:'comprobante_suelto_nuevo'});if(e4)throw e4;
         ok.push(`${cli?cli.razon_social+': ':''}${rotulo}, cargado (${money(d.total)})`);
