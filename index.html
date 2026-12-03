@@ -4757,7 +4757,8 @@ function cmpCancelar(){CMP.items=null;CMP.fase=null;CMP.res=null;draw()}
 /** Sube el archivo del comprobante al almacenamiento del cliente. */
 async function cmpSubir(it){
   const f=it.file,ext=(String(it.nombre||f.name).match(/\.(\w{2,5})$/)||[0,'bin'])[1].toLowerCase(),path=`${it.cid}/compras/${crypto.randomUUID()}.${ext}`;
-  const blob=it.blob||f,tipo=it.blob?'image/jpeg':(f.type||(ext==='pdf'?'application/pdf':'application/octet-stream'));
+  const gen=!f.type||f.type==='application/octet-stream',tipo=it.blob?'image/jpeg':(!gen?f.type:(ext==='pdf'?'application/pdf':(ext==='jpg'||ext==='jpeg')?'image/jpeg':ext==='png'?'image/png':'application/octet-stream'));
+  const b0=it.blob||f,blob=b0.type===tipo?b0:new Blob([b0],{type:tipo});/* el tipo que cuenta es el del propio archivo: si el navegador lo marca genérico (sin extensión), se lo corrige */
   const up=await sb.storage.from('clientes').upload(path,blob,{contentType:tipo,upsert:false});if(up.error)throw up.error;return path;
 }
 async function cmpHash(it){try{return [...new Uint8Array(await crypto.subtle.digest('SHA-256',await (it.blob||it.file).arrayBuffer()))].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return null}}
