@@ -170,7 +170,7 @@ function planImport(parsed,meta,existing,ctx){
 
 
 /* ===== Supabase ===== */
-const APP_VERSION='03/12/2026, facturas sueltas: archivos sin extensión y alícuotas de IVA discriminadas por separado, recibos de sueldo electrónicos de ARCA (servicio doméstico) en el lector de Sueldos, boletas de sindicatos, lector de recibos mejorado y anticipos de Ganancias por arrastre y tickets de la cooperativa, bandeja de archivos, buscador global y control de comprobantes';
+const APP_VERSION='03/12/2026, pestaña Contabilidad (plan de cuentas, asientos de compras, libro diario, mayor y balances de saldos), facturas sueltas: archivos sin extensión y alícuotas de IVA discriminadas por separado, recibos de sueldo electrónicos de ARCA (servicio doméstico) en el lector de Sueldos, boletas de sindicatos, lector de recibos mejorado y anticipos de Ganancias por arrastre y tickets de la cooperativa, bandeja de archivos, buscador global y control de comprobantes';
 const SUPABASE_URL='https://tugdqcoxcpsiynlvnqdu.supabase.co';
 const SUPABASE_KEY='sb_publishable_2-96VeZrsNNftRXkzA1l_A_YG7ThJrL'; // clave pública: los permisos los da la base (RLS)
 const sb=(typeof supabase!=='undefined')?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
@@ -219,7 +219,7 @@ async function loadClients(){const {data,error}=await sb.from('clients').select(
 async function logout(){await sb.auth.signOut()}
 
 /* ===== Navegación y carga de datos ===== */
-const TABS=[['inicio','Inicio'],['avisos','Avisos'],['cumplimiento','Cumplimiento'],['vencimientos','Vencimientos'],['clientes','Clientes'],['balances','Preparación de balances'],['bancos','Resúmenes bancarios'],['importar','Importar compras'],['escanear','Escanear QR'],['comprobantes','Comprobantes de compra'],['ventas','Ventas'],['iva','IVA aproximado'],['reclamos','Reclamos'],['anticipos','Anticipos'],['sueldos','Sueldos'],['carga','Carga de sueldos'],['pdf','Herramientas PDF']];
+const TABS=[['inicio','Inicio'],['avisos','Avisos'],['cumplimiento','Cumplimiento'],['vencimientos','Vencimientos'],['clientes','Clientes'],['balances','Preparación de balances'],['contab','Contabilidad'],['bancos','Resúmenes bancarios'],['importar','Importar compras'],['escanear','Escanear QR'],['comprobantes','Comprobantes de compra'],['ventas','Ventas'],['iva','IVA aproximado'],['reclamos','Reclamos'],['anticipos','Anticipos'],['sueldos','Sueldos'],['carga','Carga de sueldos'],['pdf','Herramientas PDF']];
 async function show(t){
   if(isLiq()&&t!=='carga')t='carga';
   if(t==='admin'&&!isAdmin()){flash('Esa sección es solo para administradores.','err');t='inicio'}
@@ -249,11 +249,120 @@ async function loadVouchers(){
   if(error)throw error;if(!p)return;
   ui.vs=await fetchAll((a,b)=>sb.from('vouchers').select('*').eq('period_id',p.id).order('fecha').order('numero').range(a,b));
 }
+/* ===== Contabilidad: plan de cuentas (editable) y asientos automáticos de las compras ===== */
+const CT={sub:'asientos',plan:null,asi:null,q:'',key:null,err:null};
+const CT_SUBS=[['asientos','Asientos contables'],['plan','Plan de cuentas'],['ivac','Libro IVA compras'],['ivav','Libro IVA ventas'],['diario','Libro diario'],['mayor','Libro mayor'],['sys','Balance de sumas y saldos'],['saldos','Balance de saldos'],['integral','Balance integral por períodos'],['esp','Estado de situación patrimonial'],['er','Estado de resultados'],['subc','Informe por subcuenta'],['busca','Búsqueda de asientos'],['ejer','Ejercicios']];
+const CT_TIPOS=['Activo','Pasivo','Patrimonio Neto','Egreso','Ingreso'],ctN=x=>Math.round((Number(x)+Number.EPSILON)*100)/100;
+const ctSig=()=>{const [y,m]=ui.periodo.split('-').map(Number);return m===12?`${y+1}-01-01`:`${y}-${String(m+1).padStart(2,'0')}-01`};
+async function ctCargar(){
+  CT.err=null;CT.plan=null;CT.asi=null;draw();if(!ui.cid)return;
+  try{CT.plan=await fetchAll((a,b)=>sb.from('ct_cuentas').select('*').eq('client_id',ui.cid).order('codigo').range(a,b));await loadVouchers();
+    CT.asi=await fetchAll((a,b)=>sb.from('ct_asientos').select('*,ct_lineas(*)').eq('client_id',ui.cid).gte('fecha',ui.periodo+'-01').lt('fecha',ctSig()).order('numero').range(a,b))}
+  catch(e){CT.plan=CT.plan||[];CT.asi=CT.asi||[];CT.err=/ct_|relation|schema cache/i.test(e.message||'')?'Faltan crear las tablas de contabilidad en Supabase: ejecutá el archivo contabilidad.sql en el SQL Editor.':errTxt(e)}
+  draw();
+}
+function ctSel(c,p){if(c)ui.cid=c;if(p)ui.periodo=p;CT.key=null;draw()}
+function ctSub(k){CT.sub=k;draw()}
+/** Cuenta imputable por código ("4.01.25 …") o por nombre (exacto o parcial). */
+function ctBuscar(txt){
+  const t=norm(txt);if(!t)return null;const P=(CT.plan||[]).filter(c=>c.imputable),m=String(txt).trim().match(/^(\d+(?:\.\d+)+)/);
+  if(m){const c=P.find(x=>x.codigo===m[1]);if(c)return c}
+  return P.find(c=>norm(c.nombre)===t)||P.find(c=>norm(c.nombre).includes(t))||null;
+}
+/** Líneas del plan de cuentas impreso ("1.01.03.02.01 Iva Crédito Fiscal 21 % Activo SI"). */
+function ctParsePlan(lin){
+  const C=new Map();
+  for(const l0 of lin){const l=String(l0).replace(/\s+/g,' ').trim(),m=l.match(/^(\d+(?:\.\d+)*) (.+?)(?: (Activo|Pasivo|Patrimonio Neto|Egreso|Ingreso))?(?: SI)?$/);
+    if(!m||!/^[1-5]/.test(m[1])||C.has(m[1]))continue;
+    C.set(m[1],{codigo:m[1],nombre:m[2].trim(),tipo:m[3]||CT_TIPOS[Number(m[1][0])-1],subcuenta:/ SI$/.test(l)})}
+  const K=[...C.keys()];return [...C.values()].map(c=>({...c,imputable:!K.some(k=>k.startsWith(c.codigo+'.'))}));
+}
+async function ctImportarPlan(inp){
+  const f=inp.files[0];inp.value='';if(!f||!ui.cid)return;
+  try{const R=ctParsePlan(Array.from(await pdfTexto(f)).map(String));if(!R.length)throw new Error('No se encontraron cuentas en el PDF.');let n=0;
+    for(let i=0;i<R.length;i+=300){const {data,error}=await sb.from('ct_cuentas').upsert(R.slice(i,i+300).map(c=>({...c,client_id:ui.cid})),{onConflict:'client_id,codigo',ignoreDuplicates:true}).select('id');if(error)throw error;n+=data.length}
+    flash(`Plan leído: ${R.length} cuentas, ${n} nuevas (las que ya estaban no se tocaron).`)}catch(e){flash(errTxt(e),'err')}
+  await ctCargar();
+}
+async function ctNueva(){
+  const cod=(prompt('Código de la cuenta (ej. 4.01.46)')||'').trim();if(!/^[1-5](\.\d+)*$/.test(cod))return cod&&flash('El código tiene que empezar con 1 a 5 y usar puntos (ej. 4.01.46).','err');
+  const nom=(prompt('Nombre de la cuenta')||'').trim();if(!nom)return;
+  const {error}=await sb.from('ct_cuentas').insert({client_id:ui.cid,codigo:cod,nombre:nom,tipo:CT_TIPOS[Number(cod[0])-1],imputable:true,subcuenta:false});
+  if(error)flash(/duplicate/i.test(error.message)?'Ya existe esa cuenta.':errTxt(error),'err');else{const p=cod.split('.').slice(0,-1).join('.');if(p)await sb.from('ct_cuentas').update({imputable:false}).eq('client_id',ui.cid).eq('codigo',p)}
+  ctCargar();
+}
+async function ctEditar(id){const c=CT.plan.find(x=>x.id===id),n=(prompt('Nombre de la cuenta '+c.codigo,c.nombre)||'').trim();if(!n||n===c.nombre)return;const {error}=await sb.from('ct_cuentas').update({nombre:n}).eq('id',id);if(error)flash(errTxt(error),'err');ctCargar()}
+async function ctBorrar(id){
+  const c=CT.plan.find(x=>x.id===id);if(CT.plan.some(x=>x.codigo.startsWith(c.codigo+'.')))return flash('Tiene subcuentas: borrá primero las de abajo.','err'),draw();
+  const {count}=await sb.from('ct_lineas').select('id',{count:'exact',head:true}).eq('client_id',ui.cid).eq('cuenta',c.codigo);
+  if(count)return flash(`No se puede borrar: ${c.codigo} tiene ${count} movimiento(s) en asientos.`,'err'),draw();
+  if(!confirm(`¿Borrar la cuenta ${c.codigo} ${c.nombre}?`))return;const {error}=await sb.from('ct_cuentas').delete().eq('id',id);if(error)flash(errTxt(error),'err');ctCargar();
+}
+/** Asiento de una compra: Debe = cuenta del concepto + IVA crédito fiscal por alícuota; Haber = Proveedores. La nota de crédito invierte los lados. */
+async function ctGenerar(vid){
+  const v=ui.vs.find(x=>x.id===vid),inp=document.getElementById('ctc_'+vid),gas=ctBuscar(inp?inp.value:'');
+  const bad=m=>{flash(m,'err');draw()};if(!v)return;if(!gas)return bad('Elegí la cuenta del concepto (por ejemplo "Gastos Varios") de la lista.');
+  const prov=ctBuscar('proveedores');if(!prov)return bad('No encuentro la cuenta "Proveedores" en el plan.');
+  const A=x=>Math.abs(Number(x)||0),sg=sgnVal(v.tipo_cmp,1)<0,al=alicDeRaw(v.raw||{});
+  let iv=Object.entries(al).filter(([r,x])=>x.iva>0).map(([r,x])=>[r,A(x.iva)]);
+  if(!iv.length&&A(v.iva)>0)iv=[[String(liqTasa(A(v.neto_gravado),A(v.iva))||21),A(v.iva)]];
+  const D=[{c:gas,m:ctN(A(v.neto_gravado)+A(v.no_gravado)+A(v.exento)+A(v.otros_tributos))}];
+  for(const [r,m] of iv){const c=ctBuscar('iva credito fiscal '+String(r).replace('.',' '));if(!c)return bad(`No encuentro la cuenta "Iva Crédito Fiscal ${String(r).replace('.',',')} %" en el plan.`);D.push({c,m:ctN(m)})}
+  const tot=ctN(D.reduce((s,x)=>s+x.m,0));
+  const L=[...D.map(x=>({cuenta:x.c.codigo,nombre:x.c.nombre,debe:sg?0:x.m,haber:sg?x.m:0,sc:''})),{cuenta:prov.codigo,nombre:prov.nombre,debe:sg?tot:0,haber:sg?0:tot,sc:String(v.emisor_cuit||'')}].map((l,i)=>({...l,orden:i,client_id:ui.cid}));
+  const {data:u}=await sb.from('ct_asientos').select('numero').eq('client_id',ui.cid).order('numero',{ascending:false}).limit(1);
+  const {data:a,error}=await sb.from('ct_asientos').insert({client_id:ui.cid,numero:(u&&u[0]?u[0].numero:0)+1,fecha:v.fecha,concepto:`${tipoNombre(v.tipo_cmp).toUpperCase()} ${nroF(v.punto_venta,v.numero)} DE ${v.emisor_nombre||v.emisor_cuit}`,voucher_id:v.id,cuenta_concepto:gas.codigo}).select('id').single();
+  if(error)return bad(/duplicate/i.test(error.message)?'Esa compra ya tiene asiento.':errTxt(error));
+  const {error:e2}=await sb.from('ct_lineas').insert(L.map(l=>({...l,asiento_id:a.id})));if(e2){await sb.from('ct_asientos').delete().eq('id',a.id);return bad(errTxt(e2))}
+  if(Math.abs(tot-A(v.importe_total))>1)flash(`Asiento creado, pero suma ${money(tot)} y el comprobante dice ${money(A(v.importe_total))}: revisalo.`,'warn');
+  await ctCargar();
+}
+async function ctBorrarAsiento(id){if(!confirm('¿Eliminar este asiento? La compra queda sin asiento.'))return;const {error}=await sb.from('ct_asientos').delete().eq('id',id);if(error)flash(errTxt(error),'err');ctCargar()}
+function ctAsientoHtml(a,nd){
+  const L=(a.ct_lineas||[]).slice().sort((x,y)=>x.orden-y.orden),td=(h,r)=>`<td${r?' style="text-align:right"':''}>${h}</td>`,T=k=>ctN(L.reduce((s,l)=>s+Number(l[k]),0));
+  return `<div class="card" style="margin-bottom:10px"><div class="row" style="justify-content:space-between"><b>ASIENTO Nº ${a.numero} · FECHA: ${fAR(a.fecha)}</b>${nd?'':`<button class="g sm" onclick="ctBorrarAsiento('${a.id}')">Eliminar</button>`}</div><div class="s" style="margin:4px 0">CONCEPTO: ${esc(a.concepto)}</div><div class="tw"><table><thead><tr><th>Cuenta</th><th>Concepto</th><th>SC</th><th>Debe</th><th>Haber</th></tr></thead><tbody>${L.map(l=>`<tr>${td(esc(l.cuenta))}${td((Number(l.haber)&&!Number(l.debe)?'a. ':'')+esc(l.nombre||''))}${td(esc(l.sc||''))}${td(Number(l.debe)?money(l.debe):'',1)}${td(Number(l.haber)?money(l.haber):'',1)}</tr>`).join('')}<tr><td colspan="3" style="text-align:right"><b>TOTALES</b></td>${td('<b>'+money(T('debe'))+'</b>',1)}${td('<b>'+money(T('haber'))+'</b>',1)}</tr></tbody></table></div></div>`;
+}
+/* Informes sobre los asientos: libro diario, libro mayor, balance de sumas y saldos y balance de saldos */
+CT.d=null;CT.h=null;CT.rg=null;CT.cta='';
+const ctUlt=()=>{const [y,m]=ui.periodo.split('-').map(Number);return new Date(Date.UTC(y,m,0)).toISOString().slice(0,10)};
+async function ctVer(){CT.err=null;try{CT.rg=await fetchAll((a,b)=>sb.from('ct_asientos').select('*,ct_lineas(*)').eq('client_id',ui.cid).gte('fecha',CT.d||ui.periodo.slice(0,4)+'-01-01').lte('fecha',CT.h||ctUlt()).order('fecha').order('numero').range(a,b))}catch(e){CT.err=errTxt(e)}draw()}
+function ctInformes(){
+  const d=CT.d||ui.periodo.slice(0,4)+'-01-01',h=CT.h||ctUlt(),pl=new Map(CT.plan.map(c=>[c.codigo,c]));
+  const bar=`<div class="card row" style="gap:10px;flex-wrap:wrap;align-items:end"><label>Desde<input type="date" value="${d}" onchange="CT.d=this.value"></label><label>Hasta<input type="date" value="${h}" onchange="CT.h=this.value"></label>${CT.sub==='mayor'?`<label>Cuenta<input list="ctall" value="${esc(CT.cta)}" onchange="CT.cta=this.value" placeholder="Código o nombre"></label><datalist id="ctall">${CT.plan.filter(c=>c.imputable).map(c=>`<option value="${esc(c.codigo+' '+c.nombre)}">`).join('')}</datalist>`:''}<button class="b" onclick="ctVer()">Ver</button></div>`;
+  if(!CT.rg)return bar+'<div class="card s">Elegí las fechas y tocá Ver.</div>';
+  const A=CT.rg;if(!A.length)return bar+'<div class="card s">No hay asientos en ese rango.</div>';
+  if(CT.sub==='diario')return bar+A.map(a=>ctAsientoHtml(a,1)).join('');
+  const deu=t=>t==='Activo'||t==='Egreso',tb=(H,B)=>`<div class="card"><div class="tw"><table><thead><tr>${H.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${B}</tbody></table></div></div>`,r=(...x)=>`<tr>${x.map(y=>`<td${typeof y==='number'?' style="text-align:right"':''}>${typeof y==='number'?(y?money(y):''):y}</td>`).join('')}</tr>`;
+  if(CT.sub==='mayor'){
+    const c=ctBuscar(CT.cta);if(!c)return bar+'<div class="card s">Elegí una cuenta de la lista.</div>';
+    let s=0,td=0,th=0;const B=A.flatMap(a=>(a.ct_lineas||[]).filter(l=>l.cuenta===c.codigo).map(l=>({a,l}))).map(({a,l})=>{const dv=Number(l.debe),hv=Number(l.haber);td+=dv;th+=hv;s=ctN(s+(deu(c.tipo)?dv-hv:hv-dv));return r(fAR(a.fecha),'Nº '+a.numero,esc(a.concepto),dv,hv,s)}).join('');
+    return bar+`<h3>${esc(c.codigo+' '+c.nombre)}</h3>`+tb(['Fecha','Asiento','Concepto','Debe','Haber','Saldo'],B+r('','','<b>Totales</b>',ctN(td),ctN(th),s));
+  }
+  const M=new Map();for(const a of A)for(const l of a.ct_lineas||[]){const m=M.get(l.cuenta)||{d:0,h:0};m.d+=Number(l.debe);m.h+=Number(l.haber);M.set(l.cuenta,m)}
+  let TD=0,TH=0,SD=0,SA=0;const B=[...M.keys()].sort().map(k=>{const m=M.get(k),c=pl.get(k),s=ctN(m.d-m.h),sd=s>0?s:0,sa=s<0?-s:0;TD+=m.d;TH+=m.h;SD+=sd;SA+=sa;return CT.sub==='sys'?r(k,esc(c?c.nombre:''),ctN(m.d),ctN(m.h),sd,sa):r(k,esc(c?c.nombre:''),sd,sa)}).join('');
+  return bar+(CT.sub==='sys'?tb(['Cuenta','Designación','Sumas Debe','Sumas Haber','Saldo deudor','Saldo acreedor'],B+r('','<b>Totales</b>',ctN(TD),ctN(TH),ctN(SD),ctN(SA))):tb(['Cuenta','Designación','Saldo deudor','Saldo acreedor'],B+r('','<b>Totales</b>',ctN(SD),ctN(SA))));
+}
+function vContab(){
+  const k=ui.cid+'|'+ui.periodo;if(CT.key!==k){CT.key=k;if(ui.cid)setTimeout(ctCargar,0)}
+  const top=`<h2>Contabilidad</h2><div class="card row" style="gap:10px;flex-wrap:wrap;align-items:end"><label>Cliente<select onchange="ctSel(this.value)">${ui.cid?'':'<option value="">Elegí un cliente</option>'}${ui.clients.map(c=>`<option value="${c.id}" ${c.id===ui.cid?'selected':''}>${esc(c.razon_social)}</option>`).join('')}</select></label><label>Período<input type="month" value="${ui.periodo}" onchange="ctSel(null,this.value)"></label><button class="g" onclick="CT.key=null;draw()">Actualizar</button></div><div class="row" style="gap:6px;flex-wrap:wrap;margin:10px 0">${CT_SUBS.map(([s,t])=>`<button class="${CT.sub===s?'b':'g'} sm" onclick="ctSub('${s}')">${t}</button>`).join('')}</div>`;
+  if(!ui.cid)return top+'<div class="card">Elegí el cliente para ver su contabilidad.</div>';
+  if(CT.plan===null)return top+'<div class="card">Cargando…</div>';
+  const err=CT.err?`<div class="msg err">${esc(CT.err)}</div>`:'';
+  if(CT.sub==='plan'){
+    const q=norm(CT.q),R=CT.plan.filter(c=>!q||norm(c.codigo+' '+c.nombre).includes(q)),M=R.slice(0,300);
+    return top+err+`<div class="card"><div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><input placeholder="Buscar cuenta" value="${esc(CT.q)}" oninput="CT.q=this.value;clearTimeout(CT.t);CT.t=setTimeout(draw,300)"><button class="b" onclick="ctNueva()">Nueva cuenta</button><label class="g" style="cursor:pointer;padding:6px 10px;border-radius:10px">Importar plan desde PDF<input type="file" accept="application/pdf,.pdf" hidden onchange="ctImportarPlan(this)"></label></div><p class="s">${CT.plan.length} cuentas${R.length>300?' (se muestran 300: usá el buscador)':''}. Al importar no se pisan las cuentas que ya existen.</p><div class="tw"><table><thead><tr><th>Código</th><th>Cuenta</th><th>Tipo</th><th></th></tr></thead><tbody>${M.map(c=>`<tr><td>${esc(c.codigo)}</td><td style="${c.imputable?'':'font-weight:700'}">${esc(c.nombre)}</td><td>${esc(c.tipo)}${c.subcuenta?' · subcuenta':''}</td><td><button class="g sm" onclick="ctEditar('${c.id}')">Editar</button> <button class="g sm" onclick="ctBorrar('${c.id}')">Borrar</button></td></tr>`).join('')}</tbody></table></div></div>`}
+  if(CT.sub==='asientos'){
+    if(!CT.plan.length)return top+err+'<div class="card">Primero cargá el plan de cuentas de este cliente (pestaña Plan de cuentas → Importar plan desde PDF).</div>';
+    const por=new Map((CT.asi||[]).map(a=>[a.voucher_id,a])),C=ui.vs.filter(v=>v.proc_status!=='excluido'),dl=CT.plan.filter(c=>c.imputable&&(c.tipo==='Egreso'||c.tipo==='Activo')).map(c=>`<option value="${esc(c.codigo+' '+c.nombre)}">`).join('');
+    return top+err+`<datalist id="ctdl">${dl}</datalist><div class="card"><b>Compras del período</b><p class="s">Escribí o elegí el concepto (la cuenta a la que va) y generá el asiento: el IVA crédito fiscal sale por alícuota y la contrapartida es Proveedores.</p><div class="tw"><table><thead><tr><th>Fecha</th><th>Comprobante</th><th>Proveedor</th><th>Total</th><th>Concepto</th></tr></thead><tbody>${C.map(v=>{const a=por.get(v.id);return `<tr><td>${fAR(v.fecha)}</td><td>${esc(tipoNombre(v.tipo_cmp))}<div class="s">${nroF(v.punto_venta,v.numero)}</div></td><td>${esc(v.emisor_nombre||v.emisor_cuit)}</td><td>${money(v.importe_total)}</td><td>${a?`Asiento Nº ${a.numero}`:`<div class="row" style="gap:6px"><input id="ctc_${v.id}" list="ctdl" placeholder="Ej.: Gastos Varios" style="min-width:200px"><button class="b sm" onclick="ctGenerar('${v.id}')">Generar asiento</button></div>`}</td></tr>`}).join('')||'<tr><td colspan="5">No hay compras cargadas en este período.</td></tr>'}</tbody></table></div></div><h3>Asientos del período</h3>${(CT.asi||[]).map(ctAsientoHtml).join('')||'<div class="card s">Todavía no hay asientos en este período.</div>'}`}
+  if(['diario','mayor','sys','saldos'].includes(CT.sub))return top+err+ctInformes();
+  return top+err+`<div class="card">${esc((CT_SUBS.find(x=>x[0]===CT.sub)||[])[1])}: se arma sobre el plan de cuentas y los asientos. Todavía no está disponible.</div>`;
+}
 function draw(){
   $('nav').innerHTML='<h1>Estudio Theiler</h1>'+(isLiq()?'':'<button class="g" style="margin:0 0 10px;width:100%" onclick="busqAbrir()">Buscar (Ctrl+K)</button>')+(isLiq()?TABS.filter(x=>x[0]==='carga'):TABS).concat(isAdmin()&&!isLiq()?[['admin','Administración']]:[]).map(([k,t])=>`<button class="${ui.tab===k?'on':''}" onclick="show('${k}')">${t}${navBadge(k)}</button>`).join('')+
    `<div class="me">${esc(prof.username||prof.full_name||me.email)}<br>${esc(prof.role)}<br><button class="g" onclick="logout()">Cerrar sesión</button><br><span style="display:block;margin-top:10px;font-size:11px;opacity:.7">Versión: ${APP_VERSION}</span></div>`;
   const m=ui.msg?`<div class="msg ${ui.msg.k}">${esc(ui.msg.t)}</div>`:'';ui.msg=null;window._fm=m;
-  $('main').innerHTML=(ui.ficha?'':m)+({inicio:vInicio,clientes:vClientes,importar:vImportar,escanear:vEscanear,comprobantes:vComp,vencimientos:vVenc,anticipos:vAnticipos,sueldos:vSueldosPage,carga:vCarga,ventas:vVentas,iva:vIva,admin:vAdmin,balances:vBalances,bancos:vBancos,cumplimiento:vCumplimiento,avisos:vAvisos,reclamos:vReclamos,pdf:vPdf})[ui.tab]()+vFicha();
+  $('main').innerHTML=(ui.ficha?'':m)+({inicio:vInicio,clientes:vClientes,importar:vImportar,escanear:vEscanear,comprobantes:vComp,vencimientos:vVenc,anticipos:vAnticipos,sueldos:vSueldosPage,carga:vCarga,ventas:vVentas,iva:vIva,admin:vAdmin,balances:vBalances,contab:vContab,bancos:vBancos,cumplimiento:vCumplimiento,avisos:vAvisos,reclamos:vReclamos,pdf:vPdf})[ui.tab]()+vFicha();
   document.body.style.overflow=ui.ficha?'hidden':'';
 }
 function vInicioAnterior(){
