@@ -170,7 +170,7 @@ function planImport(parsed,meta,existing,ctx){
 
 
 /* ===== Supabase ===== */
-const APP_VERSION='03/12/2026, pestaña Contabilidad (plan de cuentas, asientos de compras, libro diario, mayor y balances de saldos), facturas sueltas: archivos sin extensión y alícuotas de IVA discriminadas por separado, recibos de sueldo electrónicos de ARCA (servicio doméstico) en el lector de Sueldos, boletas de sindicatos, lector de recibos mejorado y anticipos de Ganancias por arrastre y tickets de la cooperativa, bandeja de archivos, buscador global y control de comprobantes';
+const APP_VERSION='03/12/2026, pestaña Contabilidad (plan de cuentas, asientos de compras, libro diario, mayor, balances, estados contables, ejercicios), facturas sueltas: archivos sin extensión y alícuotas de IVA discriminadas por separado, recibos de sueldo electrónicos de ARCA (servicio doméstico) en el lector de Sueldos, boletas de sindicatos, lector de recibos mejorado y anticipos de Ganancias por arrastre y tickets de la cooperativa, bandeja de archivos, buscador global y control de comprobantes';
 const SUPABASE_URL='https://tugdqcoxcpsiynlvnqdu.supabase.co';
 const SUPABASE_KEY='sb_publishable_2-96VeZrsNNftRXkzA1l_A_YG7ThJrL'; // clave pública: los permisos los da la base (RLS)
 const sb=(typeof supabase!=='undefined')?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
@@ -327,10 +327,12 @@ CT.d=null;CT.h=null;CT.rg=null;CT.cta='';
 const ctUlt=()=>{const [y,m]=ui.periodo.split('-').map(Number);return new Date(Date.UTC(y,m,0)).toISOString().slice(0,10)};
 async function ctVer(){CT.err=null;try{CT.rg=await fetchAll((a,b)=>sb.from('ct_asientos').select('*,ct_lineas(*)').eq('client_id',ui.cid).gte('fecha',CT.d||ui.periodo.slice(0,4)+'-01-01').lte('fecha',CT.h||ctUlt()).order('fecha').order('numero').range(a,b))}catch(e){CT.err=errTxt(e)}draw()}
 function ctInformes(){
+  if(CT.sub==='ejer')return ctEjer();
   const d=CT.d||ui.periodo.slice(0,4)+'-01-01',h=CT.h||ctUlt(),pl=new Map(CT.plan.map(c=>[c.codigo,c]));
-  const bar=`<div class="card row" style="gap:10px;flex-wrap:wrap;align-items:end"><label>Desde<input type="date" value="${d}" onchange="CT.d=this.value"></label><label>Hasta<input type="date" value="${h}" onchange="CT.h=this.value"></label>${CT.sub==='mayor'?`<label>Cuenta<input list="ctall" value="${esc(CT.cta)}" onchange="CT.cta=this.value" placeholder="Código o nombre"></label><datalist id="ctall">${CT.plan.filter(c=>c.imputable).map(c=>`<option value="${esc(c.codigo+' '+c.nombre)}">`).join('')}</datalist>`:''}<button class="b" onclick="ctVer()">Ver</button></div>`;
+  const bar=`<div class="card row" style="gap:10px;flex-wrap:wrap;align-items:end"><label>Desde<input type="date" value="${d}" onchange="CT.d=this.value"></label><label>Hasta<input type="date" value="${h}" onchange="CT.h=this.value"></label>${CT.sub==='mayor'||CT.sub==='subc'?`<label>Cuenta<input list="ctall" value="${esc(CT.cta)}" onchange="CT.cta=this.value" placeholder="Código o nombre"></label><datalist id="ctall">${CT.plan.filter(c=>c.imputable).map(c=>`<option value="${esc(c.codigo+' '+c.nombre)}">`).join('')}</datalist>`:''}${CT.sub==='busca'?`<label>Buscar<input value="${esc(CT.bq||'')}" onchange="CT.bq=this.value" placeholder="Concepto, cuenta o importe"></label>`:''}<button class="b" onclick="ctVer()">Ver</button></div>`;
   if(!CT.rg)return bar+'<div class="card s">Elegí las fechas y tocá Ver.</div>';
   const A=CT.rg;if(!A.length)return bar+'<div class="card s">No hay asientos en ese rango.</div>';
+  if(['esp','er','integral','busca','subc'].includes(CT.sub))return bar+ctInf2(A,pl);
   if(CT.sub==='diario')return bar+A.map(a=>ctAsientoHtml(a,1)).join('');
   const deu=t=>t==='Activo'||t==='Egreso',tb=(H,B)=>`<div class="card"><div class="tw"><table><thead><tr>${H.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${B}</tbody></table></div></div>`,r=(...x)=>`<tr>${x.map(y=>`<td${typeof y==='number'?' style="text-align:right"':''}>${typeof y==='number'?(y?money(y):''):y}</td>`).join('')}</tr>`;
   if(CT.sub==='mayor'){
@@ -341,6 +343,31 @@ function ctInformes(){
   const M=new Map();for(const a of A)for(const l of a.ct_lineas||[]){const m=M.get(l.cuenta)||{d:0,h:0};m.d+=Number(l.debe);m.h+=Number(l.haber);M.set(l.cuenta,m)}
   let TD=0,TH=0,SD=0,SA=0;const B=[...M.keys()].sort().map(k=>{const m=M.get(k),c=pl.get(k),s=ctN(m.d-m.h),sd=s>0?s:0,sa=s<0?-s:0;TD+=m.d;TH+=m.h;SD+=sd;SA+=sa;return CT.sub==='sys'?r(k,esc(c?c.nombre:''),ctN(m.d),ctN(m.h),sd,sa):r(k,esc(c?c.nombre:''),sd,sa)}).join('');
   return bar+(CT.sub==='sys'?tb(['Cuenta','Designación','Sumas Debe','Sumas Haber','Saldo deudor','Saldo acreedor'],B+r('','<b>Totales</b>',ctN(TD),ctN(TH),ctN(SD),ctN(SA))):tb(['Cuenta','Designación','Saldo deudor','Saldo acreedor'],B+r('','<b>Totales</b>',ctN(SD),ctN(SA))));
+}
+/* Estado de resultados, situación patrimonial, balance integral, informe por subcuenta, búsqueda de asientos y ejercicios */
+function ctEj(y,mc){const f=(Y,M)=>new Date(Date.UTC(Y,M,0)).toISOString().slice(0,10);CT.h=f(y,mc);CT.d=mc===12?y+'-01-01':(y-1)+'-'+String(mc+1).padStart(2,'0')+'-01';CT.rg=null;flash(`Ejercicio ${y}: del ${fAR(CT.d)} al ${fAR(CT.h)}. Se aplica a todos los informes.`);draw()}
+function ctEjer(){
+  const y=Number(ui.periodo.slice(0,4));
+  return `<div class="card"><b>Ejercicio</b><p class="s">Elegí el ejercicio y el mes de cierre: las fechas Desde y Hasta de todos los informes se ajustan solas. Para cambiar de ejercicio, elegí el siguiente año.</p><div class="row" style="gap:10px;flex-wrap:wrap;align-items:end"><label>Ejercicio (año de cierre)<select id="ctey">${[y-3,y-2,y-1,y,y+1].map(a=>`<option ${a===y?'selected':''}>${a}</option>`).join('')}</select></label><label>Mes de cierre<select id="ctem">${['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'].map((m,i)=>`<option value="${i+1}" ${i===11?'selected':''}>${m}</option>`).join('')}</select></label><button class="b" onclick="ctEj(Number(ctey.value),Number(ctem.value))">Aplicar</button></div></div>`;
+}
+function ctInf2(A,pl){
+  const deu=t=>t==='Activo'||t==='Egreso',ty=k=>(pl.get(k)||{}).tipo,nm=k=>(pl.get(k)||{}).nombre||'',cu=(x,b)=>`<td${b?'':' style="text-align:right"'}>${x}</td>`;
+  const tb=(H,B)=>`<div class="card"><div class="tw"><table><thead><tr>${H.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${B}</tbody></table></div></div>`,r=(...x)=>`<tr>${x.map(y=>typeof y==='number'?cu(y?money(y):'',0):cu(y,1)).join('')}</tr>`;
+  const S=new Map();for(const a of A)for(const l of a.ct_lineas||[]){const m=S.get(l.cuenta)||{d:0,h:0};m.d+=Number(l.debe);m.h+=Number(l.haber);S.set(l.cuenta,m)}
+  const sec=(tipo,sg,tit)=>{const R=new Map();let t=0;for(const k of [...S.keys()].sort())if(ty(k)===tipo){const v=ctN(sg*(S.get(k).d-S.get(k).h));if(!v)continue;const g=k.split('.').slice(0,2).join('.');(R.get(g)||R.set(g,[]).get(g)).push([k,v]);t+=v}
+    return {t:ctN(t),h:r(`<b>${tit}</b>`,'')+[...R].map(([g,L])=>r(`<b>${esc(g+' '+nm(g))}</b>`,ctN(L.reduce((s,x)=>s+x[1],0)))+L.map(([k,v])=>r('&nbsp;&nbsp;'+esc(k+' '+nm(k)),v)).join('')).join('')+r(`<b>Total ${tit.toLowerCase()}</b>`,ctN(t))}};
+  if(CT.sub==='er'){const i=sec('Ingreso',-1,'Ingresos'),e=sec('Egreso',1,'Egresos'),res=ctN(i.t-e.t);return tb(['Estado de resultados','Importe'],i.h+e.h+r(`<b>${res>=0?'Resultado del período (ganancia)':'Resultado del período (pérdida)'}</b>`,res))}
+  if(CT.sub==='esp'){const a=sec('Activo',1,'Activo'),p=sec('Pasivo',-1,'Pasivo'),n=sec('Patrimonio Neto',-1,'Patrimonio neto'),res=ctN(sec('Ingreso',-1,'').t-sec('Egreso',1,'').t),dif=ctN(a.t-p.t-n.t-res);
+    return tb(['Estado de situación patrimonial','Importe'],a.h+p.h+n.h+r('<b>Resultado del período</b>',res)+r('<b>Pasivo + patrimonio neto + resultado</b>',ctN(p.t+n.t+res)))+(dif?`<div class="msg err">No cierra: el activo difiere en ${money(dif)}. Revisá los asientos o las cuentas de patrimonio.</div>`:'<div class="s">Activo = Pasivo + Patrimonio neto + Resultado ✓</div>')}
+  if(CT.sub==='integral'){const Ms=[...new Set(A.map(a=>a.fecha.slice(0,7)))].sort(),N=new Map();for(const a of A)for(const l of a.ct_lineas||[]){const o=N.get(l.cuenta)||{};o[a.fecha.slice(0,7)]=(o[a.fecha.slice(0,7)]||0)+(deu(ty(l.cuenta))?1:-1)*(Number(l.debe)-Number(l.haber));N.set(l.cuenta,o)}
+    return tb(['Cuenta',...Ms,'Total'],[...N.keys()].sort().map(k=>r(esc(k+' '+nm(k)),...Ms.map(m=>ctN(N.get(k)[m]||0)),ctN(Ms.reduce((s,m)=>s+(N.get(k)[m]||0),0)))).join(''))+'<div class="s">Movimiento de cada mes con el signo natural de la cuenta (activo y egreso suman al debe; pasivo, patrimonio e ingreso al haber).</div>'}
+  if(CT.sub==='busca'){const q=norm(CT.bq||''),n=Number(String(CT.bq||'').replace(/\./g,'').replace(',','.'));if(!q)return '<div class="card s">Escribí qué buscar y tocá Ver.</div>';
+    const R=A.filter(a=>norm(a.concepto||'').includes(q)||(a.ct_lineas||[]).some(l=>norm(l.cuenta+' '+(l.nombre||'')+' '+(l.sc||'')).includes(q)||(n&&(Math.abs(Number(l.debe)-n)<.005||Math.abs(Number(l.haber)-n)<.005))));
+    return `<div class="s">${R.length} asiento(s)${R.length>50?' (se muestran 50)':''}</div>`+R.slice(0,50).map(a=>ctAsientoHtml(a,1)).join('')}
+  if(CT.sub==='subc'){const c=ctBuscar(CT.cta);if(!c)return '<div class="card s">Elegí una cuenta de la lista (por ejemplo Proveedores).</div>';const G=new Map();
+    for(const a of A)for(const l of a.ct_lineas||[])if(l.cuenta===c.codigo){const g=G.get(l.sc||'')||{d:0,h:0};g.d+=Number(l.debe);g.h+=Number(l.haber);G.set(l.sc||'',g)}
+    return `<h3>${esc(c.codigo+' '+c.nombre)}</h3>`+tb(['Subcuenta','Debe','Haber','Saldo'],[...G].sort((x,y)=>x[0]<y[0]?-1:1).map(([k,g])=>r(esc(k||'(sin subcuenta)'),ctN(g.d),ctN(g.h),ctN(deu(c.tipo)?g.d-g.h:g.h-g.d))).join(''))}
+  return '';
 }
 function vContab(){
   const k=ui.cid+'|'+ui.periodo;if(CT.key!==k){CT.key=k;if(ui.cid)setTimeout(ctCargar,0)}
@@ -355,7 +382,7 @@ function vContab(){
     if(!CT.plan.length)return top+err+'<div class="card">Primero cargá el plan de cuentas de este cliente (pestaña Plan de cuentas → Importar plan desde PDF).</div>';
     const por=new Map((CT.asi||[]).map(a=>[a.voucher_id,a])),C=ui.vs.filter(v=>v.proc_status!=='excluido'),dl=CT.plan.filter(c=>c.imputable&&(c.tipo==='Egreso'||c.tipo==='Activo')).map(c=>`<option value="${esc(c.codigo+' '+c.nombre)}">`).join('');
     return top+err+`<datalist id="ctdl">${dl}</datalist><div class="card"><b>Compras del período</b><p class="s">Escribí o elegí el concepto (la cuenta a la que va) y generá el asiento: el IVA crédito fiscal sale por alícuota y la contrapartida es Proveedores.</p><div class="tw"><table><thead><tr><th>Fecha</th><th>Comprobante</th><th>Proveedor</th><th>Total</th><th>Concepto</th></tr></thead><tbody>${C.map(v=>{const a=por.get(v.id);return `<tr><td>${fAR(v.fecha)}</td><td>${esc(tipoNombre(v.tipo_cmp))}<div class="s">${nroF(v.punto_venta,v.numero)}</div></td><td>${esc(v.emisor_nombre||v.emisor_cuit)}</td><td>${money(v.importe_total)}</td><td>${a?`Asiento Nº ${a.numero}`:`<div class="row" style="gap:6px"><input id="ctc_${v.id}" list="ctdl" placeholder="Ej.: Gastos Varios" style="min-width:200px"><button class="b sm" onclick="ctGenerar('${v.id}')">Generar asiento</button></div>`}</td></tr>`}).join('')||'<tr><td colspan="5">No hay compras cargadas en este período.</td></tr>'}</tbody></table></div></div><h3>Asientos del período</h3>${(CT.asi||[]).map(ctAsientoHtml).join('')||'<div class="card s">Todavía no hay asientos en este período.</div>'}`}
-  if(['diario','mayor','sys','saldos'].includes(CT.sub))return top+err+ctInformes();
+  if(['diario','mayor','sys','saldos','esp','er','integral','busca','subc','ejer'].includes(CT.sub))return top+err+ctInformes();
   return top+err+`<div class="card">${esc((CT_SUBS.find(x=>x[0]===CT.sub)||[])[1])}: se arma sobre el plan de cuentas y los asientos. Todavía no está disponible.</div>`;
 }
 function draw(){
