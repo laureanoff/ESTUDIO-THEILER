@@ -563,7 +563,7 @@ function ctRowsExcel(rows){
   return rows.slice(hi+1).map(r=>({fecha:ctFecha(r[f]),desc:String(r[ds]??'').trim(),imps:I.map(i=>ctImp(r[i])).filter(x=>x>0)})).filter(x=>x.fecha&&x.imps.length);
 }
 function ctRowsPdf(lin){
-  return lin.map(l=>{const s=String(l),f=ctFecha(s.match(/\d{1,2}\/\d{1,2}\/\d{2,4}/)?.[0]),A=[...s.matchAll(/-?\d{1,3}(?:\.\d{3})*,\d{2}\b/g)].map(m=>ctImp(m[0]));if(A.length>=3)A.pop();/* último = saldo */return {fecha:f,desc:s.replace(/-?\d{1,3}(?:\.\d{3})*,\d{2}\b/g,'').replace(/\s+/g,' ').trim().slice(0,90),imps:A.filter(x=>x>0)}}).filter(x=>x.fecha&&x.imps.length);
+  return lin.map(l=>{const s=String(l),f=ctFecha(s.match(/\d{1,2}\/\d{1,2}\/\d{2,4}/)?.[0]),A=[...s.matchAll(/-?\d{1,3}(?:\.\d{3})*,\d{2}\b/g)].map(m=>ctImp(m[0]));if(A.length>=2)A.pop();/* el último importe es el saldo */return {fecha:f,desc:s.replace(/-?\d{1,3}(?:\.\d{3})*,\d{2}\b/g,'').replace(/\s+/g,' ').trim().slice(0,90),imps:A.filter(x=>x>0)}}).filter(x=>x.fecha&&x.imps.length);
 }
 /** rows del sistema anterior, A = asientos del sistema nuevo (con ct_lineas): devuelve {ok, falta}. Coincide por importe y fecha (±5 días). */
 function ctConciliar(rows,A){
