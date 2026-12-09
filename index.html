@@ -135,6 +135,31 @@ html[data-theme=light] .cl:hover,html[data-theme=light] .kpi.ini-k:hover{box-sha
 #wg .wgi{padding:9px 11px;border-radius:14px;cursor:pointer;margin-top:7px;background:rgba(255,255,255,.06);border:1px solid var(--bd);transition:transform .32s cubic-bezier(.34,1.56,.64,1),background .2s,border-color .2s}
 #wg .wgi:hover{transform:translateY(-2px);background:var(--card2);border-color:rgba(45,212,191,.45)}
 @media(max-width:900px){#wg{display:none}}
+/* ===== Fluidez, fondo nuevo (ondas + luces fijas) y animaciones en todo ===== */
+:root{--waves:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='90' viewBox='0 0 320 90'%3E%3Cpath d='M0 45C53 10 107 10 160 45S267 80 320 45' fill='none' stroke='%23FFFFFF' stroke-opacity='.055' stroke-width='1.2'/%3E%3C/svg%3E")}
+html[data-theme=light]{--waves:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='90' viewBox='0 0 320 90'%3E%3Cpath d='M0 45C53 10 107 10 160 45S267 80 320 45' fill='none' stroke='%232B4BC8' stroke-opacity='.09' stroke-width='1.2'/%3E%3C/svg%3E")}
+html{scroll-behavior:smooth}
+body::before{animation:none;will-change:auto}
+body::after{background-image:var(--waves);background-size:320px 90px;background-repeat:repeat;opacity:1;-webkit-mask-image:none;mask-image:none}
+html[data-theme=light] body::after{opacity:1}
+.card,.glass,.tw,.card .card,.card .tw{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.card,.glass,.tw{box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 8px 22px rgba(0,0,0,.22)}
+html[data-theme=light] .card,html[data-theme=light] .glass,html[data-theme=light] .tw{box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(20,40,90,.07),0 8px 22px rgba(30,50,110,.11)}
+details.card{content-visibility:auto;contain-intrinsic-size:auto 56px}
+button{transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .2s,background .2s,border-color .2s,filter .2s,color .2s}
+button.g:hover:not(:disabled),label.g:hover{transform:translateY(-1px)}button:active:not(:disabled){transform:scale(.95)}
+.ctn button:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.14)}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(45,212,191,.22);border-color:rgba(45,212,191,.6)}
+summary{transition:background .2s}details>summary:hover{background:rgba(127,127,127,.06);border-radius:10px}
+@keyframes navpop{0%{opacity:.3;transform:translateX(-10px) scale(.96)}60%{transform:translateX(3px) scale(1.02)}100%{opacity:1;transform:none}}
+@keyframes chip{0%{transform:scale(.88)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes rowin{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+nav.navchg button.on{animation:navpop .45s cubic-bezier(.22,.8,.3,1) both}
+#main.enter .ctn button.on{animation:chip .4s cubic-bezier(.34,1.56,.64,1) both}
+#main.enter tbody tr{animation:rowin .32s ease both}
+#main.enter tbody tr:nth-child(2){animation-delay:.03s}#main.enter tbody tr:nth-child(3){animation-delay:.06s}#main.enter tbody tr:nth-child(4){animation-delay:.09s}#main.enter tbody tr:nth-child(5){animation-delay:.12s}#main.enter tbody tr:nth-child(6){animation-delay:.15s}#main.enter tbody tr:nth-child(n+7){animation-delay:.18s}
+.ov{animation:fade .22s ease both}.dr{animation:rise .3s cubic-bezier(.22,.8,.3,1) both}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -218,7 +243,7 @@ function planImport(parsed,meta,existing,ctx){
 
 
 /* ===== Supabase ===== */
-const APP_VERSION='07/12/2026, cuadro flotante (hora, clima y vencimientos), tema claro con modo oscuro, textura de fondo, números que cuentan, edición de cualquier asiento y filtros de asientos, rediseño visual (liquid glass sutil, animaciones, íconos), pestaña Contabilidad (asientos de resúmenes bancarios y sueldos, conciliación, bloqueo de ejercicio cerrado, plantillas de asientos, asiento manual, cierre y apertura de ejercicio, libros IVA compras y ventas, plan base, asientos de compras y ventas, generación masiva, libro diario, mayor, balances, estados contables, ejercicios), facturas sueltas: archivos sin extensión y alícuotas de IVA discriminadas por separado, recibos de sueldo electrónicos de ARCA (servicio doméstico) en el lector de Sueldos, boletas de sindicatos, lector de recibos mejorado y anticipos de Ganancias por arrastre y tickets de la cooperativa, bandeja de archivos, buscador global y control de comprobantes';
+const APP_VERSION='09/12/2026, más fluidez, fondo de ondas y animaciones en botones y pestañas, cuadro flotante (hora, clima y vencimientos), tema claro con modo oscuro, textura de fondo, números que cuentan, edición de cualquier asiento y filtros de asientos, rediseño visual (liquid glass sutil, animaciones, íconos), pestaña Contabilidad (asientos de resúmenes bancarios y sueldos, conciliación, bloqueo de ejercicio cerrado, plantillas de asientos, asiento manual, cierre y apertura de ejercicio, libros IVA compras y ventas, plan base, asientos de compras y ventas, generación masiva, libro diario, mayor, balances, estados contables, ejercicios), facturas sueltas: archivos sin extensión y alícuotas de IVA discriminadas por separado, recibos de sueldo electrónicos de ARCA (servicio doméstico) en el lector de Sueldos, boletas de sindicatos, lector de recibos mejorado y anticipos de Ganancias por arrastre y tickets de la cooperativa, bandeja de archivos, buscador global y control de comprobantes';
 const SUPABASE_URL='https://tugdqcoxcpsiynlvnqdu.supabase.co';
 const SUPABASE_KEY='sb_publishable_2-96VeZrsNNftRXkzA1l_A_YG7ThJrL'; // clave pública: los permisos los da la base (RLS)
 const sb=(typeof supabase!=='undefined')?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
@@ -731,7 +756,7 @@ function draw(){
   const m=ui.msg?`<div class="msg ${ui.msg.k}">${esc(ui.msg.t)}</div>`:'';ui.msg=null;window._fm=m;
   $('main').innerHTML=(ui.ficha?'':m)+({inicio:vInicio,clientes:vClientes,importar:vImportar,escanear:vEscanear,comprobantes:vComp,vencimientos:vVenc,anticipos:vAnticipos,sueldos:vSueldosPage,carga:vCarga,ventas:vVentas,iva:vIva,admin:vAdmin,balances:vBalances,contab:vContab,bancos:vBancos,cumplimiento:vCumplimiento,avisos:vAvisos,reclamos:vReclamos,pdf:vPdf})[ui.tab]()+vFicha();
   document.body.style.overflow=ui.ficha?'hidden':'';
-  {const mn=$('main'),key=ui.tab+'|'+(ui.tab==='contab'?CT.sub:'');mn.classList.toggle('enter',window._lt!==key);window._lt=key;if(mn.classList.contains('enter'))uiCountUp(mn)}wgIniciar();wgRender();
+  {const mn=$('main'),key=ui.tab+'|'+(ui.tab==='contab'?CT.sub:'');const chg=window._lt!==key;mn.classList.toggle('enter',chg);{const nv=document.querySelector('nav');if(nv)nv.classList.toggle('navchg',chg)}window._lt=key;if(mn.classList.contains('enter'))uiCountUp(mn)}wgIniciar();wgRender();
 }
 function vInicioAnterior(){
   const R=dashRows(),wp=workPeriod(),lab=wp.slice(5)+'/'+wp.slice(0,4);
