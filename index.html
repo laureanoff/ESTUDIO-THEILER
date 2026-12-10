@@ -267,13 +267,24 @@ function parseArca(rows,mode){
   return{ok:true,meta,vs,errors,read,dupFile};
 }
 const vkey=v=>[v.emisor_cuit,v.tipo_cmp,v.punto_venta,v.numero].join('|');
+/* Un ticket (83) puede figurar en ARCA como "Tique Factura A" (81) o como Factura A (1), y lo mismo con B y C: es el mismo comprobante. */
+const V_TK=[83,81,82,111],vFam=t=>({81:1,82:6,111:11})[Number(t)]||Number(t);
+const vTiposEq=t=>{t=Number(t);return V_TK.includes(t)||[1,6,11].includes(t)?[...new Set([t,vFam(t),83,...({1:[81],6:[82],11:[111]}[vFam(t)]||[])])]:[t]};
+function vIndex(list){const m=new Map(),m2=new Map();for(const e of list){const t=Number(e.tipo_cmp);for(const k of (t===83?[83,1,6,11]:[vFam(t)]))m.set([e.emisor_cuit,k,e.punto_venta,e.numero].join('|'),e);m2.set([e.emisor_cuit,Number(e.numero),Math.round(Math.abs(Number(e.importe_total)||0)*100)].join('|'),e)}return {m,m2}}
+/** Busca el mismo comprobante aunque cambie el tipo (ticket / ticket factura / factura) o el punto de venta del ticket, y aunque el nombre del emisor esté escrito distinto. */
+function vBuscar(ix,v){
+  const t=Number(v.tipo_cmp);
+  for(const k of (t===83?[83,1,6,11]:[vFam(t)])){const e=ix.m.get([v.emisor_cuit,k,v.punto_venta,v.numero].join('|'));if(e)return e}
+  const e=ix.m2.get([v.emisor_cuit,Number(v.numero),Math.round(Math.abs(Number(v.importe_total)||0)*100)].join('|'));
+  return e&&(V_TK.includes(t)||V_TK.includes(Number(e.tipo_cmp)))&&(Number(e.punto_venta)!==Number(v.punto_venta)||Number(e.tipo_cmp)!==t)?e:null;
+}
 function planImport(parsed,meta,existing,ctx){
   const pl={nuevos:[],repetidos:[],difs:[],fuera:[],bloqueos:[]};
   if(meta.cuit&&meta.cuit!==ctx.cuit)pl.bloqueos.push(`El archivo es del CUIT ${meta.cuit}, pero el cliente elegido tiene CUIT ${ctx.cuit}.`);
-  const by=new Map(existing.map(e=>[vkey(e),e]));
+  const ix=vIndex(existing);
   for(const v of parsed){
     if(!v.fecha.startsWith(ctx.periodo)){pl.fuera.push(v);continue}
-    const e=by.get(vkey(v));if(!e){pl.nuevos.push(v);continue}
+    const e=vBuscar(ix,v);if(!e){pl.nuevos.push(v);continue}
     const d=[e.fecha!==v.fecha&&`fecha ${fAR(e.fecha)} → ${fAR(v.fecha)}`,Math.abs(e.importe_total-v.importe_total)>0.005&&`importe ${e.importe_total} → ${v.importe_total}`].filter(Boolean).join('; ');
     d?pl.difs.push({v,motivo:d}):pl.repetidos.push(v);
   }
@@ -282,7 +293,7 @@ function planImport(parsed,meta,existing,ctx){
 
 
 /* ===== Supabase ===== */
-const APP_VERSION='10/12/2026, asientos al cargar comprobantes (cartel con Gastos Varios por defecto), animaciones de carga y de hover en las cajas de clientes, más fluidez, fondo de ondas y animaciones en botones y pestañas, cuadro flotante (hora, clima y vencimientos), tema claro con modo oscuro, textura de fondo, números que cuentan, edición de cualquier asiento y filtros de asientos, rediseño visual (liquid glass sutil, animaciones, íconos), pestaña Contabilidad (asientos de resúmenes bancarios y sueldos, conciliación, bloqueo de ejercicio cerrado, plantillas de asientos, asiento manual, cierre y apertura de ejercicio, libros IVA compras y ventas, plan base, asientos de compras y ventas, generación masiva, libro diario, mayor, balances, estados contables, ejercicios), facturas sueltas: archivos sin extensión y alícuotas de IVA discriminadas por separado, recibos de sueldo electrónicos de ARCA (servicio doméstico) en el lector de Sueldos, boletas de sindicatos, lector de recibos mejorado y anticipos de Ganancias por arrastre y tickets de la cooperativa, bandeja de archivos, buscador global y control de comprobantes';
+const APP_VERSION='10/12/2026, tickets de la cooperativa que ya no se duplican con Mis Comprobantes, elegir qué comprobantes importar del Excel de ARCA, asientos al cargar comprobantes (cartel con Gastos Varios por defecto), animaciones de carga y de hover en las cajas de clientes, más fluidez, fondo de ondas y animaciones en botones y pestañas, cuadro flotante (hora, clima y vencimientos), tema claro con modo oscuro, textura de fondo, números que cuentan, edición de cualquier asiento y filtros de asientos, rediseño visual (liquid glass sutil, animaciones, íconos), pestaña Contabilidad (asientos de resúmenes bancarios y sueldos, conciliación, bloqueo de ejercicio cerrado, plantillas de asientos, asiento manual, cierre y apertura de ejercicio, libros IVA compras y ventas, plan base, asientos de compras y ventas, generación masiva, libro diario, mayor, balances, estados contables, ejercicios), facturas sueltas: archivos sin extensión y alícuotas de IVA discriminadas por separado, recibos de sueldo electrónicos de ARCA (servicio doméstico) en el lector de Sueldos, boletas de sindicatos, lector de recibos mejorado y anticipos de Ganancias por arrastre y tickets de la cooperativa, bandeja de archivos, buscador global y control de comprobantes';
 const SUPABASE_URL='https://tugdqcoxcpsiynlvnqdu.supabase.co';
 const SUPABASE_KEY='sb_publishable_2-96VeZrsNNftRXkzA1l_A_YG7ThJrL'; // clave pública: los permisos los da la base (RLS)
 const sb=(typeof supabase!=='undefined')?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
@@ -963,34 +974,38 @@ async function previsualizar(){
   }catch(e){flash(errTxt(e),'err')}
   draw();
 }
+const impElegidos=p=>p.nuevos.filter(v=>v.sel!==false);
+function impSel(i,on){const v=ui.pend.plan.nuevos[i];if(v)v.sel=!!on;draw()}
+function impTodos(on){ui.pend.plan.nuevos.forEach(v=>{v.sel=!!on});draw()}
 function vPreview(){
-  const {plan:p,r,file}=ui.pend;
+  const {plan:p,r,file}=ui.pend,E=impElegidos(p);
   return `<h2>Vista previa: ${esc(file)}</h2>${p.bloqueos.map(b=>`<div class="msg err">${esc(b)} No se puede importar.</div>`).join('')}
-  <div class="grid" style="margin-bottom:12px">${[['Leídos',r.read],['Nuevos',p.nuevos.length],['Ya existían',p.repetidos.length],['Con diferencias',p.difs.length],['Fuera del período',p.fuera.length],['Tipo B (no se cargan)',r.omitB||0]].map(([t,n])=>`<div class="card kpi"><b>${n}</b><span>${t}</span></div>`).join('')}</div>
-  <div class="msg info">IVA de los comprobantes nuevos: <b>${money(p.nuevos.reduce((a,v)=>a+sgnVal(v.tipo_cmp,v.iva),0))}</b> (las notas de crédito restan). ${p.nuevos.some(v=>v.iva===null)?'Hay comprobantes sin dato de IVA en el Excel.':''}</div>
+  <div class="grid" style="margin-bottom:12px">${[['Leídos',r.read],['Nuevos',p.nuevos.length],['Se van a cargar',E.length],['Ya existían',p.repetidos.length],['Con diferencias',p.difs.length],['Fuera del período',p.fuera.length],['Tipo B (no se cargan)',r.omitB||0]].map(([t,n])=>`<div class="card kpi"><b>${n}</b><span>${t}</span></div>`).join('')}</div>
+  <div class="msg info">IVA de los comprobantes que se van a cargar: <b>${money(E.reduce((a,v)=>a+sgnVal(v.tipo_cmp,v.iva),0))}</b> (las notas de crédito restan). ${E.some(v=>v.iva===null)?'Hay comprobantes sin dato de IVA en el Excel.':''}</div>
   ${r.errors.length?`<div class="msg warn">Filas rechazadas: ${r.errors.map(e=>`fila ${e.row}: ${esc(e.message)}`).join(' · ')}</div>`:''}
   ${p.difs.length?`<div class="msg warn">Existen con datos distintos (no se modifican, revisalos): ${p.difs.map(d=>`N° ${d.v.numero} (${esc(d.motivo)})`).join(' · ')}</div>`:''}
   ${p.fuera.length?`<div class="msg warn">${p.fuera.length} comprobante(s) con fecha de otro mes no se importan.</div>`:''}
   ${impListas(p,r.noB)}
-  <h3 style="margin:14px 0 6px">Se van a cargar (${p.nuevos.length})</h3>
-  <div class="tw" style="margin-bottom:12px"><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Pto. vta.</th><th>Número</th><th>CUIT emisor</th><th>Emisor</th><th>IVA</th><th>Total</th></tr></thead><tbody>
-  ${p.nuevos.map(v=>`<tr><td>${fAR(v.fecha)}</td><td>${esc(v.tipo_txt)}</td><td>${v.punto_venta}</td><td>${v.numero}</td><td>${cuitF(v.emisor_cuit)}</td><td>${esc(v.emisor_nombre)}</td><td>${v.iva===null?'-':money(v.iva)}</td><td>${money(v.importe_total)}</td></tr>`).join('')||'<tr><td colspan="8" style="color:var(--mut)">No hay comprobantes nuevos.</td></tr>'}</tbody></table></div>
-  <div class="row"><button class="b" id="bconf" ${p.bloqueos.length||!p.nuevos.length?'disabled':''} onclick="confirmar()">Confirmar importación de ${p.nuevos.length}</button><button class="g" onclick="ui.pend=null;draw()">Cancelar</button></div>`;
+  <h3 style="margin:14px 0 6px">Se van a cargar (${E.length} de ${p.nuevos.length})</h3>
+  <div class="row" style="gap:8px;margin-bottom:8px"><button class="g sm" onclick="impTodos(true)">Marcar todos</button><button class="g sm" onclick="impTodos(false)">Desmarcar todos</button><span class="s">Desmarcá los que no quieras importar.</span></div>
+  <div class="tw" style="margin-bottom:12px"><table><thead><tr><th></th><th>Fecha</th><th>Tipo</th><th>Pto. vta.</th><th>Número</th><th>CUIT emisor</th><th>Emisor</th><th>IVA</th><th>Total</th></tr></thead><tbody>
+  ${p.nuevos.map((v,i)=>`<tr style="${v.sel===false?'opacity:.5':''}"><td><input type="checkbox" ${v.sel===false?'':'checked'} onchange="impSel(${i},this.checked)"></td><td>${fAR(v.fecha)}</td><td>${esc(v.tipo_txt)}</td><td>${v.punto_venta}</td><td>${v.numero}</td><td>${cuitF(v.emisor_cuit)}</td><td>${esc(v.emisor_nombre)}</td><td>${v.iva===null?'-':money(v.iva)}</td><td>${money(v.importe_total)}</td></tr>`).join('')||'<tr><td colspan="9" style="color:var(--mut)">No hay comprobantes nuevos.</td></tr>'}</tbody></table></div>
+  <div class="row"><button class="b" id="bconf" ${p.bloqueos.length||!E.length?'disabled':''} onclick="confirmar()">Confirmar importación de ${E.length}</button><button class="g" onclick="ui.pend=null;draw()">Cancelar</button></div>`;
 }
 async function confirmar(){
   if(ui.busy)return;ui.busy=true;$('bconf').disabled=true;$('bconf').textContent='Importando…';
-  const {cid,periodo,file,hash,r,plan}=ui.pend;let batchId=null,inserted=0;
+  const {cid,periodo,file,hash,r,plan}=ui.pend,E=impElegidos(plan),omit=plan.nuevos.length-E.length;let batchId=null,inserted=0;
   try{
     const {data:per,error:e1}=await sb.from('client_periods').upsert({client_id:cid,periodo:periodo+'-01'},{onConflict:'client_id,periodo'}).select('id').single();if(e1)throw e1;
-    const {data:b,error:e2}=await sb.from('import_batches').insert({client_id:cid,period_id:per.id,file_name:file,file_sha256:hash,imported_by:me.id,rows_read:r.read,rows_new:plan.nuevos.length,rows_duplicate:plan.repetidos.length+r.dupFile,rows_rejected:r.errors.length,errors:r.errors}).select('id').single();if(e2)throw e2;
+    const {data:b,error:e2}=await sb.from('import_batches').insert({client_id:cid,period_id:per.id,file_name:file,file_sha256:hash,imported_by:me.id,rows_read:r.read,rows_new:E.length,rows_duplicate:plan.repetidos.length+r.dupFile,rows_rejected:r.errors.length,errors:r.errors}).select('id').single();if(e2)throw e2;
     batchId=b.id;
-    const rowsDb=plan.nuevos.map(v=>({client_id:cid,period_id:per.id,batch_id:batchId,fecha:v.fecha,tipo_cmp:v.tipo_cmp,punto_venta:v.punto_venta,numero:v.numero,emisor_cuit:v.emisor_cuit,emisor_nombre:v.emisor_nombre,moneda:v.moneda,tipo_cambio:v.tipo_cambio,importe_total:v.importe_total,neto_gravado:v.neto_gravado,no_gravado:v.no_gravado,exento:v.exento,otros_tributos:v.otros_tributos,iva:v.iva,raw:v.raw}));
+    const rowsDb=E.map(v=>({client_id:cid,period_id:per.id,batch_id:batchId,fecha:v.fecha,tipo_cmp:v.tipo_cmp,punto_venta:v.punto_venta,numero:v.numero,emisor_cuit:v.emisor_cuit,emisor_nombre:v.emisor_nombre,moneda:v.moneda,tipo_cambio:v.tipo_cambio,importe_total:v.importe_total,neto_gravado:v.neto_gravado,no_gravado:v.no_gravado,exento:v.exento,otros_tributos:v.otros_tributos,iva:v.iva,raw:v.raw}));
     for(let i=0;i<rowsDb.length;i+=300){
       const {data,error}=await sb.from('vouchers').upsert(rowsDb.slice(i,i+300),{onConflict:'client_id,emisor_cuit,tipo_cmp,punto_venta,numero',ignoreDuplicates:true}).select('id');
       if(error)throw error;inserted+=data.length;
     }
-    if(inserted!==plan.nuevos.length)await sb.from('import_batches').update({rows_new:inserted,rows_duplicate:plan.repetidos.length+r.dupFile+(plan.nuevos.length-inserted)}).eq('id',batchId);
-    ui.pend=null;ui.busy=false;ui.periodo=periodo;ui.cid=cid;flash(`Se importaron ${inserted} comprobantes.${plan.repetidos.length?` Ya estaban cargados: ${plan.repetidos.length}.`:''}${(r.noB||[]).length?` Tipo B no cargados: ${r.noB.length}.`:''}`);await show('comprobantes');
+    if(inserted!==E.length)await sb.from('import_batches').update({rows_new:inserted,rows_duplicate:plan.repetidos.length+r.dupFile+(E.length-inserted)}).eq('id',batchId);
+    ui.pend=null;ui.busy=false;ui.periodo=periodo;ui.cid=cid;flash(`Se importaron ${inserted} comprobantes.${plan.repetidos.length?` Ya estaban cargados: ${plan.repetidos.length}.`:''}${omit?` Dejados sin importar: ${omit}.`:''}${(r.noB||[]).length?` Tipo B no cargados: ${r.noB.length}.`:''}`);await show('comprobantes');
   }catch(e){
     if(batchId)await sb.from('import_batches').update({rows_new:inserted,errors:[...r.errors,{row:0,message:'Importación interrumpida: '+errTxt(e)}]}).eq('id',batchId);
     ui.busy=false;flash(`La importación falló${inserted?` después de guardar ${inserted} comprobantes`:''}: ${errTxt(e)}. Podés volver a importar el mismo archivo: no se duplica nada.`,'err');draw();
@@ -3398,9 +3413,9 @@ function coopBuscarCliente(G){
 }
 async function coopExistentes(G){
   G.exist=null;if(!G.cid)return;
-  try{const ex=await fetchAll((a,b)=>sb.from('vouchers').select('emisor_cuit,tipo_cmp,punto_venta,numero,importe_total').eq('client_id',G.cid).range(a,b));G.exist=new Set(ex.map(vkey))}catch(e){G.exist=null}
+  try{const ex=await fetchAll((a,b)=>sb.from('vouchers').select('emisor_cuit,tipo_cmp,punto_venta,numero,importe_total').eq('client_id',G.cid).range(a,b));G.exist=vIndex(ex)}catch(e){G.exist=null}
 }
-function coopDup(G,R){return !!(G.exist&&R.cmp&&G.exist.has(vkey({emisor_cuit:R.cuit,tipo_cmp:R.cmp,punto_venta:R.pv,numero:R.numero})))}
+function coopDup(G,R){return !!(G.exist&&R.cmp&&vBuscar(G.exist,{emisor_cuit:R.cuit,tipo_cmp:R.cmp,punto_venta:R.pv,numero:R.numero,importe_total:R.total}))}
 async function coopLeer(files){
   files=[...files];if(!files.length)return;
   const f=files[0];if(files.length>1)flash('Se carga de a un archivo: se tomó '+f.name+'.','warn');
@@ -5323,7 +5338,7 @@ async function cmpClasificar(it){
   if(CMP_B.has(d.tipo)){it.estado='noB';it.motivo='Es un comprobante tipo B: no se carga.';return}
   if(!it.cid){it.estado='sinCliente';return}
   const ex=exentoMsg(it.cid);if(ex){it.estado='exento';it.motivo=ex;return}
-  const {data,error}=await sb.from('vouchers').select('id,doc_status,fecha,importe_total,neto_gravado,iva,raw,emisor_nombre,client_periods(periodo)').eq('client_id',it.cid).eq('emisor_cuit',d.cuit).eq('tipo_cmp',d.tipo).eq('punto_venta',d.pv).eq('numero',d.num).limit(2);
+  const {data,error}=await sb.from('vouchers').select('id,doc_status,fecha,importe_total,neto_gravado,iva,raw,emisor_nombre,client_periods(periodo)').eq('client_id',it.cid).eq('emisor_cuit',d.cuit).in('tipo_cmp',vTiposEq(d.tipo)).eq('punto_venta',d.pv).eq('numero',d.num).limit(2);
   if(error){it.estado='err';it.error=errTxt(error);return}
   if(data&&data.length){
     const v=data[0];it.existe=v;
