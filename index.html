@@ -160,6 +160,45 @@ nav.navchg button.on{animation:navpop .45s cubic-bezier(.22,.8,.3,1) both}
 #main.enter tbody tr{animation:rowin .32s ease both}
 #main.enter tbody tr:nth-child(2){animation-delay:.03s}#main.enter tbody tr:nth-child(3){animation-delay:.06s}#main.enter tbody tr:nth-child(4){animation-delay:.09s}#main.enter tbody tr:nth-child(5){animation-delay:.12s}#main.enter tbody tr:nth-child(6){animation-delay:.15s}#main.enter tbody tr:nth-child(n+7){animation-delay:.18s}
 .ov{animation:fade .22s ease both}.dr{animation:rise .3s cubic-bezier(.22,.8,.3,1) both}
+
+/* Carga, esqueletos y hover de cajas */
+#ldbar{position:fixed;top:0;left:0;right:0;height:3px;z-index:100;pointer-events:none;opacity:0;transition:opacity .25s;background:linear-gradient(90deg,transparent,#2dd4bf,#5b8cff,transparent) no-repeat;background-size:45% 100%}
+#ldbar.on{opacity:1;animation:ldbar 1.05s ease-in-out infinite}
+@keyframes ldbar{from{background-position:-45% 0}to{background-position:145% 0}}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes shim{to{transform:translateX(100%)}}
+@keyframes bootp{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(45,212,191,.35)}50%{transform:scale(1.07);box-shadow:0 0 0 18px rgba(45,212,191,0)}}
+.spn{display:inline-block;width:16px;height:16px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite;flex:none;vertical-align:-3px}
+.spn.lg{width:26px;height:26px;color:var(--mut)}
+.boot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:70vh}
+.bootlogo{width:74px;height:74px;border-radius:22px;display:grid;place-items:center;font:700 28px/1 "Bricolage Grotesque",system-ui,sans-serif;color:#fff;background:linear-gradient(135deg,#2a4cc8,#13286b);animation:bootp 1.6s ease-in-out infinite}
+.skel{position:relative;overflow:hidden;display:flex;align-items:center;gap:10px}
+.skel::after,.skg i::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 15%,rgba(255,255,255,.28) 50%,transparent 85%);transform:translateX(-100%);animation:shim 1.3s ease-in-out infinite}
+.skg{display:grid;gap:10px;margin:2px 0 14px}
+.skg i{display:block;height:48px;border-radius:14px;background:var(--card);border:1px solid var(--bd);position:relative;overflow:hidden}
+.skg i:nth-child(2){width:86%}.skg i:nth-child(3){width:68%}.skg i:nth-child(2)::after{animation-delay:.15s}.skg i:nth-child(3)::after{animation-delay:.3s}
+@keyframes cardin{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+#main.enter .cl-grid>*,#clgrid>*{animation:cardin .5s cubic-bezier(.22,.8,.3,1) backwards}
+#clgrid>*:nth-child(2){animation-delay:.04s}#clgrid>*:nth-child(3){animation-delay:.08s}#clgrid>*:nth-child(4){animation-delay:.12s}#clgrid>*:nth-child(5){animation-delay:.16s}#clgrid>*:nth-child(6){animation-delay:.2s}#clgrid>*:nth-child(7){animation-delay:.24s}#clgrid>*:nth-child(8){animation-delay:.28s}#clgrid>*:nth-child(9){animation-delay:.32s}#clgrid>*:nth-child(10){animation-delay:.36s}#clgrid>*:nth-child(11){animation-delay:.4s}#clgrid>*:nth-child(12){animation-delay:.44s}#clgrid>*:nth-child(n+13){animation-delay:.48s}
+.cl,.kpi.ini-k{--rx:0deg;--ry:0deg;overflow:hidden}
+.cl:hover,.kpi.ini-k:hover{transform:perspective(900px) translateY(-7px) scale(1.018) rotateX(var(--rx)) rotateY(var(--ry))}
+.cl.tilting,.kpi.ini-k.tilting{transition:transform .1s ease-out,box-shadow .25s,border-color .25s,background .25s}
+.cl::after,.kpi.ini-k::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(320px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.2),rgba(45,212,191,.08) 40%,transparent 70%)}
+.cl:hover::after,.kpi.ini-k:hover::after{opacity:1}
+.cl::before,.kpi.ini-k::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,#2dd4bf,#5b8cff);transform:scaleY(0);transform-origin:top;transition:transform .35s cubic-bezier(.22,.8,.3,1);pointer-events:none}
+.cl:hover::before,.kpi.ini-k:hover::before{transform:scaleY(1)}
+.cl .term{transition:transform .4s cubic-bezier(.34,1.56,.64,1)}.cl:hover .term{transform:translateY(5px) scale(1.06)}
+.cl .chip,.cl .tag,.kpi.ini-k .tag{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.cl:hover .chip,.cl:hover .tag,.kpi.ini-k:hover .tag{transform:translateY(-2px)}
+.cl:hover .chip:nth-child(2),.kpi.ini-k:hover .tag:nth-child(2){transition-delay:.04s}.cl:hover .chip:nth-child(3){transition-delay:.08s}.cl:hover .chip:nth-child(4){transition-delay:.12s}
+.card:not(.cl):not(.kpi):not(#cto):not(.skel){transition:box-shadow .3s,border-color .3s}
+.card:not(.cl):not(.kpi):not(#cto):not(.skel):hover{border-color:rgba(45,212,191,.28);box-shadow:0 10px 26px rgba(0,0,0,.14)}
+/* Cartel para crear asientos */
+#cto{position:fixed;left:0;right:0;bottom:18px;margin:0 auto;width:min(580px,94vw);max-height:78vh;overflow:auto;z-index:60;padding:16px 18px;border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.4);animation:ctoin .5s cubic-bezier(.34,1.56,.64,1) both;transition:opacity .25s,transform .25s}
+#cto.out{opacity:0;transform:translateY(16px)}
+@keyframes ctoin{from{opacity:0;transform:translateY(40px) scale(.94)}to{opacity:1;transform:none}}
+.ctolist{display:grid;gap:4px;max-height:170px;overflow:auto}
+.ctoli{display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:10px;cursor:pointer;transition:background .2s}.ctoli:hover{background:var(--card2)}.ctoli input{margin:0}
+@media(max-width:900px){#cto{bottom:8px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -243,7 +282,7 @@ function planImport(parsed,meta,existing,ctx){
 
 
 /* ===== Supabase ===== */
-const APP_VERSION='09/12/2026, más fluidez, fondo de ondas y animaciones en botones y pestañas, cuadro flotante (hora, clima y vencimientos), tema claro con modo oscuro, textura de fondo, números que cuentan, edición de cualquier asiento y filtros de asientos, rediseño visual (liquid glass sutil, animaciones, íconos), pestaña Contabilidad (asientos de resúmenes bancarios y sueldos, conciliación, bloqueo de ejercicio cerrado, plantillas de asientos, asiento manual, cierre y apertura de ejercicio, libros IVA compras y ventas, plan base, asientos de compras y ventas, generación masiva, libro diario, mayor, balances, estados contables, ejercicios), facturas sueltas: archivos sin extensión y alícuotas de IVA discriminadas por separado, recibos de sueldo electrónicos de ARCA (servicio doméstico) en el lector de Sueldos, boletas de sindicatos, lector de recibos mejorado y anticipos de Ganancias por arrastre y tickets de la cooperativa, bandeja de archivos, buscador global y control de comprobantes';
+const APP_VERSION='10/12/2026, asientos al cargar comprobantes (cartel con Gastos Varios por defecto), animaciones de carga y de hover en las cajas de clientes, más fluidez, fondo de ondas y animaciones en botones y pestañas, cuadro flotante (hora, clima y vencimientos), tema claro con modo oscuro, textura de fondo, números que cuentan, edición de cualquier asiento y filtros de asientos, rediseño visual (liquid glass sutil, animaciones, íconos), pestaña Contabilidad (asientos de resúmenes bancarios y sueldos, conciliación, bloqueo de ejercicio cerrado, plantillas de asientos, asiento manual, cierre y apertura de ejercicio, libros IVA compras y ventas, plan base, asientos de compras y ventas, generación masiva, libro diario, mayor, balances, estados contables, ejercicios), facturas sueltas: archivos sin extensión y alícuotas de IVA discriminadas por separado, recibos de sueldo electrónicos de ARCA (servicio doméstico) en el lector de Sueldos, boletas de sindicatos, lector de recibos mejorado y anticipos de Ganancias por arrastre y tickets de la cooperativa, bandeja de archivos, buscador global y control de comprobantes';
 const SUPABASE_URL='https://tugdqcoxcpsiynlvnqdu.supabase.co';
 const SUPABASE_KEY='sb_publishable_2-96VeZrsNNftRXkzA1l_A_YG7ThJrL'; // clave pública: los permisos los da la base (RLS)
 const sb=(typeof supabase!=='undefined')?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
@@ -258,6 +297,7 @@ const tipoTxt=v=>String((v.raw&&(v.raw['Tipo']||v.raw['Tipo de Comprobante']))||
 
 /* ===== Arranque / login ===== */
 async function init(){
+  $('main').innerHTML='<div class="boot"><div class="bootlogo">ET</div><span class="spn lg"></span><div class="s">Estudio Theiler</div></div>';
   if(!sb){$('main').innerHTML='<div class="msg err" style="margin:20px">No se pudo cargar la conexión con Supabase (¿sin internet?).</div>';return}
   const {data}=await sb.auth.getSession();
   data.session?await boot(data.session.user):drawLogin();
@@ -436,6 +476,86 @@ async function ctMasivo(){
   }
   CT.plan=pl0;CT.res=out.join('\n')||'No había nada para generar.';CT.vista='todos';await ctCargar();
 }
+/* ===== Crear asientos apenas se cargan comprobantes (sin ir a Contabilidad) ===== */
+const CTO={desde:'2026-09-01',busy:false,pend:null,sig:'',t:0};
+const CTO_GAS='4.01.25 Gastos Varios (estructura)';
+const ctoLS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null};
+const ctoRej=()=>{try{return new Set(JSON.parse(ctoLS('ct_rech')||'[]'))}catch(e){return new Set()}};
+function ctoEnvolver(n){const f=window[n];if(typeof f!=='function'||f._cto)return;const w=async function(...a){try{return await f.apply(this,a)}finally{ctOfrecerLuego()}};w._cto=1;window[n]=w}
+function ctOfrecerLuego(){clearTimeout(CTO.t);CTO.t=setTimeout(ctOfrecer,900)}
+async function ctOfrecer(){
+  if(CTO.busy||!window.sb||typeof me==='undefined'||!me||!prof||!ui.clients||!canEdit()||isLiq())return;
+  CTO.busy=true;
+  try{
+    const rej=ctoRej(),cli=new Map(ui.clients.map(c=>[c.id,c]));
+    const [vs,ss,as]=await Promise.all([fetchAll((a,b)=>sb.from('vouchers').select('id,client_id,fecha,proc_status,importe_total').gte('fecha',CTO.desde).order('id').range(a,b)),fetchAll((a,b)=>sb.from('sales_invoices').select('id,client_id,fecha,importe_total').gte('fecha',CTO.desde).order('id').range(a,b)),fetchAll((a,b)=>sb.from('ct_asientos').select('id,voucher_id,sales_id').order('id').range(a,b))]);
+    const ya=new Set(as.flatMap(a=>[a.voucher_id,a.sales_id]).filter(Boolean)),g=new Map();
+    const add=(x,k)=>{if(ya.has(x.id)||rej.has(x.id)||!cli.has(x.client_id)||!Number(x.importe_total)||x.proc_status==='excluido')return;let e=g.get(x.client_id);if(!e)g.set(x.client_id,e={c:cli.get(x.client_id),cs:[],vs:[]});e[k].push(x.id)};
+    vs.forEach(x=>add(x,'cs'));ss.forEach(x=>add(x,'vs'));
+    const P=[...g.values()].sort((a,b)=>a.c.razon_social.localeCompare(b.c.razon_social)),sig=P.map(e=>e.c.id+e.cs.length+'/'+e.vs.length).join('|');
+    if(!P.length){CTO.pend=null;CTO.sig='';ctoRender();return}
+    if(sig===CTO.sig&&document.getElementById('cto'))return;
+    CTO.pend=P;CTO.sig=sig;ctoRender();
+  }catch(e){/* sin tablas de contabilidad o sin red: no molestar */}
+  finally{CTO.busy=false}
+}
+function ctoRender(fin){
+  let el=document.getElementById('cto');
+  if(!CTO.pend&&!fin){if(el){el.classList.add('out');setTimeout(()=>el.remove(),260)}return}
+  if(!el){el=document.createElement('div');el.id='cto';el.className='card';document.body.appendChild(el)}el.classList.remove('out');
+  const P=CTO.pend||[],nc=P.reduce((s,e)=>s+e.cs.length,0),nv=P.reduce((s,e)=>s+e.vs.length,0),n=nc+nv;
+  el.innerHTML=fin?`<b>Asientos creados</b><pre class="s" style="white-space:pre-wrap;margin:8px 0 12px">${esc(fin)}</pre><div class="row"><button class="b" onclick="ctoCerrar()">Listo</button>${ui.tab==='contab'?'':'<button class="g" onclick="ctoIr()">Ver en Contabilidad</button>'}</div>`
+  :`<b>${n} comprobante${n===1?'':'s'} sin asiento contable</b>
+  <div class="s" style="margin:2px 0 8px">${nc} compra${nc===1?'':'s'} y ${nv} venta${nv===1?'':'s'} cargadas desde el ${fAR(CTO.desde)}. Se crean acá mismo, sin pasar por Contabilidad, y quedan marcados para revisar.</div>
+  <div class="ctolist">${P.map((e,i)=>`<label class="ctoli"><input type="checkbox" checked data-i="${i}"><span style="flex:1">${esc(e.c.razon_social)}</span><span class="s">${[e.cs.length?e.cs.length+' compra'+(e.cs.length===1?'':'s'):'',e.vs.length?e.vs.length+' venta'+(e.vs.length===1?'':'s'):''].filter(Boolean).join(' · ')}</span></label>`).join('')}</div>
+  <div class="row" style="margin:10px 0"><label style="flex:1;min-width:200px">Cuenta para las compras<input id="cto_c" value="${esc(ctoLS('ct_gas_def')||CTO_GAS)}" style="width:100%"></label>${nv?`<label style="flex:1;min-width:200px">Cuenta para las ventas<input id="cto_v" value="${esc(ctoLS('ct_venta_def')||'')}" placeholder="Ej.: 5.01.03.04 Venta Soja" style="width:100%"></label>`:''}</div>
+  <div class="row"><button class="b" onclick="ctoCrear()">Crear asientos</button><button class="g" onclick="ctoCerrar()">Ahora no</button><button class="g" onclick="ctoRechazar()" title="No volver a ofrecer estos comprobantes">No ofrecer estos</button></div>`;
+}
+function ctoCerrar(){if(CTO.busy)return;CTO.pend=null;CTO.sig='';ctoRender()}
+function ctoRechazar(){if(CTO.busy)return;const r=[...ctoRej()];(CTO.pend||[]).forEach(e=>r.push(...e.cs,...e.vs));ctoLS('ct_rech',JSON.stringify(r.slice(-4000)));ctoCerrar()}
+function ctoIr(){ctoCerrar();show('contab')}
+async function ctoCrear(){
+  if(CTO.busy||!CTO.pend)return;
+  const gc=(($('cto_c')||{}).value||CTO_GAS).trim(),gv=(($('cto_v')||{}).value||'').trim(),sel=[...document.querySelectorAll('#cto input[type=checkbox]:checked')].map(i=>CTO.pend[+i.dataset.i]).filter(Boolean);
+  if(!sel.length)return ctoCerrar();
+  ctoLS('ct_gas_def',gc);if(gv)ctoLS('ct_venta_def',gv);
+  CTO.busy=true;$('cto').innerHTML=skel('Creando asientos…');
+  const out=[],pl0=CT.plan,cuentas=c=>fetchAll((a,b)=>sb.from('ct_cuentas').select('*').eq('client_id',c).order('codigo').range(a,b)),
+    traer=async(tb,ids)=>{const r=[];for(let i=0;i<ids.length;i+=80){const {data,error}=await sb.from(tb).select('*').in('id',ids.slice(i,i+80));if(error)throw error;r.push(...data)}return r};
+  for(const e of sel){
+    const c=e.c;
+    try{
+      const dc=(await traer('vouchers',e.cs)).map(d=>({d,t:'c'})),dv=(await traer('sales_invoices',e.vs)).map(d=>({d,t:'v'}));
+      let P=await cuentas(c.id);if(!P.length){await ctPlanBase(c.id);P=await cuentas(c.id)}
+      CT.plan=P;const gC=ctBuscar(gc)||ctBuscar('gastos varios'),gV=gv?ctBuscar(gv):null;
+      if(!gC)throw new Error('no encuentro la cuenta de compras en su plan');
+      const cz=await ctCierreDe(c.id),it=[];let sk=0,cer=0,sv=0;
+      for(const {d,t} of [...dc,...dv].sort((x,y)=>(x.d.fecha<y.d.fecha?-1:x.d.fecha>y.d.fecha?1:Number(x.d.numero)-Number(y.d.numero)))){
+        if(cz&&d.fecha<=cz){cer++;continue}if(t==='v'&&!gV){sv++;continue}
+        const gas=t==='c'?gC:gV,R=ctLineas(d,t,gas);if(R.err){sk++;continue}it.push({d,t,gas,R});
+      }
+      for(let i=0;i<it.length;i+=100){const er=await ctInsertar(c.id,it.slice(i,i+100),true);if(er)throw new Error(er)}
+      out.push(`${c.razon_social}: ${it.length} asiento${it.length===1?'':'s'}${sv?` · ${sv} venta${sv===1?'':'s'} sin asiento (falta elegir la cuenta de ventas)`:''}${cer?` · ${cer} en ejercicio cerrado`:''}${sk?` · ${sk} sin asiento (falta una cuenta de IVA en el plan)`:''}`);
+    }catch(err){out.push(`${c.razon_social}: ERROR ${errTxt(err)}`)}
+  }
+  CT.plan=pl0;CTO.busy=false;CTO.pend=null;CTO.sig='';ctoRender(out.join('\n'));
+  if(ui.tab==='contab'&&ui.cid)ctCargar();
+}
+['confirmar','coopConfirmar','fvGuardar','cmpConfirmar','lvConfirmar','ventasAgregar','ventasConfirmar','liqGuardar','libroConfirmar','tkGuardar'].forEach(ctoEnvolver);
+/* ===== Efectos de carga y de pasar el mouse ===== */
+const skel=t=>`<div class="msg info skel"><span class="spn"></span><span>${t}</span></div><div class="skg"><i></i><i></i><i></i></div>`;
+(function(){
+  const of=window.fetch;if(of){let n=0,tm=0,bar=null;const set=on=>{if(!bar){bar=document.createElement('div');bar.id='ldbar';document.body.appendChild(bar)}bar.classList.toggle('on',on)};
+    window.fetch=function(){n++;if(!tm)tm=setTimeout(()=>{tm=0;if(n>0)set(true)},160);return of.apply(this,arguments).finally(()=>{if(--n<=0){n=0;clearTimeout(tm);tm=0;set(false)}})}}
+  if(!window.matchMedia||matchMedia('(prefers-reduced-motion:reduce)').matches||matchMedia('(hover:none)').matches)return;
+  let el=null,raf=0,ev=null,tt=0;const off=c=>{clearTimeout(tt);c.classList.remove('tilting');c.style.removeProperty('--rx');c.style.removeProperty('--ry')};
+  document.addEventListener('mousemove',e=>{
+    const c=e.target.closest?e.target.closest('.cl,.kpi.ini-k'):null;
+    if(c!==el){if(el)off(el);el=c;if(c){clearTimeout(tt);tt=setTimeout(()=>{if(el===c)c.classList.add('tilting')},240)}}
+    ev=e;if(el&&!raf)raf=requestAnimationFrame(()=>{raf=0;if(!el)return;const r=el.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width,y=(ev.clientY-r.top)/r.height;el.style.setProperty('--mx',(x*100).toFixed(1)+'%');el.style.setProperty('--my',(y*100).toFixed(1)+'%');if(el.classList.contains('tilting')){el.style.setProperty('--ry',((x-.5)*8).toFixed(2)+'deg');el.style.setProperty('--rx',((.5-y)*6).toFixed(2)+'deg')}});
+  },{passive:true});
+  document.addEventListener('mouseout',e=>{if(!e.relatedTarget&&el){off(el);el=null}});
+})();
 async function ctBorrarAsiento(id){const a0=(CT.asi||[]).find(x=>x.id===id);if(a0&&CT.cz&&a0.fecha<=CT.cz&&!/^ASIENTO DE CIERRE/.test(a0.concepto||''))return flash(ctMsgCerrado(CT.cz),'err'),draw();if(!confirm('¿Eliminar este asiento? La compra queda sin asiento.'))return;const {error}=await sb.from('ct_asientos').delete().eq('id',id);if(error)flash(errTxt(error),'err');ctCargar()}
 function ctAsientoHtml(a,nd){
   const L=(a.ct_lineas||[]).slice().sort((x,y)=>x.orden-y.orden),td=(h,r)=>`<td${r?' style="text-align:right"':''}>${h}</td>`,T=k=>ctN(L.reduce((s,l)=>s+Number(l[k]),0)),ev=f=>`event.preventDefault();${f}`;
@@ -656,7 +776,7 @@ async function ctConcArchivo(inp){
 function ctConcBajar(){const w=XLSX.utils.book_new();XLSX.utils.book_append_sheet(w,XLSX.utils.aoa_to_sheet([['Fecha','Detalle','Importes'],...CT.cc.falta.map(r=>[fAR(r.fecha),r.desc,r.imps.join(' / ')])]),'Faltantes');XLSX.writeFile(w,'faltantes_conciliacion.xlsx')}
 function ctVistaExtra(){
   if(CT.sub==='banco'){
-    if(CT.bk===null&&!CT.bkq){CT.bkq=1;setTimeout(ctCargarBk,0)}if(CT.bk===null)return '<div class="card">Cargando resúmenes…</div>';
+    if(CT.bk===null&&!CT.bkq){CT.bkq=1;setTimeout(ctCargarBk,0)}if(CT.bk===null)return skel('Cargando resúmenes…');
     return `<div class="card"><b>Resúmenes bancarios</b><p class="s">Por cada resumen se generan hasta 2 asientos: (1) gastos y comisiones (comisiones, intereses y sellados) con su IVA crédito fiscal 21 %; (2) impuesto a los débitos y créditos, percepciones de IVA e IIBB y retenciones de Ganancias. La contrapartida es la cuenta del banco.</p><div class="tw"><table><thead><tr><th>Resumen</th><th>Gastos</th><th>IVA</th><th>Impuestos y percepciones</th><th></th></tr></thead><tbody>${CT.bk.map(({s,c,as})=>{const imp=ctN(CT_BK_IMP.reduce((x,[k])=>x+(c[k]||0),0)),m=ctN(CT_BK_MANT.reduce((x,k)=>x+(c[k]||0),0));return `<tr><td>${esc(s.banco||'')} ${esc(s.cuenta||'')}<div class="s">${fAR(s.periodo_desde)} al ${fAR(s.periodo_hasta)}</div></td><td style="text-align:right">${money(m)}</td><td style="text-align:right">${money(c.iva||0)}</td><td style="text-align:right">${money(imp)}</td><td>${as.length>=((m||c.iva)?1:0)+(imp?1:0)&&as.length?'Asientos '+as.map(a=>`<a href="#" style="color:var(--pri)" onclick="event.preventDefault();ctIrAAsiento('${a.fecha}',${a.numero})">Nº ${a.numero}</a>`).join(', '):`<button class="b sm" onclick="ctBkGenerar('${s.id}')">Generar asientos</button>`}</td></tr>`}).join('')||'<tr><td colspan="5">Este cliente no tiene resúmenes cargados.</td></tr>'}</tbody></table></div></div>`}
   if(CT.sub==='sueldos')return `<div class="card"><b>Asiento de sueldos</b><p class="s">Toma los recibos de sueldo ya cargados en el período ${esc(ui.periodo)} y lee el importe de cada PDF. Genera un asiento a fin de mes: Debe Sueldos y Jornales (estructura), Haber Sueldos y Jornales a Pagar. Los recibos solo traen el importe total, así que cargas sociales y retenciones no se discriminan.</p><button class="b" onclick="ctSueldosGenerar()">Generar asiento de sueldos del período</button>${CT.sl?`<p class="s">${esc(CT.sl)} ${CT.ult&&/^Asiento por/.test(CT.sl)?`<button class="g sm" onclick="ctIrAAsiento('${CT.ult.fecha}',${CT.ult.numero})">Ver el asiento</button>`:''}</p>`:''}</div>`;
   const C=CT.cc;return `<div class="card"><b>Conciliación con el sistema anterior</b><p class="s">Subí el Excel o el PDF de los asientos o movimientos del sistema anterior. Se buscan, por importe y fecha (±5 días), en los asientos del sistema nuevo, y se listan los que no están cargados.</p><label class="g" style="cursor:pointer;padding:6px 10px;border-radius:10px">Elegir Excel o PDF<input type="file" hidden accept=".xlsx,.xls,.csv,.pdf,application/pdf" onchange="ctConcArchivo(this)"></label></div>`+(!C?'':C.leyendo?'<div class="card">Leyendo…</div>':`<div class="card"><b>${esc(C.nombre)}</b>: ${C.total} movimientos, ${C.ok.length} ya están en el sistema nuevo y <b>${C.falta.length} faltan</b>. ${C.falta.length?'<button class="g sm" onclick="ctConcBajar()">Descargar faltantes (Excel)</button>':''}<div class="tw"><table><thead><tr><th>Fecha</th><th>Detalle</th><th>Importe</th></tr></thead><tbody>${C.falta.slice(0,300).map(r=>`<tr><td>${fAR(r.fecha)}</td><td>${esc(r.desc)}</td><td style="text-align:right">${r.imps.map(money).join(' / ')}</td></tr>`).join('')}</tbody></table></div>${C.falta.length>300?'<p class="s">Se muestran 300: descargá el Excel para ver todos.</p>':''}</div>`);
@@ -694,7 +814,7 @@ function vContab(){
   const k=ui.cid+'|'+ui.periodo;if(CT.key!==k){CT.key=k;if(ui.cid)setTimeout(ctCargar,0)}
   const top=`<h2>Contabilidad</h2><div class="card row" style="gap:10px;flex-wrap:wrap;align-items:end"><label>Cliente<select onchange="ctSel(this.value)">${ui.cid?'':'<option value="">Elegí un cliente</option>'}${ui.clients.map(c=>`<option value="${c.id}" ${c.id===ui.cid?'selected':''}>${esc(c.razon_social)}</option>`).join('')}</select></label><label>Período<input type="month" value="${ui.periodo}" onchange="ctSel(null,this.value)"></label><button class="g" onclick="CT.key=null;draw()">Actualizar</button></div>${ctNavHtml()}`;
   if(!ui.cid)return top+'<div class="card">Elegí el cliente para ver su contabilidad.</div>';
-  if(CT.plan===null)return top+'<div class="card">Cargando…</div>';
+  if(CT.plan===null)return top+skel('Cargando…');
   const err=(CT.err?`<div class="msg err">${esc(CT.err)}</div>`:'')+(CT.cz?`<div class="s" style="margin-bottom:6px">🔒 Ejercicio cerrado al ${fAR(CT.cz)}: los asientos hasta esa fecha están bloqueados.</div>`:'');
   if(CT.sub==='plan'){
     const q=norm(CT.q),R=CT.plan.filter(c=>!q||norm(c.codigo+' '+c.nombre).includes(q)),M=R.slice(0,300);
@@ -1370,7 +1490,7 @@ function vFicha(){
   return `<div class="ov" onclick="cerrarFicha()"><aside class="${cls}" onclick="event.stopPropagation()" role="dialog" aria-label="Ficha de ${esc(c.razon_social)}">
   <div class="drh"><div class="term big">${c.cuit.slice(-1)}<small>termina en</small></div><div style="flex:1;min-width:0"><h2>${esc(c.razon_social)}</h2><div style="color:var(--mut)">${c.nombre_comercial?esc(c.nombre_comercial)+'<br>':''}CUIT ${cuitF(c.cuit)}${c.active===false?' (inactivo)':''}</div></div><div class="row" style="gap:8px"><button class="b" onclick="abrirArca()">Entrar a ARCA</button><button class="g" onclick="cerrarFicha()">Cerrar</button></div></div>
   <div class="tabs">${T.map(([k,t])=>`<button class="${f.tab===k?'on':''}" onclick="selTab('${k}')">${t}</button>`).join('')}</div>
-  ${window._fm||''}<div>${f.loading?'<div class="msg info">Cargando la ficha…</div>':fTab(c,f)}</div></aside></div>`;
+  ${window._fm||''}<div>${f.loading?skel('Cargando la ficha…'):fTab(c,f)}</div></aside></div>`;
 }
 function fVencRows(c,max,dias){return ui.dl.filter(d=>{const n=diasHasta(d.fecha);return n>=-7&&n<=dias&&delC(d,c)}).slice(0,max)}
 function fTab(c,f){
@@ -7611,8 +7731,8 @@ async function infExcel(){
 }
 /* ---------- pestaña ---------- */
 function vInformes(c,f){
-  const I=ui.inf;if(!I||I.cid!==c.id){setTimeout(()=>infCargar(c.id),0);return '<div class="msg info">Cargando informes tributarios…</div>'}
-  if(I.loading)return '<div class="msg info">Cargando informes tributarios…</div>';
+  const I=ui.inf;if(!I||I.cid!==c.id){setTimeout(()=>infCargar(c.id),0);return skel('Cargando informes tributarios…')}
+  if(I.loading)return skel('Cargando informes tributarios…');
   if(I.error)return `<div class="msg err">${esc(I.error)}</div><button class="g" onclick="infCargar('${c.id}')">Reintentar</button>`;
   const hoy=hoyISO();
   const sec={general:()=>infGeneral(c,hoy),iva:()=>infIva(c,hoy),iibb:()=>infIibb(c,hoy),gan:()=>infGan(c,hoy),otros:()=>infOtros(c,hoy),ddjj:()=>infDdjjLista(c,hoy),hist:()=>infHist(c,hoy)}[I.sec]||(()=>'');
@@ -8805,8 +8925,8 @@ async function balVerDoc(path){return verArchivo(path)}
 /* ---- vistas ---- */
 function balEstTag(e){const x=BAL_ESTADO[e]||[e,'gry'];return balTag(x[0],x[1])}
 function vBalances(){
-  const B=ui.bal;if(!B){setTimeout(async()=>{ui.bal=balNuevo();await loadBal();draw()},0);return '<div class="msg info">Cargando…</div>'}
-  if(B.loading)return '<div class="msg info">Cargando preparación de balances…</div>';
+  const B=ui.bal;if(!B){setTimeout(async()=>{ui.bal=balNuevo();await loadBal();draw()},0);return skel('Cargando…')}
+  if(B.loading)return skel('Cargando preparación de balances…');
   if(B.error)return `<div class="msg err">${esc(B.error)}</div><button class="g" onclick="ui.bal=null;draw()">Reintentar</button>`;
   const head=`<h2>Preparación de balances</h2><div class="msg warn">Todo lo que se genera acá es <b>preliminar y requiere revisión del contador</b>. Que un balance cuadre aritméticamente no significa que esté validado contablemente.</div>`;
   if(B.sel&&B.d)return head+vBalDetalle();
