@@ -293,7 +293,7 @@ function planImport(parsed,meta,existing,ctx){
 
 
 /* ===== Supabase ===== */
-const APP_VERSION='10/12/2026, tickets de la cooperativa que ya no se duplican con Mis Comprobantes, elegir qué comprobantes importar del Excel de ARCA, asientos al cargar comprobantes (cartel con Gastos Varios por defecto), animaciones de carga y de hover en las cajas de clientes, más fluidez, fondo de ondas y animaciones en botones y pestañas, cuadro flotante (hora, clima y vencimientos), tema claro con modo oscuro, textura de fondo, números que cuentan, edición de cualquier asiento y filtros de asientos, rediseño visual (liquid glass sutil, animaciones, íconos), pestaña Contabilidad (asientos de resúmenes bancarios y sueldos, conciliación, bloqueo de ejercicio cerrado, plantillas de asientos, asiento manual, cierre y apertura de ejercicio, libros IVA compras y ventas, plan base, asientos de compras y ventas, generación masiva, libro diario, mayor, balances, estados contables, ejercicios), facturas sueltas: archivos sin extensión y alícuotas de IVA discriminadas por separado, recibos de sueldo electrónicos de ARCA (servicio doméstico) en el lector de Sueldos, boletas de sindicatos, lector de recibos mejorado y anticipos de Ganancias por arrastre y tickets de la cooperativa, bandeja de archivos, buscador global y control de comprobantes';
+const APP_VERSION='11/12/2026, portal de clientes (bandeja de facturas enviadas y accesos), tickets de la cooperativa que ya no se duplican con Mis Comprobantes, elegir qué comprobantes importar del Excel de ARCA, asientos al cargar comprobantes (cartel con Gastos Varios por defecto), animaciones de carga y de hover en las cajas de clientes, más fluidez, fondo de ondas y animaciones en botones y pestañas, cuadro flotante (hora, clima y vencimientos), tema claro con modo oscuro, textura de fondo, números que cuentan, edición de cualquier asiento y filtros de asientos, rediseño visual (liquid glass sutil, animaciones, íconos), pestaña Contabilidad (asientos de resúmenes bancarios y sueldos, conciliación, bloqueo de ejercicio cerrado, plantillas de asientos, asiento manual, cierre y apertura de ejercicio, libros IVA compras y ventas, plan base, asientos de compras y ventas, generación masiva, libro diario, mayor, balances, estados contables, ejercicios), facturas sueltas: archivos sin extensión y alícuotas de IVA discriminadas por separado, recibos de sueldo electrónicos de ARCA (servicio doméstico) en el lector de Sueldos, boletas de sindicatos, lector de recibos mejorado y anticipos de Ganancias por arrastre y tickets de la cooperativa, bandeja de archivos, buscador global y control de comprobantes';
 const SUPABASE_URL='https://tugdqcoxcpsiynlvnqdu.supabase.co';
 const SUPABASE_KEY='sb_publishable_2-96VeZrsNNftRXkzA1l_A_YG7ThJrL'; // clave pública: los permisos los da la base (RLS)
 const sb=(typeof supabase!=='undefined')?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
@@ -335,7 +335,9 @@ async function boot(user){
   me=user;
   const {data,error}=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
   if(error||!data||!data.active){await sb.auth.signOut();return drawLogin(error?errTxt(error):'Tu usuario no está habilitado. Pedile acceso a un administrador.')}
+  try{const {data:pa}=await sb.rpc('portal_activo');if(pa===true){await sb.auth.signOut();return drawLogin('Esta cuenta es de un cliente: ingresá desde la dirección del portal de clientes.')}}catch(e){}
   prof=data;$('nav').style.display='';
+  if(!window._ptT&&prof.role!=='liquidador'){window._ptT=setInterval(portalContar,90000);setTimeout(portalContar,1500)}
   try{await loadClients()}catch(e){flash(errTxt(e),'err')}
   await show(prof.role==='liquidador'?'carga':'inicio');
 }
@@ -343,7 +345,7 @@ async function loadClients(){const {data,error}=await sb.from('clients').select(
 async function logout(){await sb.auth.signOut()}
 
 /* ===== Navegación y carga de datos ===== */
-const TABS=[['inicio','Inicio'],['avisos','Avisos'],['cumplimiento','Cumplimiento'],['vencimientos','Vencimientos'],['clientes','Clientes'],['balances','Preparación de balances'],['contab','Contabilidad'],['bancos','Resúmenes bancarios'],['importar','Importar compras'],['escanear','Escanear QR'],['comprobantes','Comprobantes de compra'],['ventas','Ventas'],['iva','IVA aproximado'],['reclamos','Reclamos'],['anticipos','Anticipos'],['sueldos','Sueldos'],['carga','Carga de sueldos'],['pdf','Herramientas PDF']];
+const TABS=[['inicio','Inicio'],['avisos','Avisos'],['cumplimiento','Cumplimiento'],['vencimientos','Vencimientos'],['clientes','Clientes'],['portal','Portal de clientes'],['balances','Preparación de balances'],['contab','Contabilidad'],['bancos','Resúmenes bancarios'],['importar','Importar compras'],['escanear','Escanear QR'],['comprobantes','Comprobantes de compra'],['ventas','Ventas'],['iva','IVA aproximado'],['reclamos','Reclamos'],['anticipos','Anticipos'],['sueldos','Sueldos'],['carga','Carga de sueldos'],['pdf','Herramientas PDF']];
 async function show(t){
   if(isLiq()&&t!=='carga')t='carga';
   if(t==='admin'&&!isAdmin()){flash('Esa sección es solo para administradores.','err');t='inicio'}
@@ -364,6 +366,7 @@ async function show(t){
     if(t==='comprobantes')await loadVouchers();
     if(t==='balances'){ui.bal=ui.bal||balNuevo();await loadBal()}
     if(t==='bancos')await rsbCargar();
+    if(t==='portal')await portalCargar();
   }catch(e){flash(errTxt(e),'err')}
   draw();
 }
@@ -553,6 +556,136 @@ async function ctoCrear(){
   if(ui.tab==='contab'&&ui.cid)ctCargar();
 }
 ['confirmar','coopConfirmar','fvGuardar','cmpConfirmar','lvConfirmar','ventasAgregar','ventasConfirmar','liqGuardar','libroConfirmar','tkGuardar'].forEach(ctoEnvolver);
+/* ===== Portal de clientes (lado del estudio): bandeja de lo que envían y accesos ===== */
+const PP={n:0,envios:null,users:null,filtro:'pend',vinc:null,faltas:{},cred:null,err:null};
+const PT_URL=()=>location.href.replace(/[^\/]*$/,'')+'portal.html';
+function portalPintaNav(){
+  document.title=(PP.n?`(${PP.n}) `:'')+'Estudio Theiler';
+  const b=[...document.querySelectorAll('nav button')].find(x=>x.getAttribute('onclick')==="show('portal')");if(!b)return;
+  let t=b.querySelector('.ptb');if(!PP.n){if(t)t.remove();return}
+  if(!t){t=document.createElement('span');t.className='tag ptb';t.style.cssText='background:var(--red);color:var(--redt);margin-left:4px';b.appendChild(t)}t.textContent=PP.n;
+}
+async function portalContar(){
+  try{const {count,error}=await sb.from('portal_envios').select('id',{count:'exact',head:true}).eq('leido_staff',false);if(error||count===null)return;if(count!==PP.n){PP.n=count;portalPintaNav()}}catch(e){}
+}
+async function portalCargar(){
+  PP.err=null;
+  try{
+    const [ev,us]=await Promise.all([sb.from('portal_envios').select('*').order('created_at',{ascending:false}).limit(300),fetchAll((a,b)=>sb.from('portal_users').select('*').range(a,b))]);
+    if(ev.error)throw ev.error;PP.envios=ev.data;PP.users=us;
+    if(PP.envios.some(x=>!x.leido_staff)){await sb.from('portal_envios').update({leido_staff:true}).eq('leido_staff',false);PP.n=0;portalPintaNav()}
+  }catch(e){PP.envios=[];PP.users=[];PP.err=/portal_|relation|schema cache/i.test((e&&e.message)||'')?'Falta crear las tablas del portal en Supabase: ejecutá el archivo portal.sql en el SQL Editor.':errTxt(e)}
+}
+const ptCli=id=>(ui.clientsAll||ui.clients).find(c=>c.id===id);
+const PT_EST={recibida:['Nuevo','blu'],en_revision:['En revisión','amb'],procesada:['Procesada','grn'],rechazada:['Se pidió otra foto','red']};
+function vPortal(){
+  if(PP.envios===null)return skel('Cargando el portal…');
+  const ed=canEdit(),F=PP.filtro,L=PP.envios.filter(x=>F==='todos'||(F==='pend'?['recibida','en_revision'].includes(x.estado):x.estado===F));
+  const cnt=k=>PP.envios.filter(x=>['recibida','en_revision'].includes(x.estado)).length;
+  return `<h2>Portal de clientes</h2>${PP.err?`<div class="msg err">${esc(PP.err)}</div>`:''}
+  <div class="msg info">Dirección para tus clientes: <b>${esc(PT_URL())}</b> <button class="g sm" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(PT_URL())}').then(()=>{flash('Dirección copiada.');draw()})">Copiar</button></div>
+  ${PP.cred?`<div class="card" style="border:1px solid var(--pri);margin-bottom:14px"><b>Acceso listo para ${esc(PP.cred.nombre)}</b><div class="s">Esta contraseña se muestra solo ahora. Copiá el mensaje y mandáselo.</div>
+   <pre style="white-space:pre-wrap;background:var(--hd);padding:12px;border-radius:12px;margin:8px 0">${esc(PP.cred.msg)}</pre>
+   <div class="row" style="gap:8px"><button class="b sm" onclick="portalCopiar()">Copiar mensaje</button>${PP.cred.wa?`<a class="g sm" style="padding:8px 14px;border-radius:12px;text-decoration:none" target="_blank" rel="noopener" href="${esc(PP.cred.wa)}">Abrir WhatsApp</a>`:''}<button class="g sm" onclick="PP.cred=null;draw()">Cerrar</button></div></div>`:''}
+  <h3>Enviado por clientes</h3>
+  <div class="card fbar" style="margin-bottom:12px"><label>Mostrar<select onchange="PP.filtro=this.value;PP.vinc=null;draw()">${[['pend',`Pendientes (${cnt()})`],['rechazada','Se pidió otra foto'],['procesada','Procesados'],['todos','Todos']].map(([k,t])=>`<option value="${k}" ${F===k?'selected':''}>${t}</option>`).join('')}</select></label><button class="g" onclick="show('portal')">Actualizar</button></div>
+  ${L.length?L.map(x=>portalFila(x,ed)).join(''):'<div class="card" style="color:var(--mut)">No hay envíos en esta vista.</div>'}
+  ${ed?`<h3 style="margin-top:22px">Accesos de clientes</h3>${portalAccesos()}`:''}`;
+}
+function portalFila(x,ed){
+  const c=ptCli(x.client_id),[t,k]=PT_EST[x.estado]||PT_EST.recibida,abierto=PP.vinc===x.id;
+  return `<div class="card" style="margin-bottom:10px"><div class="row" style="gap:12px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>${esc(c?c.razon_social:'Cliente')}</b>
+   <div class="s">${esc(x.file_name||'Archivo')} · ${esc(fAR(String(x.created_at).slice(0,10)))}${x.periodo?' · período '+esc(x.periodo.slice(5)+'/'+x.periodo.slice(0,4)):''}</div>
+   ${x.nota?`<div class="s">Comentario: “${esc(x.nota)}”</div>`:''}${x.voucher_id?'<div class="s">Lo mandó para una factura que figuraba como faltante.</div>':''}${x.motivo?`<div class="s" style="color:var(--redt)">Motivo: ${esc(x.motivo)}</div>`:''}</div>
+   <span class="tag" style="background:var(--${k});color:var(--${k}t)">${t}</span></div>
+   <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="g sm" onclick="portalVer('${x.id}')">Ver archivo</button>
+   ${x.estado!=='procesada'?`<button class="b sm" onclick="portalLector('${x.id}')">Leer con el lector de facturas</button><button class="g sm" onclick="portalVincAbrir('${x.id}')">${x.voucher_id?'Confirmar factura recibida':'Vincular a una factura que falta'}</button><button class="g sm" onclick="portalEstado('${x.id}','procesada')">Marcar como procesada</button><button class="g sm" onclick="portalRechazar('${x.id}')">Pedir otra foto</button>`:''}</div>
+   ${abierto?portalVincHtml(x):''}</div>`;
+}
+function portalVincHtml(x){
+  const L=PP.faltas[x.client_id];if(!L)return '<div class="s" style="margin-top:8px">Buscando facturas faltantes…</div>';
+  if(!L.length)return '<div class="msg info" style="margin-top:8px">Este cliente no tiene facturas marcadas como faltantes.</div>';
+  return `<div class="row" style="gap:8px;margin-top:10px;align-items:flex-end"><label style="flex:1;min-width:260px">Factura que falta<br><select id="ptv_${x.id}" style="width:100%">${L.map(v=>`<option value="${v.id}" ${v.id===x.voucher_id?'selected':''}>${esc(fAR(v.fecha))} · ${esc(v.emisor_nombre||v.emisor_cuit)} · ${esc(tipoNombre(v.tipo_cmp))} ${nroF(v.punto_venta,v.numero)} · ${money(v.importe_total)}</option>`).join('')}</select></label><button class="b sm" onclick="portalVincular('${x.id}')">Marcar como recibida</button></div>`;
+}
+async function portalVincAbrir(id){
+  if(PP.vinc===id){PP.vinc=null;return draw()}
+  const x=PP.envios.find(e=>e.id===id);PP.vinc=id;draw();
+  try{PP.faltas[x.client_id]=await fetchAll((a,b)=>sb.from('vouchers').select('id,fecha,emisor_nombre,emisor_cuit,tipo_cmp,punto_venta,numero,importe_total').eq('client_id',x.client_id).eq('doc_status','no_recibida').neq('proc_status','excluido').order('fecha',{ascending:false}).range(a,b))}catch(e){PP.faltas[x.client_id]=[];flash(errTxt(e),'err')}
+  draw();
+}
+async function portalVincular(id){
+  const x=PP.envios.find(e=>e.id===id),sel=document.getElementById('ptv_'+id);if(!x||!sel||!sel.value)return;
+  try{
+    const {data:v,error:e0}=await sb.from('vouchers').select('id,raw').eq('id',sel.value).single();if(e0)throw e0;
+    const raw={...(v.raw||{})};if(!raw.archivo_path){raw.archivo_path=x.file_path;raw.archivo_nombre=x.file_name;raw.fuente_archivo='portal_cliente'}
+    const {data,error}=await sb.from('vouchers').update({doc_status:'recibida_digital',received_at:new Date().toISOString(),updated_by:me.id,raw}).eq('id',v.id).in('doc_status',['no_recibida','pendiente_revision']).select('id');if(error)throw error;
+    if(!data.length)throw new Error('Esa factura ya figuraba como recibida.');
+    await sb.from('document_receipts').insert({voucher_id:v.id,method:'archivo',received_by:me.id,match_result:'portal_cliente'});
+    const {error:e2}=await sb.from('portal_envios').update({estado:'procesada',voucher_id:v.id,revisado_by:me.id,revisado_at:new Date().toISOString(),motivo:null}).eq('id',id);if(e2)throw e2;
+    PP.vinc=null;flash('Factura marcada como recibida y archivo vinculado.');
+  }catch(e){flash(errTxt(e),'err')}
+  await portalCargar();draw();
+}
+async function portalEstado(id,estado,motivo){
+  const {error}=await sb.from('portal_envios').update({estado,motivo:motivo||null,revisado_by:me.id,revisado_at:new Date().toISOString()}).eq('id',id);
+  if(error)flash(errTxt(error),'err');else flash(estado==='procesada'?'Marcado como procesado.':'Listo: el cliente va a ver el pedido en su portal.');
+  await portalCargar();draw();
+}
+function portalRechazar(id){const m=prompt('¿Qué le decís al cliente? (lo ve en su portal)','La foto no se ve bien. Mandala de nuevo, por favor.');if(m===null)return;portalEstado(id,'rechazada',m.trim()||'Necesitamos que la vuelvas a enviar.')}
+async function portalVer(id){
+  const x=PP.envios.find(e=>e.id===id);if(!x)return;const w=window.open('','_blank');
+  const {data,error}=await sb.storage.from('clientes').createSignedUrl(x.file_path,120);
+  if(error||!data){if(w)w.close();flash(error?errTxt(error):'No se pudo abrir el archivo.','err');return draw()}
+  if(w)w.location=data.signedUrl;else location.href=data.signedUrl;
+}
+async function portalLector(id){
+  const x=PP.envios.find(e=>e.id===id);if(!x)return;
+  try{
+    const {data,error}=await sb.storage.from('clientes').download(x.file_path);if(error)throw error;
+    const ext=/pdf/i.test(x.mime||'')?'.pdf':'.jpg',nom=/\.(pdf|jpe?g|png)$/i.test(x.file_name||'')?x.file_name:(x.file_name||'envio')+ext;
+    const f=new File([data],nom,{type:x.mime||data.type});
+    if(x.estado==='recibida')await sb.from('portal_envios').update({estado:'en_revision',revisado_by:me.id,revisado_at:new Date().toISOString()}).eq('id',id);
+    await show('importar');await cmpLeer([f]);flash('Archivo del cliente cargado en el lector. Revisá y confirmá abajo; después marcalo como procesado en Portal de clientes.','info');draw();
+  }catch(e){flash(errTxt(e),'err');draw()}
+}
+/* Accesos */
+function portalAccesos(){
+  const U=new Map((PP.users||[]).map(u=>[u.client_id,u])),L=ui.clients.filter(c=>c.active!==false&&!esExento(c));
+  return `<div class="tw"><table><thead><tr><th>Cliente</th><th>Usuario</th><th>Último ingreso</th><th>Estado</th><th></th></tr></thead><tbody>${L.map(c=>{const u=U.get(c.id);
+   return `<tr><td>${esc(c.razon_social)}</td><td>${u?esc(u.usuario):'<span class="s">Sin acceso</span>'}</td><td>${u&&u.last_seen?esc(new Date(u.last_seen).toLocaleString('es-AR')):'<span class="s">nunca</span>'}</td><td>${u?(u.active?'<span class="tag" style="background:var(--grn);color:var(--grnt)">Activo</span>':'<span class="tag" style="background:var(--gry);color:var(--gryt)">Desactivado</span>'):''}</td>
+   <td>${u?`<button class="g sm" onclick="portalClave('${c.id}')">Nueva contraseña</button> <button class="g sm" onclick="portalActivo('${c.id}',${!u.active})">${u.active?'Desactivar':'Activar'}</button>`:`<button class="b sm" onclick="portalCrear('${c.id}')">Crear acceso</button>`}</td></tr>`}).join('')}</tbody></table></div>`;
+}
+const ptClave=()=>{const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint8Array(10));return [...r].map(x=>a[x%a.length]).join('')};
+async function portalLlamar(body){
+  const {data,error}=await sb.functions.invoke('portal-acceso',{body});
+  if(error){let m=error.message||'';if(/not found|404|Failed to send|fetch/i.test(m))m='Falta publicar la función "portal-acceso" en Supabase (Edge Functions). Mirá las instrucciones que te pasé.';throw new Error(m)}
+  if(!data||!data.ok)throw new Error((data&&data.error)||'No se pudo completar.');return data;
+}
+function portalMsg(c,usuario,clave){
+  return `Hola${c.nombre_comercial?'':''}! Te paso tu acceso al portal del estudio para mandarnos las facturas (con foto o PDF) y ver el IVA estimado:\n\nDirección: ${PT_URL()}\nUsuario: ${usuario}\nContraseña: ${clave}\n\nGuardalo en el celular. Cualquier duda, escribinos.`;
+}
+async function portalCrear(cid){
+  const c=ptCli(cid);if(!c)return;
+  const usuario=(prompt(`Usuario para ${c.razon_social} (sin espacios; por defecto, su CUIT)`,String(c.cuit||'').replace(/\D/g,''))||'').trim().toLowerCase();if(!usuario)return;
+  const clave=ptClave();
+  try{await portalLlamar({accion:'crear',client_id:cid,usuario,clave});
+    const wa=typeof waNum==='function'&&c.telefono?waNum(c.telefono):null,msg=portalMsg(c,usuario,clave);
+    PP.cred={nombre:c.razon_social,msg,wa:wa?`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`:null};flash('Acceso creado.');
+  }catch(e){flash(errTxt(e),'err')}
+  await portalCargar();draw();
+}
+async function portalClave(cid){
+  const c=ptCli(cid),u=(PP.users||[]).find(x=>x.client_id===cid);if(!c||!u||!confirm(`¿Generar una contraseña nueva para ${c.razon_social}? La anterior deja de funcionar.`))return;
+  const clave=ptClave();
+  try{await portalLlamar({accion:'clave',client_id:cid,clave});const wa=typeof waNum==='function'&&c.telefono?waNum(c.telefono):null,msg=portalMsg(c,u.usuario,clave);
+    PP.cred={nombre:c.razon_social,msg,wa:wa?`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`:null};flash('Contraseña nueva generada.')}catch(e){flash(errTxt(e),'err')}
+  draw();
+}
+async function portalActivo(cid,activo){
+  try{await portalLlamar({accion:'estado',client_id:cid,activo});flash(activo?'Acceso activado.':'Acceso desactivado: ya no puede ingresar.')}catch(e){flash(errTxt(e),'err')}
+  await portalCargar();draw();
+}
+function portalCopiar(){if(!PP.cred)return;(navigator.clipboard?navigator.clipboard.writeText(PP.cred.msg):Promise.reject()).then(()=>{flash('Mensaje copiado.');draw()},()=>{flash('No se pudo copiar: seleccionalo y copialo a mano.','warn');draw()})}
 /* ===== Efectos de carga y de pasar el mouse ===== */
 const skel=t=>`<div class="msg info skel"><span class="spn"></span><span>${t}</span></div><div class="skg"><i></i><i></i><i></i></div>`;
 (function(){
@@ -840,7 +973,7 @@ function vContab(){
   if(['diario','mayor','sys','saldos','esp','er','integral','busca','subc','ejer'].includes(CT.sub))return top+err+ctInformes();
   return top+err+`<div class="card">${esc((CT_SUBS.find(x=>x[0]===CT.sub)||[])[1])}: se arma sobre el plan de cuentas y los asientos. Todavía no está disponible.</div>`;
 }
-const NAV_ICO={inicio:'M3 11l9-8 9 8M5 10v10h14V10',avisos:'M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 004 0',cumplimiento:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4',vencimientos:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',clientes:'M16 20v-1a4 4 0 00-4-4H8a4 4 0 00-4 4v1M10 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7M20 20v-1a3 3 0 00-2-2.8M16 4.2a3.5 3.5 0 010 6.6',balances:'M4 20V10M10 20V4M16 20v-7M22 20H2',contab:'M4 4h12a3 3 0 013 3v13H7a3 3 0 01-3-3zM4 17a3 3 0 013-3h12',bancos:'M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18',importar:'M12 3v12M7 10l5 5 5-5M4 20h16',escanear:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 20h2',comprobantes:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7',ventas:'M3 17l6-6 4 4 8-8M15 7h6v6',iva:'M19 5L5 19M7 9a2 2 0 100-4 2 2 0 000 4M17 19a2 2 0 100-4 2 2 0 000 4',reclamos:'M4 5h16v11H9l-5 4z',anticipos:'M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0',sueldos:'M3 7h16a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2zM3 7V6a2 2 0 012-2h11M16 14h2',carga:'M12 16V4M7 9l5-5 5 5M4 20h16',pdf:'M6 3h9l4 4v14H6zM14 3v5h5',admin:'M12 15a3 3 0 100-6 3 3 0 000 6M4 12h2M18 12h2M12 4v2M12 18v2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M17.7 6.3l-1.4 1.4M7.7 16.3l-1.4 1.4'};
+const NAV_ICO={portal:'M12 3a4 4 0 100 8 4 4 0 000-8zM4 21v-1a6 6 0 016-6h4a6 6 0 016 6v1',inicio:'M3 11l9-8 9 8M5 10v10h14V10',avisos:'M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 004 0',cumplimiento:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4',vencimientos:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',clientes:'M16 20v-1a4 4 0 00-4-4H8a4 4 0 00-4 4v1M10 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7M20 20v-1a3 3 0 00-2-2.8M16 4.2a3.5 3.5 0 010 6.6',balances:'M4 20V10M10 20V4M16 20v-7M22 20H2',contab:'M4 4h12a3 3 0 013 3v13H7a3 3 0 01-3-3zM4 17a3 3 0 013-3h12',bancos:'M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18',importar:'M12 3v12M7 10l5 5 5-5M4 20h16',escanear:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 20h2',comprobantes:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7',ventas:'M3 17l6-6 4 4 8-8M15 7h6v6',iva:'M19 5L5 19M7 9a2 2 0 100-4 2 2 0 000 4M17 19a2 2 0 100-4 2 2 0 000 4',reclamos:'M4 5h16v11H9l-5 4z',anticipos:'M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0',sueldos:'M3 7h16a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2zM3 7V6a2 2 0 012-2h11M16 14h2',carga:'M12 16V4M7 9l5-5 5 5M4 20h16',pdf:'M6 3h9l4 4v14H6zM14 3v5h5',admin:'M12 15a3 3 0 100-6 3 3 0 000 6M4 12h2M18 12h2M12 4v2M12 18v2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M17.7 6.3l-1.4 1.4M7.7 16.3l-1.4 1.4'};
 const navIco=k=>NAV_ICO[k]?`<svg class="ni" viewBox="0 0 24 24"><path d="${NAV_ICO[k]}"/></svg>`:'';
 (function(){let t='light';try{t=localStorage.getItem('tema')||'light'}catch(e){}document.documentElement.dataset.theme=t})();
 function temaToggle(){const t=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=t;try{localStorage.setItem('tema',t)}catch(e){}draw()}
@@ -885,7 +1018,7 @@ function draw(){
   $('nav').innerHTML='<h1>Estudio Theiler</h1>'+(isLiq()?'':'<button class="g" style="margin:0 0 10px;width:100%" onclick="busqAbrir()">Buscar (Ctrl+K)</button>')+(isLiq()?TABS.filter(x=>x[0]==='carga'):TABS).concat(isAdmin()&&!isLiq()?[['admin','Administración']]:[]).map(([k,t])=>`<button class="${ui.tab===k?'on':''}" onclick="show('${k}')">${navIco(k)}${t}${navBadge(k)}</button>`).join('')+
    `<div class="me">${esc(prof.username||prof.full_name||me.email)}<br>${esc(prof.role)}<br><button class="g" onclick="temaToggle()">${document.documentElement.dataset.theme==='light'?'Modo oscuro':'Modo claro'}</button> <button class="g" onclick="logout()">Cerrar sesión</button><br><span style="display:block;margin-top:10px;font-size:11px;opacity:.7">Versión: ${APP_VERSION}</span></div>`;
   const m=ui.msg?`<div class="msg ${ui.msg.k}">${esc(ui.msg.t)}</div>`:'';ui.msg=null;window._fm=m;
-  $('main').innerHTML=(ui.ficha?'':m)+({inicio:vInicio,clientes:vClientes,importar:vImportar,escanear:vEscanear,comprobantes:vComp,vencimientos:vVenc,anticipos:vAnticipos,sueldos:vSueldosPage,carga:vCarga,ventas:vVentas,iva:vIva,admin:vAdmin,balances:vBalances,contab:vContab,bancos:vBancos,cumplimiento:vCumplimiento,avisos:vAvisos,reclamos:vReclamos,pdf:vPdf})[ui.tab]()+vFicha();
+  $('main').innerHTML=(ui.ficha?'':m)+({inicio:vInicio,clientes:vClientes,importar:vImportar,escanear:vEscanear,comprobantes:vComp,vencimientos:vVenc,anticipos:vAnticipos,sueldos:vSueldosPage,carga:vCarga,ventas:vVentas,iva:vIva,admin:vAdmin,balances:vBalances,portal:vPortal,contab:vContab,bancos:vBancos,cumplimiento:vCumplimiento,avisos:vAvisos,reclamos:vReclamos,pdf:vPdf})[ui.tab]()+vFicha();
   document.body.style.overflow=ui.ficha?'hidden':'';
   {const mn=$('main'),key=ui.tab+'|'+(ui.tab==='contab'?CT.sub:'');const chg=window._lt!==key;mn.classList.toggle('enter',chg);{const nv=document.querySelector('nav');if(nv)nv.classList.toggle('navchg',chg)}window._lt=key;if(mn.classList.contains('enter'))uiCountUp(mn)}wgIniciar();wgRender();
 }
@@ -10491,7 +10624,7 @@ function calcAvisos(){
   const ord={vencido:0,reclamo:1,urgente:2,proximo:3,info:4};return out.sort((a,b)=>ord[a.tipo]-ord[b.tipo]||a.n-b.n||a.c.razon_social.localeCompare(b.c.razon_social,'es'));
 }
 const avisosCuenta=()=>calcAvisos().filter(x=>x.tipo!=='info'&&x.tipo!=='proximo').length;
-const navBadge=k=>{if(k!=='avisos')return '';const n=avisosCuenta();return n?` <span class="tag" style="background:var(--red);color:var(--redt);margin-left:4px">${n}</span>`:''};
+const navBadge=k=>{if(k==='portal')return PP.n?` <span class="tag ptb" style="background:var(--red);color:var(--redt);margin-left:4px">${PP.n}</span>`:'';if(k!=='avisos')return '';const n=avisosCuenta();return n?` <span class="tag" style="background:var(--red);color:var(--redt);margin-left:4px">${n}</span>`:''};
 const AV_ETQ={vencido:['Vencidos sin presentar','red'],reclamo:['Reclamos para enviar','blu'],urgente:['Urgentes','amb'],proximo:['Próximos','org'],info:['Vencen pronto (se controlan en otra sección)','blu']};
 function avLinea(x){
   if(x.tipo==='reclamo')return `<b>${esc(x.c.razon_social)}</b>: reclamar facturas de ${x.s.periodo.slice(5,7)}/${x.s.periodo.slice(0,4)} (faltan ${x.f})${x.n<0?`, programado hace ${-x.n} d`:', programado para hoy'}`;
