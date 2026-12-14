@@ -80,7 +80,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 .row{display:flex;align-items:center;gap:12px;padding:13px 4px;border-top:1px solid var(--bd)}.row:first-child{border-top:0}
 .row .m{flex:1;min-width:0}.row .m b{display:block;font-weight:600;overflow-wrap:anywhere}
 .mes{font:700 13px/1 "Bricolage Grotesque",sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:18px 0 4px}
-.row{flex-wrap:wrap}.row .m{flex:1 1 190px}
+.row{flex-wrap:wrap}.row .m{flex:1 1 150px}
 .empty{text-align:center;padding:30px 12px;color:var(--mut)}.empty .big{font-size:42px;display:block;margin-bottom:6px}
 .msg{padding:13px 16px;border-radius:14px;margin-bottom:14px;font-size:14.5px}.msg.err{background:var(--errb);color:var(--err)}.msg.inf{background:var(--infb);color:var(--inf)}.msg.warn{background:var(--warnb);color:var(--warn)}
 /* IVA */
@@ -124,9 +124,124 @@ input:focus,textarea:focus{outline:0;border-color:var(--blue);background:#fff;bo
 .foot{display:flex;align-items:center;justify-content:center;gap:10px;margin:26px 0 0;color:var(--mut);font-size:13px}.foot .logo{width:26px;height:26px;border-radius:8px;box-shadow:none}
 .modal{background:#fff;border-radius:24px;padding:24px;width:min(400px,92vw);box-shadow:0 30px 70px rgba(0,0,0,.35);animation:pop .5s var(--spring) both;display:grid;gap:14px}
 ::selection{background:rgba(42,76,200,.2)}
+
+/* ================= Rediseño completo ================= */
+body{background:#e9effb}
+body::before{display:none}
+.bgfx{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(180deg,#f4f7ff 0%,#e5ecfa 100%);contain:strict;pointer-events:none}
+.bgfx::before{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .08 0 0 0 0 .16 0 0 0 0 .45 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.42}
+.bgfx::after{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='90'%3E%3Cpath d='M0 45Q80 0 160 45T320 45' fill='none' stroke='%232a4cc8' stroke-opacity='.10' stroke-width='1.2'/%3E%3C/svg%3E") 0 0/320px 90px,radial-gradient(rgba(26,52,137,.17) 1px,transparent 1.3px) 0 0/24px 24px;-webkit-mask-image:linear-gradient(180deg,#000,rgba(0,0,0,.15) 85%);mask-image:linear-gradient(180deg,#000,rgba(0,0,0,.15) 85%)}
+.bgfx i{position:absolute;border-radius:50%;filter:blur(64px);will-change:transform}
+.bgfx i:nth-child(1){width:540px;height:540px;right:-140px;top:-180px;background:#5b83ff;opacity:.34;animation:dr1 28s ease-in-out infinite alternate}
+.bgfx i:nth-child(2){width:460px;height:460px;left:-160px;top:34%;background:#2dd4bf;opacity:.22;animation:dr2 32s ease-in-out infinite alternate}
+.bgfx i:nth-child(3){width:420px;height:420px;right:12%;bottom:-210px;background:#ffd45a;opacity:.2;animation:dr3 36s ease-in-out infinite alternate}
+@keyframes dr1{to{transform:translate3d(-90px,70px,0) scale(1.08)}}
+@keyframes dr2{to{transform:translate3d(80px,-60px,0) scale(1.1)}}
+@keyframes dr3{to{transform:translate3d(-70px,-50px,0) scale(.92)}}
+@media(max-width:700px){.bgfx i{filter:blur(48px)}.bgfx i:nth-child(1){width:340px;height:340px}.bgfx i:nth-child(2){width:300px;height:300px}.bgfx i:nth-child(3){display:none}}
+
+/* Estructura: cabecera (celular/tablet) y barra lateral (computadora) */
+.shell{min-height:100vh}
+.side{position:sticky;top:0;z-index:20;display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px;padding:12px 18px;padding-top:max(12px,env(safe-area-inset-top));color:#fff;background:linear-gradient(135deg,#142a78,#0c1a4d);box-shadow:0 10px 28px rgba(12,26,77,.3)}
+.side::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(rgba(255,255,255,.09) 1px,transparent 1.3px) 0 0/18px 18px,radial-gradient(420px 160px at 90% -20%,rgba(120,160,255,.35),transparent 70%)}
+.side>.brand,.side>.sact{position:relative}
+.brand{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+.brand .who{min-width:0}.brand .who b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:17px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.brand .who span{font-size:12.5px;opacity:.75}
+.sact{display:flex;gap:8px}
+.out{padding:8px 13px;border-radius:11px;background:rgba(255,255,255,.12);color:#fff;font-size:14px;display:inline-flex;align-items:center;gap:6px;transition:background .2s,transform .3s var(--spring)}.out:hover{background:rgba(255,255,255,.22);transform:translateY(-1px)}.out .ico{width:17px;height:17px}
+.wrap{max-width:1080px;margin:0 auto;padding:22px 18px 120px}
+@media(min-width:701px) and (max-width:959px){
+ .side .tabs{order:3;flex:1 1 100%;margin:2px 0 0;background:rgba(255,255,255,.1);box-shadow:none}
+ .side .tab{color:rgba(255,255,255,.82)}.side .tab:hover{color:#fff}
+ .side .tab.on{background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+ .side .tab.on .badge{background:#ffd45a;color:#13286b}
+ .wrap{max-width:820px}
+}
+@media(min-width:960px){
+ .shell{display:grid;grid-template-columns:292px minmax(0,1fr)}
+ .side{height:100vh;flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:26px;padding:28px 18px 22px;background:linear-gradient(172deg,#17317f 0%,#0c1a4d 100%);box-shadow:8px 0 40px rgba(12,26,77,.18);overflow:hidden}
+ .side::after{content:"";position:absolute;right:-90px;bottom:-60px;width:340px;height:340px;background:var(--lgimg) center/contain no-repeat;opacity:.07;transform:rotate(-8deg);pointer-events:none}
+ .brand{flex:none;flex-direction:column;align-items:flex-start;gap:16px;padding:4px 6px}
+ .brand .logo{width:64px;height:64px;border-radius:20px}
+ .brand .who b{font-size:20px;white-space:normal;line-height:1.2}.brand .who span{display:block;margin-top:4px}
+ .side .tabs{flex:1;flex-direction:column;justify-content:flex-start;gap:6px;margin:0;padding:0;background:none;box-shadow:none;align-content:flex-start}
+ .side .tab{flex:none;justify-content:flex-start;padding:14px 16px;font-size:15.5px;color:rgba(255,255,255,.74)}
+ .side .tab:hover{background:rgba(255,255,255,.08);color:#fff}
+ .side .tab.on{color:#fff;background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.08));box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 10px 24px rgba(0,0,0,.2);animation:none}
+ .side .tab.on::before{content:"";position:absolute;left:-18px;top:11px;bottom:11px;width:4px;border-radius:0 4px 4px 0;background:#ffd45a}
+ .side .tab .badge{margin-left:auto}.side .tab.on .badge{background:#ffd45a;color:#13286b}
+ .sact{flex:none}.sact .out{flex:1;justify-content:center;padding:11px 12px}
+ .wrap{max-width:1120px;padding:36px 40px 56px}
+}
+
+/* Bienvenida y números */
+.hello{position:relative;overflow:hidden;border-radius:26px;padding:24px;margin-bottom:22px;color:#fff;background:radial-gradient(rgba(255,255,255,.1) 1px,transparent 1.3px) 0 0/20px 20px,linear-gradient(120deg,#1a3489 0%,#2a4cc8 62%,#2f6fe0 100%);box-shadow:0 22px 46px rgba(26,52,137,.3),inset 0 1px 0 rgba(255,255,255,.22);animation:rise .6s var(--ease) both}
+.hello::before{content:"";position:absolute;inset:-40% -10%;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.16) 50%,transparent 60%);transform:translateX(-60%);animation:sheen 7s ease-in-out infinite;pointer-events:none}
+.hello::after{content:"";position:absolute;right:-30px;top:-50px;width:220px;height:220px;background:var(--lgimg) center/contain no-repeat;opacity:.13;transform:rotate(10deg);pointer-events:none}
+@keyframes sheen{0%,55%{transform:translateX(-60%)}100%{transform:translateX(60%)}}
+.hello .hi{position:relative}.hello small{font-size:13.5px;opacity:.78;letter-spacing:.02em}
+.hello h2{font-size:clamp(24px,4.4vw,34px);margin:4px 0 4px;line-height:1.1}
+.hello p{margin:0;opacity:.82;max-width:520px;font-size:15px}
+.stats{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
+.st{padding:14px 14px;border-radius:18px;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);transition:transform .35s var(--spring),background .25s}
+@media(hover:hover){.st:hover{transform:translateY(-3px);background:rgba(255,255,255,.18)}}
+.st .ico{width:22px;height:22px;color:#ffd45a}
+.st b{display:block;font:700 clamp(24px,5vw,32px)/1.05 "Bricolage Grotesque",sans-serif;margin-top:8px;font-variant-numeric:tabular-nums}
+.st span{font-size:12.5px;opacity:.82;line-height:1.25;display:block;margin-top:2px}
+@media(max-width:520px){.sact .out span{display:none}.sact .out{padding:10px 11px}.hello{padding:18px;border-radius:22px}.stats{gap:8px}.st{padding:11px 10px;border-radius:15px}.st .ico{width:19px;height:19px}.st span{font-size:11.5px}}
+
+/* Tarjetas más completas */
+.card{position:relative;overflow:hidden;transition:transform .35s var(--ease),box-shadow .3s}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--blue),var(--teal) 60%,#ffd45a);opacity:.9}
+.card h3{display:flex;align-items:center;gap:10px}
+@media(hover:hover){.card:hover{transform:translateY(-2px);box-shadow:0 1px 0 #fff inset,0 0 0 1px rgba(20,40,90,.07),0 20px 44px rgba(30,50,110,.14)}}
+.row{border-radius:12px;transition:background .2s}
+@media(hover:hover){.row:hover{background:rgba(42,76,200,.045)}}
+.drop{position:relative;overflow:hidden;margin-bottom:16px;background:radial-gradient(rgba(42,76,200,.14) 1px,transparent 1.3px) 0 0/18px 18px,linear-gradient(180deg,rgba(255,255,255,.94),rgba(236,241,253,.86));box-shadow:0 14px 34px rgba(30,50,110,.08)}
+.drop .big-ico{position:relative;width:76px;height:76px;border-radius:24px;box-shadow:0 10px 24px rgba(42,76,200,.18)}
+.drop .big-ico::after{content:"";position:absolute;inset:-8px;border-radius:30px;border:2px solid rgba(42,76,200,.3);animation:ring 2.6s ease-out infinite}
+@keyframes ring{0%{transform:scale(.88);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+.btn{position:relative;overflow:hidden}
+.btn:not(.g)::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);transform:translateX(-120%);transition:transform .7s var(--ease)}
+@media(hover:hover){.btn:not(.g):hover::after{transform:translateX(120%)}}
+.hero{background:radial-gradient(rgba(255,255,255,.1) 1px,transparent 1.3px) 0 0/20px 20px,linear-gradient(135deg,#0f2160,#1a3489 55%,#2a4cc8)}
+.hero::before{content:"";position:absolute;inset:-40% -10%;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.14) 50%,transparent 60%);transform:translateX(-60%);animation:sheen 8s ease-in-out infinite;pointer-events:none}
+.cols,.ivag{display:block}
+@media(min-width:1000px){.cols{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;align-items:start}.ivag{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}.cols>div>.card:last-child,.ivag>div>.card:last-child{margin-bottom:0}}
+.view>*{animation-fill-mode:backwards}
+
+/* Ingreso */
+.lg-wrap{min-height:100vh;display:grid;grid-template-columns:1.05fr .95fr}
+.lg-brand{position:relative;overflow:hidden;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:60px clamp(32px,6vw,84px);background:linear-gradient(160deg,#18348a 0%,#0b1948 100%)}
+.lg-brand::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(rgba(255,255,255,.09) 1px,transparent 1.3px) 0 0/20px 20px,radial-gradient(520px 320px at 85% 8%,rgba(110,150,255,.4),transparent 70%),radial-gradient(420px 300px at 0% 100%,rgba(45,212,191,.2),transparent 70%)}
+.lg-brand::after{content:"";position:absolute;right:-110px;bottom:-90px;width:520px;height:520px;background:var(--lgimg) center/contain no-repeat;opacity:.07;transform:rotate(-8deg);pointer-events:none}
+.lg-brand>*{position:relative;z-index:1}
+.lg-brand .logo{width:88px;height:88px;border-radius:28px;animation:pop .7s var(--spring)}
+.lg-brand h2{font-size:clamp(32px,4vw,46px);line-height:1.04;margin:28px 0 12px}
+.lg-brand .sub{opacity:.82;max-width:400px;font-size:17px;margin:0}
+.lg-feats{list-style:none;padding:0;margin:36px 0 0;display:grid;gap:12px;max-width:430px}
+.lg-feats li{display:flex;gap:14px;align-items:center;padding:13px 16px;border-radius:16px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);font-size:15px;animation:rise .6s var(--ease) backwards}
+.lg-feats li:nth-child(1){animation-delay:.25s}.lg-feats li:nth-child(2){animation-delay:.35s}.lg-feats li:nth-child(3){animation-delay:.45s}
+.lg-feats .ic{width:40px;height:40px;border-radius:12px;flex:none;background:rgba(255,213,90,.16);color:#ffd45a;display:grid;place-items:center}
+.lg-form{display:grid;place-items:center;padding:40px 24px}
+.lgbox{width:min(420px,100%)}
+.lgbox h1{font-size:30px}.lgbox .s{margin:6px 0 22px}
+.lgbox form{background:rgba(255,255,255,.94);border-radius:26px;padding:26px;box-shadow:var(--sh),0 24px 60px rgba(30,50,110,.14);text-align:left;display:grid;gap:16px;position:relative;overflow:hidden;animation:rise .6s var(--ease) .1s backwards}
+.lgbox form::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--blue),var(--teal) 60%,#ffd45a)}
+.lgbox .seg{text-align:center;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:18px;color:var(--mut);font-size:13px}.lgbox .seg .ico{width:16px;height:16px}
+@media(max-width:859px){
+ .lg-wrap{display:block}
+ .lg-brand{padding:max(34px,env(safe-area-inset-top)) 24px 84px;align-items:center;text-align:center}
+ .lg-brand .logo{width:74px;height:74px;border-radius:24px}
+ .lg-brand h2{font-size:28px;margin:18px 0 6px}.lg-brand .sub{font-size:15px}.lg-feats{display:none}
+ .lg-form{margin-top:-52px;padding:0 16px 34px;position:relative;z-index:2}
+ .lgbox h1,.lgbox>.s{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}.bgfx i{animation:none!important}}
 </style>
 </head>
 <body>
+<div class="bgfx" aria-hidden="true"><i></i><i></i><i></i></div>
 <div id="app"></div>
 <input type="file" id="fcam" accept="image/*" capture="environment" class="hide">
 <input type="file" id="ffiles" accept="image/*,application/pdf,.pdf" multiple class="hide">
@@ -153,6 +268,9 @@ const I={
  list:'<svg class="ico" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>',
  chart:'<svg class="ico" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
  x:'<svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ lock:'<svg class="ico" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 017 0v3"/></svg>',
+ out:'<svg class="ico" viewBox="0 0 24 24"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg>',key:'<svg class="ico" viewBox="0 0 24 24"><circle cx="8" cy="15" r="3.5"/><path d="M10.5 12.5L20 4M16 8l2 2"/></svg>',
+ ok:'<svg class="ico" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',clock:'<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
  chev:'<svg class="ico" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>',chevr:'<svg class="ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>'
 };
 const S={user:null,me:null,tab:'enviar',periodo:perHoy(),ivaPer:perHoy(),staged:[],envios:[],falt:null,iva:null,sending:false};
@@ -164,13 +282,15 @@ const msgErr=e=>{const m=(e&&e.message)||String(e);return /Invalid login/i.test(
 
 /* ---------- Ingreso ---------- */
 function pantallaLogin(err){
-  $('app').innerHTML=`<div class="login"><div class="logo">ET</div><h1>Portal de clientes</h1><p class="s">Estudio Theiler</p>
-  <form onsubmit="return ingresar(event)" autocomplete="on">
-   ${err?`<div class="msg err" role="alert" style="margin:0">${esc(err)}</div>`:''}
-   <label class="f">Usuario<input type="text" name="u" required autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="text"></label>
-   <label class="f">Contraseña<span class="pw"><input type="password" name="p" id="pw" required autocomplete="current-password"><button type="button" onclick="verPw(this)">Ver</button></span></label>
-   <button class="btn big" id="bl">Ingresar</button>
-  </form><p class="s" style="margin-top:20px">Tus datos viajan protegidos. Solo vos y el estudio ven lo que subís.</p></div>`;
+  $('app').innerHTML=`<div class="lg-wrap"><section class="lg-brand"><div class="logo"></div><h2>Estudio Theiler</h2><p class="sub">Tu contabilidad, siempre al día. Mandanos tus facturas desde donde estés.</p>
+   <ul class="lg-feats"><li><span class="ic">${I.cam}</span>Sacales una foto o subí el PDF, en segundos</li><li><span class="ic">${I.list}</span>Mirá qué facturas todavía nos faltan</li><li><span class="ic">${I.chart}</span>Seguí el IVA estimado de cada mes</li></ul></section>
+   <section class="lg-form"><div class="lgbox"><h1>Ingresá a tu cuenta</h1><p class="s">Usá el usuario y la contraseña que te dio el estudio.</p>
+   <form onsubmit="return ingresar(event)" autocomplete="on">
+    ${err?`<div class="msg err" role="alert" style="margin:0">${esc(err)}</div>`:''}
+    <label class="f">Usuario<input type="text" name="u" required autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="text"></label>
+    <label class="f">Contraseña<span class="pw"><input type="password" name="p" id="pw" required autocomplete="current-password"><button type="button" onclick="verPw(this)">Ver</button></span></label>
+    <button class="btn big" id="bl">Ingresar</button>
+   </form><div class="seg">${I.lock}Tus datos viajan protegidos. Solo vos y el estudio ven lo que subís.</div></div></section></div>`;
 }
 function verPw(b){const i=$('pw');i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'Ver':'Ocultar'}
 async function ingresar(e){
@@ -193,13 +313,32 @@ async function iniciar(user){
 }
 
 /* ---------- Armado de la pantalla ---------- */
+function nombreBonito(t){
+  const k=new Set(['sa','srl','sas','sh','sacifi','sca','scs','sau']);
+  return String(t||'').toLowerCase().replace(/[.,]/g,' ').split(/\s+/).filter(Boolean).map(w=>k.has(w)?w.toUpperCase():(['de','del','la','los','las','y','e'].includes(w)?w:w[0].toUpperCase()+w.slice(1))).join(' ');
+}
+function saludo(){const h=new Date().getHours();return h<6?'Buenas noches':h<13?'Buen día':h<20?'Buenas tardes':'Buenas noches'}
 function armar(){
-  $('app').innerHTML=`<header class="top"><div class="in"><div class="logo">ET</div><div class="who"><b>${esc(S.me.razon_social)}</b><span>CUIT ${esc(S.me.cuit)} · Estudio Theiler</span></div><button class="out" onclick="miClave()">Clave</button><button class="out" onclick="salir()">Salir</button></div></header>
-  <main class="wrap"><nav class="tabs" id="tabs" aria-label="Secciones"></nav><div id="view" class="view"></div><div class="foot"><span class="logo"></span>Estudio Theiler · Portal de clientes</div></main>`;
+  const nm=nombreBonito(S.me.razon_social),f=new Date().toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});
+  $('app').innerHTML=`<div class="shell"><aside class="side"><div class="brand"><div class="logo"></div><div class="who"><b>${esc(nm)}</b><span>CUIT ${esc(S.me.cuit)}</span></div></div>
+  <nav class="tabs" id="tabs" aria-label="Secciones"></nav>
+  <div class="sact"><button class="out" onclick="miClave()">${I.key}<span>Clave</span></button><button class="out" onclick="salir()">${I.out}<span>Salir</span></button></div></aside>
+  <main class="wrap"><section class="hello"><div class="hi"><small>${esc(f.charAt(0).toUpperCase()+f.slice(1))}</small><h2>${saludo()}${nm.length<=22?', '+esc(nm):''}</h2><p>Acá podés mandarnos tus facturas, ver cuáles nos faltan y seguir cómo viene tu IVA.</p></div><div class="stats" id="stats"></div></section>
+  <div id="view" class="view"></div><div class="foot"><span class="logo"></span>Estudio Theiler · Portal de clientes</div></main></div>`;
   pintarTabs();ver();
 }
+function cuenta(el,v){
+  const a=Number(el.dataset.v||0);el.dataset.v=v;if(a===v||matchMedia('(prefers-reduced-motion:reduce)').matches){el.textContent=v;return}
+  const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/700),e=1-Math.pow(1-k,3);el.textContent=Math.round(a+(v-a)*e);if(k<1)requestAnimationFrame(f)})(t0);
+}
+function pintarStats(){
+  const e=$('stats');if(!e)return;
+  const mes=perHoy(),nf=S.falt?S.falt.filter(x=>!x.enviado).length:0,env=S.envios.filter(x=>String(x.created_at).slice(0,7)===mes).length,rev=S.envios.filter(x=>x.estado==='recibida'||x.estado==='en_revision').length;
+  if(!e.children.length)e.innerHTML=[['f',I.list,'Facturas que nos faltan'],['e',I.up,'Enviadas este mes'],['r',I.clock,'Esperando revisión']].map(([k,ic,t])=>`<div class="st">${ic}<b data-k="${k}">0</b><span>${t}</span></div>`).join('');
+  const V={f:nf,e:env,r:rev};e.querySelectorAll('b').forEach(b=>cuenta(b,V[b.dataset.k]));
+}
 function pintarTabs(){
-  const nf=S.falt?S.falt.filter(x=>!x.enviado).length:0;
+  pintarStats();const nf=S.falt?S.falt.filter(x=>!x.enviado).length:0;
   $('tabs').innerHTML=[['enviar','Enviar',I.up],['faltan','Faltantes',I.list,nf],['iva','IVA del mes',I.chart]].map(([k,t,ic,n])=>`<button class="tab ${S.tab===k?'on':''}" onclick="irA('${k}')" aria-current="${S.tab===k}">${ic}<span>${t}</span>${n?`<span class="badge">${n}</span>`:''}</button>`).join('');
 }
 function irA(k){if(S.tab===k)return;S.tab=k;pintarTabs();ver();window.scrollTo({top:0,behavior:'smooth'})}
@@ -214,12 +353,12 @@ function ver(){
 function vEnviar(){
   const rej=S.envios.filter(x=>x.estado==='rechazada').length;
   return `${rej?`<div class="msg err" role="alert"><b>Necesitamos que vuelvas a enviar ${rej} archivo${rej===1?'':'s'}.</b> Mirá el detalle más abajo, en "Lo que enviaste".</div>`:''}
-  <div class="card"><h3>¿De qué mes son las facturas?</h3><div class="per" style="margin:12px 0 0"><button class="nav" onclick="movPer(-1)" aria-label="Mes anterior">${I.chev}</button><b id="perTxt">${perTxt(S.periodo)}</b><button class="nav" onclick="movPer(1)" aria-label="Mes siguiente">${I.chevr}</button></div></div>
+  <div class="cols"><div><div class="card"><h3>¿De qué mes son las facturas?</h3><div class="per" style="margin:12px 0 0"><button class="nav" onclick="movPer(-1)" aria-label="Mes anterior">${I.chev}</button><b id="perTxt">${perTxt(S.periodo)}</b><button class="nav" onclick="movPer(1)" aria-label="Mes siguiente">${I.chevr}</button></div></div>
   <div class="drop" id="drop"><div class="big-ico">${I.up}</div><h3>Subí tus facturas</h3><p class="s" style="margin:6px 0 0">Sacales una foto o elegí los PDF. Podés mandar varias juntas.</p>
    <div class="acts"><button class="btn big" onclick="$('fcam').click()">${I.cam} Sacar foto</button><button class="btn g big" onclick="$('ffiles').click()">${I.file} Elegir archivos</button></div>
    <p class="s" style="margin:14px 0 0">También podés arrastrarlos hasta acá.</p></div>
-  <div id="staged"></div>
-  <div class="card"><h3>Lo que enviaste</h3><div id="hist"></div></div>`;
+  <div id="staged"></div></div>
+  <div><div class="card"><h3>Lo que enviaste</h3><div id="hist"></div></div></div></div>`;
 }
 function movPer(k){S.periodo=perMov(S.periodo,k);const t=$('perTxt');if(t)t.textContent=perTxt(S.periodo)}
 function bindDrop(){
@@ -363,16 +502,16 @@ async function cargarIva(){
   if(!data.cargado){box.innerHTML=`<div class="card"><div class="empty"><span class="big">🗓️</span><b style="font-size:18px;color:var(--tx)">Todavía no hay datos de ${esc(perTxt(per))}</b><br>Cuando el estudio cargue tus compras y ventas del mes, vas a ver acá el IVA estimado.</div></div>`;return}
   const ret=(data.retIva||0)+(data.incl?(data.percLibro||0):0)+(data.extra||0),r=ivaCalcular({deb:data.deb,cred:data.cred,stAnt:data.stAnt,sldAnt:data.sldAnt,retPerc:ret,pagos:data.pagos,reint:data.reint});
   const falt=(S.falt||[]).filter(x=>!x.enviado&&String(x.fecha).slice(0,7)===per).length,pagar=r.aPagar>0.005,fav=r.stNuevo+r.sldNuevo;
-  box.innerHTML=`<div class="hero"><small>${pagar?'IVA estimado a pagar':'Este mes no hay IVA a pagar'}</small><div class="n" id="ivaN" data-v="${pagar?r.aPagar:fav}">${money(0)}</div><small>${pagar?'Estimación con lo cargado hasta hoy':(fav>0?'Saldo a favor que pasa al mes siguiente':'Saldo en cero')}</small></div>
+  box.innerHTML=`<div class="ivag"><div><div class="hero"><small>${pagar?'IVA estimado a pagar':'Este mes no hay IVA a pagar'}</small><div class="n" id="ivaN" data-v="${pagar?r.aPagar:fav}">${money(0)}</div><small>${pagar?'Estimación con lo cargado hasta hoy':(fav>0?'Saldo a favor que pasa al mes siguiente':'Saldo en cero')}</small></div>
   ${falt?`<div class="msg warn"><b>Ojo:</b> hay ${falt} factura${falt===1?'':'s'} de este mes que todavía no enviaste. Cuando lleguen, el IVA puede cambiar. <a href="#" onclick="irA('faltan');return false" style="color:inherit;font-weight:700">Verlas</a></div>`:''}
-  <div class="card"><h3>Cómo se calcula</h3>
+  </div><div><div class="card"><h3>Cómo se calcula</h3>
    <div class="kv"><span>IVA de tus ventas (débito)</span><b>${money(data.deb)}</b></div>
    <div class="kv"><span>IVA de tus compras (crédito)</span><b>− ${money(data.cred)}</b></div>
    <div class="kv t"><span>Saldo técnico del mes</span><b>${money(r.saldoTecnico)}</b></div>
    ${r.usadoST>0?`<div class="kv"><span>Saldo técnico a favor de meses anteriores</span><b>− ${money(r.usadoST)}</b></div>`:''}
    ${r.consumido>0?`<div class="kv"><span>Retenciones, percepciones y saldos a favor aplicados</span><b>− ${money(r.consumido)}</b></div>`:''}
    <div class="kv t"><span>${pagar?'IVA a pagar':'Resultado'}</span><b>${pagar?money(r.aPagar):money(0)}</b></div></div>
-  <div class="msg inf" style="margin-top:6px">Es una <b>estimación</b>: se arma con los comprobantes cargados al día de hoy. El valor definitivo lo confirma el estudio al presentar la declaración.</div>`;
+  <div class="msg inf" style="margin-top:6px">Es una <b>estimación</b>: se arma con los comprobantes cargados al día de hoy. El valor definitivo lo confirma el estudio al presentar la declaración.</div></div></div>`;
   const n=$('ivaN'),v=Number(n.dataset.v)||0;
   if(matchMedia('(prefers-reduced-motion:reduce)').matches){n.textContent=money(v);return}
   const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/900),e=1-Math.pow(1-k,3);n.textContent=money(v*e);if(k<1)requestAnimationFrame(f)})(t0);
