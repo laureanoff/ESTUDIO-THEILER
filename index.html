@@ -326,6 +326,15 @@ button.b:hover:not(:disabled)::after{transform:translateX(120%)}
  .lg-form{margin-top:-52px;padding:0 16px 34px;position:relative;z-index:2}
  .lgbox h1,.lgbox>.s{display:none}
 }
+
+/* Resumen de hoy y documentos */
+.mnh{margin:0 0 12px!important;font-size:19px}
+.mng{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.mni{display:grid;gap:7px;align-content:start;padding:2px 0}
+.mni>b{font:700 12.5px/1 "Instrument Sans",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.mnr{display:grid;gap:1px;padding:9px 12px;border-radius:13px;cursor:pointer;background:var(--hd);box-shadow:inset 0 0 0 1px var(--bd);transition:transform .3s cubic-bezier(.34,1.56,.64,1),background .2s}
+.mnr:hover{transform:translateX(4px);background:var(--card2)}
+@media(min-width:1100px){.mng{grid-template-columns:repeat(3,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -421,7 +430,7 @@ function planImport(parsed,meta,existing,ctx){
 
 
 /* ===== Supabase ===== */
-const APP_VERSION='14/12/2026, nuevo diseño del sistema y quién está conectado, lectura automática de envíos del portal, logo animado de carga y detalles de diseño, portal de clientes (bandeja de facturas enviadas y accesos), tickets de la cooperativa que ya no se duplican con Mis Comprobantes, elegir qué comprobantes importar del Excel de ARCA, asientos al cargar comprobantes (cartel con Gastos Varios por defecto), animaciones de carga y de hover en las cajas de clientes, más fluidez, fondo de ondas y animaciones en botones y pestañas, cuadro flotante (hora, clima y vencimientos), tema claro con modo oscuro, textura de fondo, números que cuentan, edición de cualquier asiento y filtros de asientos, rediseño visual (liquid glass sutil, animaciones, íconos), pestaña Contabilidad (asientos de resúmenes bancarios y sueldos, conciliación, bloqueo de ejercicio cerrado, plantillas de asientos, asiento manual, cierre y apertura de ejercicio, libros IVA compras y ventas, plan base, asientos de compras y ventas, generación masiva, libro diario, mayor, balances, estados contables, ejercicios), facturas sueltas: archivos sin extensión y alícuotas de IVA discriminadas por separado, recibos de sueldo electrónicos de ARCA (servicio doméstico) en el lector de Sueldos, boletas de sindicatos, lector de recibos mejorado y anticipos de Ganancias por arrastre y tickets de la cooperativa, bandeja de archivos, buscador global y control de comprobantes';
+const APP_VERSION='15/12/2026, resumen de la mañana, vinculación automática de facturas del portal y documentos para clientes, nuevo diseño del sistema y quién está conectado, lectura automática de envíos del portal, logo animado de carga y detalles de diseño, portal de clientes (bandeja de facturas enviadas y accesos), tickets de la cooperativa que ya no se duplican con Mis Comprobantes, elegir qué comprobantes importar del Excel de ARCA, asientos al cargar comprobantes (cartel con Gastos Varios por defecto), animaciones de carga y de hover en las cajas de clientes, más fluidez, fondo de ondas y animaciones en botones y pestañas, cuadro flotante (hora, clima y vencimientos), tema claro con modo oscuro, textura de fondo, números que cuentan, edición de cualquier asiento y filtros de asientos, rediseño visual (liquid glass sutil, animaciones, íconos), pestaña Contabilidad (asientos de resúmenes bancarios y sueldos, conciliación, bloqueo de ejercicio cerrado, plantillas de asientos, asiento manual, cierre y apertura de ejercicio, libros IVA compras y ventas, plan base, asientos de compras y ventas, generación masiva, libro diario, mayor, balances, estados contables, ejercicios), facturas sueltas: archivos sin extensión y alícuotas de IVA discriminadas por separado, recibos de sueldo electrónicos de ARCA (servicio doméstico) en el lector de Sueldos, boletas de sindicatos, lector de recibos mejorado y anticipos de Ganancias por arrastre y tickets de la cooperativa, bandeja de archivos, buscador global y control de comprobantes';
 const SUPABASE_URL='https://tugdqcoxcpsiynlvnqdu.supabase.co';
 const SUPABASE_KEY='sb_publishable_2-96VeZrsNNftRXkzA1l_A_YG7ThJrL'; // clave pública: los permisos los da la base (RLS)
 const sb=(typeof supabase!=='undefined')?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
@@ -521,6 +530,40 @@ async function prLatir(){
 function prPill(){return `<div class="live ${PR.otros.length?'':'off'}"><i></i><span>${esc(prTexto())}</span></div>`}
 function prPintar(){document.querySelectorAll('.prpill').forEach(e=>{e.innerHTML=prPill()})}
 const saludoHora=()=>{const h=new Date().getHours();return h<6?'Buenas noches':h<13?'Buen día':h<20?'Buenas tardes':'Buenas noches'};
+/* ===== Resumen de la mañana (Inicio) ===== */
+const MN={t:0,load:false,d:null};
+function mananaHtml(){
+  if(isLiq()||!ui.clients)return '';
+  if(!MN.d||Date.now()-MN.t>300000)mananaCargar();
+  return `<div class="card mn" id="mn">${mananaInner()}</div>`;
+}
+async function mananaCargar(){
+  if(MN.load)return;MN.load=true;
+  try{
+    const h=new Date(),mes=new Date(h.getFullYear(),h.getMonth(),1),ay=new Date(h.getFullYear(),h.getMonth(),h.getDate()-1);
+    const desde=(mes<ay?mes:ay).toISOString();
+    const [ev,us]=await Promise.all([sb.from('portal_envios').select('client_id,estado,created_at,auto_msg').gte('created_at',desde).order('created_at',{ascending:false}).limit(500),sb.from('portal_users').select('client_id,active')]);
+    MN.d={ev:ev.data||[],us:(us.data||[]).filter(u=>u.active!==false).map(u=>u.client_id),mes:mes.toISOString(),ay:ay.toISOString()};MN.t=Date.now();
+  }catch(e){MN.d=MN.d||{ev:[],us:[],mes:new Date(0).toISOString(),ay:new Date(0).toISOString()}}
+  MN.load=false;const el=document.getElementById('mn');if(el)el.innerHTML=mananaInner();
+}
+function mananaInner(){
+  const D=MN.d,nom=id=>{const c=ui.clients.find(x=>x.id===id);return c?c.razon_social:'Cliente'};
+  const sem=(ui.dl||[]).map(d=>({d,n:diasHasta(d.fecha),a:afectados(d).length})).filter(x=>x.n>=0&&x.n<=7&&x.a).sort((a,b)=>a.d.fecha<b.d.fecha?-1:1);
+  const urg=n=>n<=2?'var(--redt)':n<=4?'var(--ambt)':'var(--mut)';
+  const colV=`<div class="mni"><b>Vence esta semana</b>${sem.length?sem.slice(0,5).map(({d,n,a})=>`<div class="mnr" onclick="show('vencimientos')"><span><b>${fAR(d.fecha).slice(0,5)}</b> <span style="color:${urg(n)}">${cuando(n)}</span></span><span>${esc(d.descripcion)}</span><span class="s">${a} cliente${a===1?'':'s'}</span></div>`).join('')+(sem.length>5?`<div class="s">y ${sem.length-5} más</div>`:''):'<div class="s">No hay vencimientos en los próximos 7 días.</div>'}</div>`;
+  if(!D)return `<h3 class="mnh">Resumen de hoy</h3><div class="mng">${colV}<div class="mni"><span class="spn"></span> <span class="s">Armando el resumen…</span></div></div>`;
+  const porC={};D.ev.filter(e=>e.created_at>=D.mes).forEach(e=>{porC[e.client_id]=(porC[e.client_id]||0)+1});
+  const act=ui.clients.filter(c=>c.active!==false&&!esExento(c)&&D.us.includes(c.id));
+  const calla=act.filter(c=>!porC[c.id]);
+  let colS;
+  if(act.length)colS=`<div class="mni"><b>Todavía no mandaron nada este mes</b>${calla.length?calla.slice(0,6).map(c=>`<div class="mnr" onclick="abrirFicha('${c.id}')"><span>${esc(c.razon_social)}</span></div>`).join('')+(calla.length>6?`<div class="s">y ${calla.length-6} más</div>`:''):'<div class="s">Todos los clientes con portal ya enviaron algo este mes.</div>'}</div>`;
+  else{const f=dashRows().filter(r=>r.state==='faltan').sort((a,b)=>b.fal-a.fal);colS=`<div class="mni"><b>Con facturas faltantes</b>${f.length?f.slice(0,6).map(r=>`<div class="mnr" onclick="abrirFicha('${r.c.id}','pedir')"><span>${esc(r.c.razon_social)}</span><span class="s">${r.fal} factura${r.fal===1?'':'s'}</span></div>`).join(''):'<div class="s">No hay clientes con facturas faltantes.</div>'}</div>`}
+  const ayer=D.ev.filter(e=>e.created_at>=D.ay),pc={};ayer.forEach(e=>{pc[e.client_id]=(pc[e.client_id]||0)+1});
+  const solas=ayer.filter(e=>/autom/i.test(e.auto_msg||'')&&e.estado==='procesada').length,pend=ayer.filter(e=>e.estado==='recibida'||e.estado==='en_revision').length;
+  const colP=`<div class="mni"><b>Portal desde ayer</b>${ayer.length?`<div class="s">${ayer.length} archivo${ayer.length===1?'':'s'} de ${Object.keys(pc).length} cliente${Object.keys(pc).length===1?'':'s'}${solas?` · ${solas} vinculado${solas===1?'':'s'} solo`:''}${pend?` · ${pend} para revisar`:''}</div>`+Object.entries(pc).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([id,n])=>`<div class="mnr" onclick="show('portal')"><span>${esc(nom(id))}</span><span class="s">${n} archivo${n===1?'':'s'}</span></div>`).join(''):'<div class="s">No llegó nada nuevo por el portal.</div>'}<button class="g sm" style="margin-top:8px" onclick="show('portal')">Abrir el portal</button></div>`;
+  return `<h3 class="mnh">Resumen de hoy</h3><div class="mng">${colV}${colS}${colP}</div>`;
+}
 function inicioHero(){
   const f=new Date().toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});
   return `<section class="hello"><small>${esc(f.charAt(0).toUpperCase()+f.slice(1))}</small><div class="hh">${saludoHora()}${PR.yo?', '+esc(PR.yo):''}</div><div class="prpill">${prPill()}</div>
@@ -740,7 +783,7 @@ async function ctoCrear(){
 }
 ['confirmar','coopConfirmar','fvGuardar','cmpConfirmar','lvConfirmar','ventasAgregar','ventasConfirmar','liqGuardar','libroConfirmar','tkGuardar'].forEach(ctoEnvolver);
 /* ===== Portal de clientes (lado del estudio): bandeja de lo que envían y accesos ===== */
-const PP={sug:{},auto:null,n:0,envios:null,users:null,filtro:'pend',vinc:null,faltas:{},cred:null,err:null};
+const PP={docs:null,dcid:null,dper:null,dfil:null,sug:{},auto:null,n:0,envios:null,users:null,filtro:'pend',vinc:null,faltas:{},cred:null,err:null};
 const PT_URL=()=>location.href.replace(/[^\/]*$/,'')+'portal.html';
 function portalPintaNav(){
   document.title=(PP.n?`(${PP.n}) `:'')+'Estudio Theiler';
@@ -748,14 +791,16 @@ function portalPintaNav(){
   let t=b.querySelector('.ptb');if(!PP.n){if(t)t.remove();return}
   if(!t){t=document.createElement('span');t.className='tag ptb';t.style.cssText='background:var(--red);color:var(--redt);margin-left:4px';b.appendChild(t)}t.textContent=PP.n;
 }
-async function portalContar(){
+async function portalContar(sinAuto){
   try{const {count,error}=await sb.from('portal_envios').select('id',{count:'exact',head:true}).eq('leido_staff',false);if(error||count===null)return;if(count!==PP.n){PP.n=count;portalPintaNav()}}catch(e){}
+  if(!sinAuto)portalAutoSeguro();
 }
 async function portalCargar(leer){
   PP.err=null;
   try{
     const [ev,us]=await Promise.all([sb.from('portal_envios').select('*').order('created_at',{ascending:false}).limit(300),fetchAll((a,b)=>sb.from('portal_users').select('*').range(a,b))]);
     if(ev.error)throw ev.error;PP.envios=ev.data;PP.users=us;
+    try{const dd=await sb.from('portal_docs').select('*').order('created_at',{ascending:false}).limit(60);PP.docs=dd.error?[]:dd.data}catch(e){PP.docs=[]}
     if(leer&&PP.envios.some(x=>!x.leido_staff)){await sb.from('portal_envios').update({leido_staff:true}).eq('leido_staff',false);PP.n=0;portalPintaNav()}
   }catch(e){PP.envios=[];PP.users=[];PP.err=/portal_|relation|schema cache/i.test((e&&e.message)||'')?'Falta crear las tablas del portal en Supabase: ejecutá el archivo portal.sql en el SQL Editor.':errTxt(e)}
 }
@@ -769,8 +814,84 @@ function vPortal(){
   ${!(PP.users||[]).length&&!PP.err?`<div class="msg info">Todavía no creaste ningún acceso para tus clientes. <button class="b sm" onclick="show('portalacc')">Ir a Accesos del portal</button></div>`:''}
   <h3>Enviado por clientes</h3>
   <div class="card fbar" style="margin-bottom:12px"><label>Mostrar<select onchange="PP.filtro=this.value;PP.vinc=null;draw()">${[['pend',`Pendientes (${cnt()})`],['rechazada','Se pidió otra foto'],['procesada','Procesados'],['todos','Todos']].map(([k,t])=>`<option value="${k}" ${F===k?'selected':''}>${t}</option>`).join('')}</select></label><button class="g" onclick="show('portal')">Actualizar</button></div>
+  ${ed?`<label class="s" style="display:flex;gap:8px;align-items:center;margin:0 0 10px"><input type="checkbox" ${autoOn()?'checked':''} onchange="autoSet(this.checked)" style="margin:0"> Vincular solas las facturas que coinciden exacto (CUIT, número, importe y fecha). Lo dudoso queda para que lo revises.</label>`:''}
   ${ed&&cnt()?`<div style="margin-bottom:12px"><button class="b" ${PP.auto?'disabled':''} onclick="portalAutoLeer()">${PP.auto?esc(PP.auto):'Leer pendientes y sugerir factura'}</button><span class="s" style="margin-left:10px">Lee cada archivo y te propone qué factura faltante es; vos confirmás con un toque.</span></div>`:''}
-  ${L.length?L.map(x=>portalFila(x,ed)).join(''):'<div class="card" style="color:var(--mut)">No hay envíos en esta vista.</div>'}`;
+  ${L.length?L.map(x=>portalFila(x,ed)).join(''):'<div class="card" style="color:var(--mut)">No hay envíos en esta vista.</div>'}
+  ${ed?portalDocsCard():''}`;
+}
+/* ===== Documentos que el estudio publica para el cliente ===== */
+const PD_TIPOS=[['informe','Informe mensual'],['ddjj','Declaración jurada'],['vep','VEP / boleta de pago'],['otro','Otro documento']];
+function portalDocsCard(){
+  const cid=PP.dcid||ui.cid||(ui.clients[0]&&ui.clients[0].id),per=PP.dper||workPeriod(),D=PP.docs||[];
+  const opt=ui.clients.filter(c=>c.active!==false).map(c=>`<option value="${c.id}" ${c.id===cid?'selected':''}>${esc(c.razon_social)}</option>`).join('');
+  return `<h3>Documentos para clientes</h3>
+  <div class="card"><p class="s" style="margin:0 0 10px">Lo que publiques acá lo ve el cliente en la pestaña "Documentos" de su portal, y lo puede descargar.</p>
+  <form class="row" style="gap:12px;align-items:flex-end" onsubmit="return portalDocSubir(event)">
+   <label>Cliente<br><select name="cid" onchange="PP.dcid=this.value;PP.dfil=null;draw()">${opt}</select></label>
+   <label>Tipo<br><select name="tipo">${PD_TIPOS.map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select></label>
+   <label>Período<br><input type="month" name="per" value="${per}" onchange="PP.dper=this.value"></label>
+   <label style="flex:1;min-width:180px">Título<br><input name="tit" placeholder="Ej.: DDJJ de IVA de noviembre" style="width:100%"></label>
+   <label>PDF<br><input type="file" name="f" accept="application/pdf,.pdf" required></label>
+   <button class="b" id="pdbtn">Publicar</button></form>
+  <div class="row" style="gap:8px;margin-top:14px"><button class="g" onclick="portalDocInforme()">Generar y publicar el informe mensual de IVA</button><button class="g" onclick="portalDocFilings()">Publicar una declaración ya presentada</button></div>
+  ${PP.dfil?portalDocFilHtml():''}
+  ${D.length?`<div class="tw" style="margin-top:14px"><table><thead><tr><th>Cliente</th><th>Documento</th><th>Tipo</th><th>Publicado</th><th></th></tr></thead><tbody>${D.slice(0,15).map(d=>{const c=ptCli(d.client_id);return `<tr><td>${esc(c?c.razon_social:'')}</td><td>${esc(d.titulo)}${d.periodo?`<span class="s">${esc(d.periodo.slice(5)+'/'+d.periodo.slice(0,4))}</span>`:''}</td><td>${esc((PD_TIPOS.find(t=>t[0]===d.tipo)||[0,'Otro'])[1])}</td><td>${esc(fAR(String(d.created_at).slice(0,10)))}</td><td><button class="g sm" onclick="portalDocBorrar('${d.id}')">Quitar</button></td></tr>`}).join('')}</tbody></table></div>`:'<p class="s" style="margin-top:14px">Todavía no publicaste documentos.</p>'}</div>`;
+}
+async function portalDocPublicarArchivo(cid,blob,tipo,titulo,per,nombre){
+  const path=`${cid}/portal-docs/${crypto.randomUUID()}.pdf`;
+  const up=await sb.storage.from('clientes').upload(path,blob,{contentType:'application/pdf',upsert:false});if(up.error)throw up.error;
+  const ins=await sb.from('portal_docs').insert({client_id:cid,titulo:titulo.slice(0,160),tipo,periodo:per||null,file_path:path,file_name:String(nombre||'documento.pdf').slice(0,160),size_bytes:blob.size||null});
+  if(ins.error){await sb.storage.from('clientes').remove([path]);throw ins.error}
+}
+async function portalDocSubir(ev){
+  ev.preventDefault();const f=new FormData(ev.target),file=f.get('f'),cid=f.get('cid'),b=document.getElementById('pdbtn');
+  try{
+    const er=await esPdf(file);if(er)return flash(er,'err');
+    b.disabled=true;const tipo=String(f.get('tipo')),per=String(f.get('per')||''),tit=String(f.get('tit')||'').trim()||((PD_TIPOS.find(t=>t[0]===tipo)||[0,'Documento'])[1]+(per?' de '+mesAnio(per+'-01'):''));
+    await portalDocPublicarArchivo(cid,file,tipo,tit,per,file.name);flash('Documento publicado: el cliente ya lo ve en su portal.');
+    await portalCargar();
+  }catch(e){flash(errTxt(e),'err')}
+  draw();return false;
+}
+async function portalDocInforme(){
+  const cid=PP.dcid||ui.cid,per=PP.dper||workPeriod();if(!cid)return;
+  try{
+    await informeIva(cid,per,true);
+    if(!ui.inf||ui.inf.cid!==cid||ui.inf.per!==per)return flash('No se pudo generar el informe.','err');
+    await portalDocPublicarArchivo(cid,ui.inf.blob,'informe','Informe mensual de IVA de '+mesAnio(per+'-01'),per,ui.inf.nombre);
+    flash('Informe publicado en el portal del cliente.');await portalCargar();
+  }catch(e){flash(errTxt(e),'err')}
+  draw();
+}
+async function portalDocFilings(){
+  const cid=PP.dcid||ui.cid;if(!cid)return;
+  try{
+    const {data,error}=await sb.from('tax_filing_files').select('id,filing_id,tipo,nombre_archivo,path,subido_at').eq('client_id',cid).order('subido_at',{ascending:false}).limit(40);if(error)throw error;
+    const ids=[...new Set((data||[]).map(x=>x.filing_id).filter(Boolean))],fm={};
+    if(ids.length){const r=await sb.from('tax_filings').select('id,periodo,impuesto').in('id',ids);(r.data||[]).forEach(x=>fm[x.id]=x)}
+    PP.dfil=(data||[]).map(x=>({...x,f:fm[x.filing_id]||null}));
+  }catch(e){flash(errTxt(e),'err');PP.dfil=null}
+  draw();
+}
+function portalDocFilHtml(){
+  const L=PP.dfil||[];if(!L.length)return '<div class="msg info" style="margin-top:12px">Este cliente no tiene archivos de declaraciones presentadas.</div>';
+  return `<div class="tw" style="margin-top:12px"><table><thead><tr><th>Archivo</th><th>Presentación</th><th></th></tr></thead><tbody>${L.map((x,i)=>`<tr><td>${esc(x.nombre_archivo||'Archivo')}<span class="s">${esc(x.tipo||'')}</span></td><td>${x.f?esc(x.f.impuesto+' · '+x.f.periodo.slice(5,7)+'/'+x.f.periodo.slice(0,4)):''}</td><td><button class="b sm" onclick="portalDocFilPub(${i})">Publicar en el portal</button></td></tr>`).join('')}</tbody></table></div>`;
+}
+async function portalDocFilPub(i){
+  const x=(PP.dfil||[])[i],cid=PP.dcid||ui.cid;if(!x)return;
+  try{
+    const dest=`${cid}/portal-docs/${crypto.randomUUID()}.pdf`,cp=await sb.storage.from('clientes').copy(x.path,dest);if(cp.error)throw cp.error;
+    const per=x.f?x.f.periodo.slice(0,7):null,tipo=/vep|boleta|pago/i.test(x.tipo||'')?'vep':'ddjj',tit=(x.f?x.f.impuesto+' '+x.f.periodo.slice(5,7)+'/'+x.f.periodo.slice(0,4)+' · ':'')+(x.nombre_archivo||'Declaración');
+    const ins=await sb.from('portal_docs').insert({client_id:cid,titulo:tit.slice(0,160),tipo,periodo:per,file_path:dest,file_name:x.nombre_archivo||'documento.pdf'});
+    if(ins.error){await sb.storage.from('clientes').remove([dest]);throw ins.error}
+    flash('Publicado en el portal del cliente.');await portalCargar();
+  }catch(e){flash(errTxt(e),'err')}
+  draw();
+}
+async function portalDocBorrar(id){
+  const d=(PP.docs||[]).find(x=>x.id===id);if(!d||!confirm('¿Quitar este documento del portal del cliente?'))return;
+  try{const r=await sb.from('portal_docs').delete().eq('id',id);if(r.error)throw r.error;sb.storage.from('clientes').remove([d.file_path]).then(()=>{},()=>{});await portalCargar()}catch(e){flash(errTxt(e),'err')}
+  draw();
 }
 function vPortalAcc(){
   if(PP.envios===null)return skel('Cargando accesos…');
@@ -803,17 +924,18 @@ async function portalVincAbrir(id){
   try{PP.faltas[x.client_id]=await fetchAll((a,b)=>sb.from('vouchers').select('id,fecha,emisor_nombre,emisor_cuit,tipo_cmp,punto_venta,numero,importe_total').eq('client_id',x.client_id).eq('doc_status','no_recibida').neq('proc_status','excluido').order('fecha',{ascending:false}).range(a,b))}catch(e){PP.faltas[x.client_id]=[];flash(errTxt(e),'err')}
   draw();
 }
+async function portalVincularCore(x,vid,autoMsg){
+  const {data:v,error:e0}=await sb.from('vouchers').select('id,raw').eq('id',vid).single();if(e0)throw e0;
+  const raw={...(v.raw||{})};if(!raw.archivo_path){raw.archivo_path=x.file_path;raw.archivo_nombre=x.file_name;raw.fuente_archivo='portal_cliente'}
+  const {data,error}=await sb.from('vouchers').update({doc_status:'recibida_digital',received_at:new Date().toISOString(),updated_by:me.id,raw}).eq('id',v.id).in('doc_status',['no_recibida','pendiente_revision']).select('id');if(error)throw error;
+  if(!data.length)throw new Error('Esa factura ya figuraba como recibida.');
+  await sb.from('document_receipts').insert({voucher_id:v.id,method:'archivo',received_by:me.id,match_result:'portal_cliente'});
+  const upd={estado:'procesada',voucher_id:v.id,revisado_by:me.id,revisado_at:new Date().toISOString(),motivo:null};if(autoMsg)upd.auto_msg=autoMsg;
+  const {error:e2}=await sb.from('portal_envios').update(upd).eq('id',x.id);if(e2)throw e2;
+}
 async function portalVincular(id,vid){
   const x=PP.envios.find(e=>e.id===id),sel=document.getElementById('ptv_'+id);vid=vid||(sel&&sel.value);if(!x||!vid)return;
-  try{
-    const {data:v,error:e0}=await sb.from('vouchers').select('id,raw').eq('id',vid).single();if(e0)throw e0;
-    const raw={...(v.raw||{})};if(!raw.archivo_path){raw.archivo_path=x.file_path;raw.archivo_nombre=x.file_name;raw.fuente_archivo='portal_cliente'}
-    const {data,error}=await sb.from('vouchers').update({doc_status:'recibida_digital',received_at:new Date().toISOString(),updated_by:me.id,raw}).eq('id',v.id).in('doc_status',['no_recibida','pendiente_revision']).select('id');if(error)throw error;
-    if(!data.length)throw new Error('Esa factura ya figuraba como recibida.');
-    await sb.from('document_receipts').insert({voucher_id:v.id,method:'archivo',received_by:me.id,match_result:'portal_cliente'});
-    const {error:e2}=await sb.from('portal_envios').update({estado:'procesada',voucher_id:v.id,revisado_by:me.id,revisado_at:new Date().toISOString(),motivo:null}).eq('id',id);if(e2)throw e2;
-    PP.vinc=null;delete PP.sug[id];flash('Factura marcada como recibida y archivo vinculado.');
-  }catch(e){flash(errTxt(e),'err')}
+  try{await portalVincularCore(x,vid);PP.vinc=null;delete PP.sug[id];flash('Factura marcada como recibida y archivo vinculado.')}catch(e){flash(errTxt(e),'err')}
   await portalCargar();draw();
 }
 async function portalEstado(id,estado,motivo){
@@ -828,6 +950,26 @@ async function portalVer(id){
   if(error||!data){if(w)w.close();flash(error?errTxt(error):'No se pudo abrir el archivo.','err');return draw()}
   if(w)w.location=data.signedUrl;else location.href=data.signedUrl;
 }
+/** Lee el archivo de un envío y busca la factura faltante a la que corresponde. */
+async function portalLeerEnvio(x){
+  const {data,error}=await sb.storage.from('clientes').download(x.file_path);if(error)throw error;
+  const pdf=/pdf/i.test(x.mime||'')||data.type==='application/pdf',f=new File([data],x.file_name||'envio',{type:x.mime||data.type});
+  const Lx=pdf?await cmpLeerPdf(f):await cmpLeerFoto(f);
+  const X=cmpExtraer(Lx.texto,Lx.qr,ui.clients),d=X.d;
+  if(d.tipo===null||d.pv===null||d.num===null||!d.cuit)return {msg:'No pude leer el número del comprobante: revisalo con el lector.'};
+  const q=await sb.from('vouchers').select('id,doc_status,fecha,importe_total,emisor_nombre,tipo_cmp,punto_venta,numero').eq('client_id',x.client_id).eq('emisor_cuit',d.cuit).in('tipo_cmp',vTiposEq(d.tipo)).eq('punto_venta',d.pv).eq('numero',d.num).limit(2);
+  if(q.error)throw q.error;
+  const L=q.data||[],v=L[0];
+  if(!v)return {msg:`Leí ${tipoNombre(d.tipo)} ${nroF(d.pv,d.num)}, pero no está en los comprobantes de este cliente (puede ser nuevo: cargalo con el lector).`};
+  const ref=`${tipoNombre(v.tipo_cmp)} ${nroF(v.punto_venta,v.numero)} de ${v.emisor_nombre||'proveedor'} (${money(v.importe_total)})`;
+  if(!['no_recibida','pendiente_revision'].includes(v.doc_status))return {msg:`Es ${ref} y esa factura ya figuraba como recibida.`,ya:true,v};
+  const dif=[],cli=ui.clients.find(c=>c.id===x.client_id);
+  if(d.total!==null&&Math.abs(Number(v.importe_total)-d.total)>0.02)dif.push(`el archivo dice ${money(d.total)} y ARCA ${money(Number(v.importe_total))}`);
+  if(d.fecha&&v.fecha!==d.fecha)dif.push(`la fecha del archivo es ${fAR(d.fecha)} y en ARCA ${fAR(v.fecha)}`);
+  if(X.cuitCli&&cli&&String(cli.cuit).replace(/\D/g,'')!==String(X.cuitCli).replace(/\D/g,''))dif.push('el CUIT del comprador no es el de este cliente');
+  const seguro=L.length===1&&!dif.length&&d.total!==null&&!!d.fecha;
+  return {v,dif,ref,seguro,msg:`Parece ser ${ref}.${dif.length?' Ojo: '+dif.join('; ')+'.':''}`};
+}
 /** Lee los archivos pendientes y propone a qué factura faltante corresponde cada uno. */
 async function portalAutoLeer(){
   const L=PP.envios.filter(x=>['recibida','en_revision'].includes(x.estado)&&!x.voucher_id&&!PP.sug[x.id]);
@@ -835,26 +977,44 @@ async function portalAutoLeer(){
   let n=0;
   for(const x of L){
     n++;PP.auto=`Leyendo ${n} de ${L.length}…`;draw();
-    try{
-      const {data,error}=await sb.storage.from('clientes').download(x.file_path);if(error)throw error;
-      const pdf=/pdf/i.test(x.mime||'')||data.type==='application/pdf',f=new File([data],x.file_name||'envio',{type:x.mime||data.type});
-      const Lx=pdf?await cmpLeerPdf(f):await cmpLeerFoto(f);
-      const X=cmpExtraer(Lx.texto,Lx.qr,ui.clients),d=X.d;
-      if(d.tipo===null||d.pv===null||d.num===null||!d.cuit){PP.sug[x.id]={msg:'No pude leer el número del comprobante: revisalo con el lector.'};continue}
-      const q=await sb.from('vouchers').select('id,doc_status,fecha,importe_total,emisor_nombre,tipo_cmp,punto_venta,numero').eq('client_id',x.client_id).eq('emisor_cuit',d.cuit).in('tipo_cmp',vTiposEq(d.tipo)).eq('punto_venta',d.pv).eq('numero',d.num).limit(2);
-      if(q.error)throw q.error;
-      const v=(q.data||[])[0];
-      if(!v)PP.sug[x.id]={msg:`Leí ${tipoNombre(d.tipo)} ${nroF(d.pv,d.num)}, pero no está en los comprobantes de este cliente (puede ser nuevo: cargalo con el lector).`};
-      else if(!['no_recibida','pendiente_revision'].includes(v.doc_status))PP.sug[x.id]={msg:`Es ${tipoNombre(v.tipo_cmp)} ${nroF(v.punto_venta,v.numero)} y esa factura ya figuraba como recibida.`,ya:true};
-      else{const dif=[];if(d.total!==null&&Math.abs(Number(v.importe_total)-d.total)>0.02)dif.push(`el archivo dice ${money(d.total)} y ARCA ${money(Number(v.importe_total))}`);PP.sug[x.id]={v,dif}}
-    }catch(e){PP.sug[x.id]={msg:'No se pudo leer: '+(e.message||e)}}
+    try{const R=await portalLeerEnvio(x);PP.sug[x.id]=R.v&&!R.ya?{v:R.v,dif:R.dif}:{msg:R.msg}}catch(e){PP.sug[x.id]={msg:'No se pudo leer: '+(e.message||e)}}
   }
   PP.auto=null;flash('Listo: revisá las sugerencias de cada envío.');draw();
 }
+/** Segundo plano: lo que sube un cliente se lee solo y, si coincide exacto (CUIT, número, importe y fecha), se vincula sin intervención. */
+const PA={busy:false};
+const autoOn=()=>{try{return localStorage.getItem('et_auto')!=='0'}catch(e){return true}};
+function autoSet(v){try{localStorage.setItem('et_auto',v?'1':'0')}catch(e){}draw()}
+async function portalAutoSeguro(){
+  if(PA.busy||Date.now()-(PA.t||0)<20000||!autoOn()||!me||!prof||prof.role==='liquidador'||!canEdit()||!ui.clients)return;
+  PA.busy=true;PA.t=Date.now();let hechos=0,dudosos=0,quien=[];
+  try{
+    const {data,error}=await sb.from('portal_envios').select('*').eq('estado','recibida').is('voucher_id',null).eq('auto_intento',false).order('created_at').limit(4);
+    if(error||!data||!data.length)return;
+    for(const x of data){
+      const cl=await sb.from('portal_envios').update({auto_intento:true}).eq('id',x.id).eq('auto_intento',false).select('id');
+      if(cl.error||!cl.data||!cl.data.length)continue;
+      try{
+        const R=await portalLeerEnvio(x);
+        if(R.seguro){await portalVincularCore(x,R.v.id,'Vinculada automáticamente: '+R.ref+'.');hechos++;const c=ptCli(x.client_id);quien.push(c?c.razon_social:'un cliente')}
+        else{dudosos++;await sb.from('portal_envios').update({auto_msg:R.msg,auto_voucher:R.v&&!R.ya?R.v.id:null}).eq('id',x.id)}
+      }catch(e){dudosos++;await sb.from('portal_envios').update({auto_msg:'No se pudo leer automáticamente: '+String((e&&e.message)||e).slice(0,160)}).eq('id',x.id)}
+    }
+  }catch(e){}finally{PA.busy=false}
+  if(hechos||dudosos){
+    flash(hechos?`Se vinculó sola ${hechos===1?'una factura':hechos+' facturas'} del portal (${[...new Set(quien)].join(', ')}).${dudosos?' '+dudosos+' quedó para revisar.':''}`:`${dudosos} envío${dudosos===1?'':'s'} del portal quedó para revisar.`,'info');
+    MN.t=0;if(ui.tab==='portal'){await portalCargar();draw()}else portalContar(true);
+  }
+}
 function portalSugHtml(x){
-  const g=PP.sug[x.id];if(!g||x.estado==='procesada')return '';
-  if(g.v)return `<div class="msg ${g.dif.length?'warn':'ok'}" style="margin:10px 0 0">Parece ser la factura que falta: <b>${esc(g.v.emisor_nombre||'')} · ${esc(tipoNombre(g.v.tipo_cmp))} ${nroF(g.v.punto_venta,g.v.numero)} · ${money(g.v.importe_total)}</b>${g.dif.length?`<br>Ojo: ${esc(g.dif.join('; '))}.`:''}<div style="margin-top:8px"><button class="b sm" onclick="portalVincular('${x.id}','${g.v.id}')">Confirmar y marcar como recibida</button></div></div>`;
-  return `<div class="msg info" style="margin:10px 0 0">${esc(g.msg)}</div>`;
+  if(x.estado==='procesada')return x.auto_msg?`<div class="s" style="margin-top:8px;color:var(--grnt)">✓ ${esc(x.auto_msg)}</div>`:'';
+  const g=PP.sug[x.id];
+  if(g){
+    if(g.v)return `<div class="msg ${g.dif.length?'warn':'ok'}" style="margin:10px 0 0">Parece ser la factura que falta: <b>${esc(g.v.emisor_nombre||'')} · ${esc(tipoNombre(g.v.tipo_cmp))} ${nroF(g.v.punto_venta,g.v.numero)} · ${money(g.v.importe_total)}</b>${g.dif.length?`<br>Ojo: ${esc(g.dif.join('; '))}.`:''}<div style="margin-top:8px"><button class="b sm" onclick="portalVincular('${x.id}','${g.v.id}')">Confirmar y marcar como recibida</button></div></div>`;
+    return `<div class="msg info" style="margin:10px 0 0">${esc(g.msg)}</div>`;
+  }
+  if(x.auto_msg)return `<div class="msg ${x.auto_voucher?'warn':'info'}" style="margin:10px 0 0">${esc(x.auto_msg)}${x.auto_voucher?`<div style="margin-top:8px"><button class="b sm" onclick="portalVincular('${x.id}','${x.auto_voucher}')">Confirmar y marcar como recibida</button></div>`:''}</div>`;
+  return '';
 }
 async function portalLector(id){
   const x=PP.envios.find(e=>e.id===id);if(!x)return;
@@ -4280,7 +4440,7 @@ function vInicio(){
   const R=dashRows(),wp=workPeriod(),lab=wp.slice(5)+'/'+wp.slice(0,4),D=R.map(r=>({r,D:iniDatos(r)}));
   const noEx=D.filter(x=>x.r.state!=='exento');
   const K=[['Clientes activos',R.length,''],['Ya trajeron comprobantes',noEx.filter(x=>x.r.cur&&x.r.fal===0).length,'trajeron'],['Todavía no trajeron',noEx.filter(x=>x.r.cur&&x.r.fal>0).length,'notraj'],['Sin Excel importado',R.filter(r=>r.state==='sin_importar').length,'sin'],['Vencen en 7 días',D.filter(x=>x.D.pron).length,'venc'],['Con declaraciones pendientes',D.filter(x=>x.D.pend.length).length,'decl'],['Sueldos pendientes',D.filter(x=>x.D.sue&&x.D.sue.ok<x.D.sue.n).length,'sue'],['Anticipos pendientes',D.filter(x=>x.D.ant&&x.D.ant!=='ok').length,'ant']];
-  return `${inicioHero()}${bkRecordatorio()}${avisosResumen()}${bandejaCard()}
+  return `${inicioHero()}${mananaHtml()}${bkRecordatorio()}${avisosResumen()}${bandejaCard()}
   <div class="row" style="margin-bottom:14px;align-items:flex-end;gap:14px;flex-wrap:wrap"><label>Período a liquidar<br>${mesPick(wp,`ui.wp=this.value;show('inicio')`)}</label><span class="s" style="max-width:460px">Los números corresponden a ${lab}, el mes que se declara ahora. Tocá uno para ver en Clientes cuáles son.</span></div>
   <div class="grid" style="margin-bottom:16px;grid-template-columns:repeat(auto-fit,minmax(128px,1fr))">${K.map(([t,n,k])=>`<div class="card kpi ${k?'ini-k':''}" ${k?`onclick="iniIr('${k}')"`:''}><b>${n}</b><span>${t}</span></div>`).join('')}</div>`;
 }
@@ -10709,7 +10869,7 @@ function infMensaje(I,ct){
   const c=ui.clients.find(x=>x.id===I.cid),nom=ct?String(ct.nombre).trim().split(/\s+/)[0]:'';
   return `Hola${nom?' '+nom:''}, ¿cómo estás? Te paso el informe mensual de IVA de ${mesAnio(I.per+'-01')} de ${c.razon_social}. ${I.exe?'La declaración se presenta en cero.':(I.aPagar>0?`El resultado aproximado es IVA a pagar: ${money(I.aPagar)}.`:'El resultado aproximado es que no hay IVA a pagar.')}${I.falt?` Quedan ${I.falt} facturas por recibir.`:''} Cualquier duda, avisanos. Estudio Theiler.`;
 }
-async function informeIva(cid,per){
+async function informeIva(cid,per,pub){
   const c=ui.clients.find(x=>x.id===cid);if(!c)return;
   if(!window.jspdf||!window.jspdf.jsPDF){flash('No se pudo cargar el generador de PDF (¿sin internet?).','err');return draw()}
   try{
@@ -10731,7 +10891,7 @@ async function informeIva(cid,per){
     if(falt.length){tabla(`Facturas que faltan recibir (${falt.length})`,['Fecha','Proveedor','Comprobante','Importe'],falt.slice(0,15).map(v=>[fAR(v.fecha),(v.emisor_nombre||cuitF(v.emisor_cuit)).slice(0,40),`${tipoTxt(v)} ${nroF(v.punto_venta,v.numero)}`,money(Number(v.importe_total))]),{cols:{3:{halign:'right'}}});if(falt.length>15){doc.setFontSize(9.5);doc.text(`...y ${falt.length-15} más.`,14,y-4)}}
     doc.setFontSize(8.5);doc.setTextColor(110);const pie=doc.splitTextToSize('Este informe es una estimación basada en los comprobantes cargados al sistema. No reemplaza la declaración jurada ni la liquidación definitiva, que se realizan en ARCA.',182);doc.text(pie,14,Math.min(y,285));
     const blob=doc.output('blob'),nombre='Informe-IVA-'+c.razon_social.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'_').slice(0,40)+'-'+per+'.pdf';
-    ui.inf={cid,per,blob,nombre,exe,aPagar:r?r.aPagar:0,falt:falt.length};bkDescargar(blob,nombre);flash('Informe generado y descargado.');
+    ui.inf={cid,per,blob,nombre,exe,aPagar:r?r.aPagar:0,falt:falt.length};if(!pub){bkDescargar(blob,nombre);flash('Informe generado y descargado.')}
   }catch(e){flash('No se pudo armar el informe: '+(e.message||e),'err')}
   draw();
 }
