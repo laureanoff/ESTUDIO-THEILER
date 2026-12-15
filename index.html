@@ -219,10 +219,118 @@ tbody tr{transition:background .2s}
 .msg{border-radius:14px}
 input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px rgba(91,140,255,.16)}
 .boot .s{letter-spacing:.14em;text-transform:uppercase;font-size:12px}
+
+/* ================= Misma estética del portal en el sistema del estudio ================= */
+:root{--tile:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAIAAABt+uBvAAAeDUlEQVR42qV9ebRlVXnn99vnnDvf+8aaqCqLGqiChQhBAQMGFWwThRazEpNGDQ7piHHFRDMuM+uKxl522yax1YTEGFswaEJsslSaGBzBECCgMRRUUUjNVa/qzffd6Zy9v/xxpr332ee+Z/JWje/de84+e3/j7/t938WLX383ETETEQGU/ZtAIBBx8t/ki4mJQPHv5DvZ38iuk/+U4yvlrwSVf6XvQ3wjJgKI9dtmF+DsdaS9J7uOcRfrGfRVMmUPq62N06uDfOO9DAIhfk7meCNg7BIKD4hsCUg3VfsSSB6Nza1Bvqn5c8ULS++abwQTkUgvrS/YWLu9y8m2jjkHAhA/WvrK5CfJFoCYRfFhiQjExhlg3LHrby28jgkE9zq55EqcnyszEYOsS7P2i8w/LTFJfjmXD4ewmVdmZn2DoC8OYI5fwJqIMrF5gsYOoux5Ob+7/p9x2xQ/XbZYZJLDnJ0EiABGJnKgfDeJCcikPhNM+3zihzTvy8ZjwdffgHQtDo1N9MsltTzesBg7sQFZzO4KW9jSBzVOHalpSK6emi7izJjBpW0onI9zacKxBo41w3nE0P9lCj9TySu110NToI0pXPn+5RKayQETM9iUBJRosHshsSqk7oSZfY6FVnc8bsFI/wv3fhRkg+23okTcOHUq2R1Sp6SLbvJOZKLFzOsLLJfaHrcQJYoEQurHfIdIG9Jt7A6KjucH1TQiZk6PA7GxgHkNlxLH/jWXlILqErOmB6WLtOIAU9CS9zCQnjeSDUK5X3JoEZceGdM4h1GMFJgs84ZcXrho69mljijVUpRpPlxyDus5Eu8kcufF41zSBvw81n+RrmtlT58uBRu4qXVLJN4M2X9KzhGU+GiH37RMlQCQ7AjG7QVvxE2x2/blOoQfxAyvc9PY4rNjkYjviLGxFm/ERgAQ/B/YiySiYUdUy45rlJrT8j3ItppdwXKy4zxOzNmSkPV2J42nTD9N5Ocbx2Ve0enxU0ORJVtZDJJcx87aMMZ42YrCjp+xnvHZB5MEOwB0Wz0+7kdu28lctX5zoekF2zrNZIbOSOQmzyyQhyLZrsU6y1hHMDN7BFOUcj/FhhVBlksXs2fWUwHKXVCpTjNpjwa3lMWvEeZV2VhU9rSmHCbRCLH+rXyPxqtrmjEYdll/FJhRYNHymMkTcinVLV2SemhZb4l+wxBUtiJ0YssGJZuE0nAYibcCcpOoB1BcurlZikR6oF4WOOgSyuXGEdqqCs/G5lNjrAcuU3+RaaOOJbAdhbnEFVo4wFlwwGMzCWj7DPscLIPs0hOHOIzVogSGKX8pj48oQCKTUNZ+W9fLIQAtxUeeLutgB9aPOp3fT1Uv3RpN0aGjQxuKN9y5kx4G2E7WVofsBYLZQuUwxvemBhoZ8sAFJGk9yGjcD3WXwMaTwEYJafwy01PUlIBdqa6eXEFXhvS+wpQalKTmXEyQi0EM85jgDuvH3SUaoMGZjtCYmZwiP2YPeexSzPiSfda2DLrDzCAlDQUl5hRqARXgUjgSejjSStcZZmGJielY0Hb+4ECKiCHfOqXKEIP1gnI9rGBD6Pzk3kl+xlps49p6mBqKzN/DfB9MnH19CNHATDhP4a3YGCAPpJgGQwxDEVtCAMzwBDdqUoCUKiIqRWSe2RnpF3AAPzaAHEeBiQ8mwI4pk9VCgySQAxaOOJgz5d5oAgbdScRbn0oqEwPkEQ9D0R95tYrcvbV/yc7u3m2DmfZICJxfqXzn2dZDT06MJGpVVsq8r7YouCJWR8kj/b6fVz/0Wg2bMgJoXoaYEm1iduUE9qZl8BOVQ2qpA8ylRnccygMNQjEYeTtnBzdeuXDj5QsX7+g16iGBiL0k4GX6zpHOez+z+9nTtUaNFZvHgxxVLjsbaMWu3N5e/d8+m9d63Pqfpz8owQ8xFofERrM78zvMTOR7HEai2xcXbe//9EvP/OgLz89MjEiBWJCIEwEmEtEAYSTqE9GpU8Gb/tdli2tB4LFiy6yzEakVHiED3rSVsB/vTvL88R7B4VySChLgtLBGrJsW1DKt5wKKup5AcWx2PfDKmj/TCW+/6fjrXnKm04pICYKQ0jt+rvrMmfaJc8Eo8rZNDV5y6eJUZ9RbFBdsH/zcj535vTt3TbUiMGKzpSWlnGd/zmOzAUv4cZidJYzIxZLJeDwd1sFG8dXk4rGSmoDoWHMtwFJiZeD/2FXn33XLczu3DigSRN6Zxer9j8888MT0oRO11b4vFYGgmHdsGv7R7Ycufl5X9vzrLz0329k2DH0h2EC5DDOA9WCFRNx80lMNbXeYUxhdL0s7xcpSNei7nSpmWbiCYkgDz+O1gdesqvfddvgnrjsbK9SpxcZdX9vyxYenzyxUAp9rVdWuR7HV8gQdm6t9+J6df/aug0pi06TcuTl88rmgXmPN4qb4DMbBL9qKEmuVVzWMXeD0xKH91Am/F8Es26+ZN2YHtGUsyFPLa8GB7d0PvOXQgV19CsVI+Xfdv/VT9285u1Rp1eRUO2ImxUijHiimiUZ45HR9YbE20xlAoFkNJedbwI4oEGx4dZREa+ybFip9hYbzjHfTRciTsbEqdRF7I/IFL3aDGy5ffP+bD03UQmJx8FTn/Xc977FnJlr1aLodSQWpkNQOOV9sDFSFSgEkJXoDCIzJaJiwTvaTBcl++bOBEENkPxCWzDbEMsbWwPjTF7y4Gvz4dWff+zOHBXsU+H/79U3/4/O7BiMx0w6lglSCTLgq1SCWCtPtaKopiXmp659drgc+Ky4pcuQuWweQcqgKaQICSkrPrNfmDP2E/XMTktO1kgv1IegejZ35UgLdkOfx4mrwuuvPvPeNR6LII4/+5927/uL+re26bDdUpNyGAymDZBh5l+1eq9VDZnHwZGduqdKqScVwQpjZHhmARP4TaLFcomI26YcdKpAUwNldTS2qIhLxd7JfTHwg1qybr5n7/TceiUKwwG99at/fPTg704kUQyq9cJb7BSQlPo6v8KoXLhAJCL7vsYlIAhYIZsT/eXUr5blQGY7hI95LV0nYiPJgFvAzYIQ1z5VvM0wCkMuSpS/wBa/0vGsOLP3Bm56RIcHzfvOTe+99eNPsRCiVxtDQ4w3tHD1B3YH/ov3LVx1YYEknzjcf+M50qybjbS2csm6DkSlpStyw8wMCRCHh5/Xhm6yOxmZoVQSAUQpTJPGOoEEoLpgZfvAtT/lQftX7wF/vvvfhzbOdUSR1+eeY7BJD2ZyXU4iZPEG/cPNxAUJAd/z/bUtd3/fKK/fsAHNR9iqCMDSCzeIf4C6HObaMdXbWRpxd5iUV430/8+yW6VAE9Kn7tt751c0z7WEkhQP+Z+SOhJmIPE8tdIM33Xjyh/Yvw6OH/nXm3n/aNNGIirmqO6NBHuvrtDM9jhG25QGV46ZczuhAMStzYPbmxTzBS2vebTecvObSeSLxyMGpj3xh52QzlCycNBvWwT0g8NTCauUVV8y/478eJ4mzC4333rXXE2yVzjOjaxfVkeOvSH2YzqhKPECh7onyGh8cWZq2DWywH4tEAc39MQPUG4kDO3pve9UJNRJL3crv37VHCBIC6UkhQaOTczau5HtqYTW4+sDSB978TOBxb1T91Tv2nZ73axU9es2VO8PUc7ibLWNiZAUoEKjyR8V4kD0tZmAsZJ5VgczIOcdthaAwEu949dFmIxQBPvb3O4+cqtWrSioXF1QjOgqQJ3h+pXL98xc+8raDnVa4Nqy86xP7/uWZVrshpbISeKP+pmHe7IB8kdIftHTELwA5G4uAYRfZ2Mkx0UASvSAoBK32vWsuXn7FlUvE4onD7c9/a9NkM0ofD2ZqknlH9gT3h2IU+bfdeOrdP/79WkPOnW/82p9f9Mjh9lQziqRIfLLBEWAHuy+DJSxObEFH/CLuxw6eYBGBtmvYhUo5rLiDCyyc2244JbxQqeAT9+2KpKhXWCloJagYA2YiElACPIqwvOZfuGXwzluOvurqOfLw+NNTv/OpvUfnalMtKZUA3LJvh5dFe5xHuTYcZuRiOh1aC/BQiipn9Nf0TJJwjMEpZMsFEw9Qb+hdduHqtZcsEvDQ9yYffHKiXY+SwFcTHoAFiJkGIzEYic1TwzfccPqNLz81s3UYrlQ+/Y/bPvGlHVKi04ykEjrWWzxWsP7oCXDJDgoVWOeUMPmGy4KTezwmMoJGj2DeGINIgEaRuPma+aAaKVn57De3k1IxCk6CkQZYSqI/8oYhKoHas63/X66cf81Vc9t39WgkHn589uNffN4jT7fadRlUlJQGFzt2SS7CGzTFYH3tel3GhOPZB1zxJthknMBNhIABHDhrS3lCmtAAWClsmhi+9NIFEuLgkebDTzXbDY6kkJKlEpEUiiEEterRRdu7V+xd+ZFLF6/Zv1qZHtKw8sT3Zj779W33P9qRSky2IqWgku4AZPVeA/M3D9mqmsKqCGZBP+uIYpkx5nEBkEFQEBZ7EMyskmgXKo0GWUExA7y0Ftx09bkLZnukxOce3LawGmyZigI/mmyqyVa4ZXJ04Zb+gR39i7ev7d3WpYmQFFbPNb76jR1fenTTt/+t3R+JVl2ClFQGrwAWMl4wrtDRXK0VwVIJNijQ7DtQeh2jQRkDPI79aTASoxAqLYd7goQgTyhfyIrPFV/VKqpWUY2qbFRVoypbDeWBbrp6UZEX9sSNLzj3iisWJxuDTjOaaqlOY0SNiAJFiqhfPXOu+cTjjX96avLhpzsnztUBatZkpxEpBWWEpib1JvPsuVk0Dp31GmeeRLLB7k1tl19osrHNPbsBQlJMo5F30fbevgt6s51hp6E6jajdkM0aNythvRo1KqoayFpFVQKuetIPmDyQT+Qp6vvRyK/W5PXXzRMTRYIib7gmTs7XTh2uPXe28fTJxqETtaNz9YXVQCquV7jdiEAU6xQXmLcwvBJnZghjghdmg5Rd5AeBErhDRyMKDUZsUnw5s3yS6X23PfPqq+Y9IckDCSZSMZ1GA/sFMShikiIK0e953X4wCMXWqX61Kh89NP3gk63Vvljo1s6v+IurweKa6A+9YSiY4QtVDVSyLwyl4rCatTAJeXRs5TgGAmaDQdZuFmO6PIID+VReoiKbtGwEyb6HnZuGnpAsA5YYRTQMxdrA6w68lZ5YWvOX14LFbmWx6y92g4Wuv9wV3YFYWK1s3yT/6l3fFb789ANbvvDQ5FRLKcW+R77HUgkpqVVVvqcUC8VQyqL0wsGNztE7zpIGwKB2mJYIJWg57C4tZj/RWFDeAWLfHJYOxoVgKentf3zx7q29TlNFEmt9vzv01gaiPxCDkMIojmgFgUT8S7Dv8TDEVhWCJAna3O5V/KlmTYYRhqEnGRdM95+3ZXDsTPX8ai3w2eS0sgOWs+p06f6kvswsqOi1wZSowCX052wffCbjNVkMwI7WBX2P4AlWTE8db0lFIBKChSBPEMD1CjWqDGKCSvUNSYEfNL/srQ6CSlW+9UfPnl2qHD5VazXEvm3dGy5fumr/ytTk8KlnO2/5o0uUMjhszlKRhp/q6RXGptiZ8WDdARoFQS2m8hO5tEDBQnpgmrHkmQGqV5UFUqfUWJEH7rmWouLzueXaPx/u3PSS/qbO8E/e/tTKoFr1ZbUeEijsVYgo8JVUEIjhn3ThemhTbKgpwIUb6BMyNxx51VmnvQmL/wRkDELDUHMJYK4YsaVgRUzglOYJGxdLvhRTLYg+eu+u7x9rBa2Qal6nPvKhhv1Kv1sJGtGxufbvfmZPGEIgj2ZSNw521tRyfJE4ZdCuuztGDpQCgTnPOT1ub/vzfzIFUBFrk13TAIrGGw7AA4RiT2hRwBF4vLzm3/fo9Eq3dvp8ZaKhGrVIEFWbfM83L/j1O/acnK/Wq0opgyeagfCwW/vABX4nzB4qjTzoIAvyWODC2/78n0yg5DQ1NcsBMEMGrdMTZoUArqbZwgmCwATfZynx5Uem1/q4+cXnWg0OWbz/zt1/8v92CEG1QCkTFdKNrgZ/o9B+GEMiBJBijbybXioPuQEn87C4Q37RnjGPI++7+i9sHIVZexbkoUYmnh54ue+/+uqlj9x+qNEcnl9o/MYn9z/4b62ZdqhISBbJIaV2MSdp6MaQ83Jn/F0BJRVWVn0hVKuuyCz1weL0m4RDlPRQ+w6nUGQWgkxmDbGd9I3jJAFaNM7ke7yyFly5d/VDP3uw0QqPnpz4pU/sPXyyPtuJIolCXRZWsJPRWSz4xRfc7fuNmrz95uOjkX/3Nzb7nt2Mq5kO1i27C6ZIsl8foDIeIYqwBjC+udAmqWWLS/EYT3C35x3Yufbhtx2cmAqfPdr++Y9edHqhOtmSoSwtDxnwlF3uiAmdtNgNLt21+tu3fv8FV84feXL6zq9tDjzmrKEXXJh/YFf8Mm8bF8xQms27m1d1kibGTD0wdUonqLMADYZi68zwf7/tqZmZwbETrXf8nwNnFoN2XUYSpLUvW3dO6+UEtvp5yRMcRuiPvJ966elffu1z7dnh8cOT7/nLPdlOZPlZGpm4gCujK0lj7YB86GSGImSZQYYASgmbRV/HReYZiKSkwFcfeuuhHdvWFhYa7/6z/SfPB52mkkoATu5u1iVvlDwzq+F5vNLzJ1vRb7/+0GuuO0c+ffOft77vrgvnloJG1azNw3GacJhXaISR1EjzGJ69g5jF2VEzc6Hn3nAoetMKBPeG3h+++fBlFy2Fg8rvfmbfwWPN6XYUKWGtljVitj78Q4/yBVgxLaz6P3zJynt++si+3as8qNzxxZ0fv3eb8KhZi8sbKA4XoVKYPVePvJkxbgvXwEcUAkI427250DVRQO+MmSaex0vd4NaXnb752jlS3l/ct/Mrj09t6oSh9CyWGhtWDEkaYTLDPKG6A88X6p23HPvZV56stOWZ0+0P3H3hPzw22W5IIqgEwHeO+NC9jiN7yAxWSiQvxDvWqAs2yssW2ZrdhDoTyRPg/lDsvaD3S7ccJ9ATT0/+6Ze3TTXDSGlUE6fmasTG+Aw9wVLRwmrwgt3dX/+p71958SJBfO2RTX/417tjba0FVK3IpW7ggdnMv2EUIbgAJmn4iU4kT1AxkMNGlhtuE3qxvR4bYRiDKJTeL9x8ot0ehMPKh7+wQ0pChVScCbtMpwWkchoBrva9WoXfftOxt77yZGsq6i3XPv7FHZ/+ytbA54mmUsR3vPupbz8588HPbZ9pR5HSGD8Zig+LfQVnQ0Tm1/xizJSpLhfHUjCZAaBu4KHZjvzNArQ2FC/ct3zjFfNE4v7HZh49PDHVDPMSqB2o5aMVkF7OAw9D0RuJF1+y8ouvOXr5gWUi/u7ByQ9+7sLHDzcn29L3sNj1b/nhc/svW/zGv05CDzGQIjZsN1/BuKHGFEdOa/I1+25eIzk7FGpgrocyGRF6gRDEocRrrz3vBVE0DD7/rc2+UFzo2dLKMIbx8DwVRmKp7+/a3H/rK0++9tq5oBn1Vyr/96s7/vxLW4YhZiZkpBDXBbbP9lVEnlfk15vETMPasN3TmaE7nDDM2GypsePJ1PZjA4UvK9RkEEVSzHTki/auEvDcmcbB4416VSUOGIX5OZqOeqBQYmXVn2mHr3/1qde/7NSmzQNS/iPfm/3IPTseO9yaaMpmjVMnyEQkhBAggbSEAI3WA9gxr5uEwJYh8dM3G4M7TJ4DF4uHTBvKiUEcKrG905tu9Qni+Hy1PxStWoyFoVDETsqKAA9DsTzwpjvhG26cu/X6U7t3rpEQZ862Pnn/BX/zjc1S0Uw7kgqKjWitFjARC1LZZKX84DWLo+Oizi5kvcfXz12TlsWjmHawq8epZECG4YaYPEGe55McduoRkwCknm+lOTkTcSRFdyCkwo5Ngze8/NQtL57bs7NHPq0t1e55aMtffWXr6flqpxEBFLPz9OALoEY1ittwEwhLy70t0i0KJdZUsZBQwzmvrCIDqLPpZSjMF2G9IYdcGu7KXJkQeLzQrXb7FHh4wZ61ay9e+IfHZ6fbke/FRTpihVBSGHlMPNGU1166/Iorzr/0+fObNg9IoLdcu+9fZu/8x80HjzUbNTXZiqRKkORCDyN36mFMmIWzGbGMYh8jhbZ/Tv7pw4W3Oa0Ns6Ozh8wOo2wDMwJjxeczC963npy45eXnwxX+0H8/csd9g69/b2phNQgjeAKNRjg7Ee7e0vuhfasv2re6Z1uPGhFFOHeu8ZUnZu95cPOTzzWCQE21Msarg3HKTL7gdj0ipsBnRz0ccGaYeVnREbFwDNo7yaBjek9honNmgy+yIUhJsKCY6hX1sS/vuXJ/d+e2nt8LfuV1R29/1amzS8Fg5PtCdZrRbCcKGkOqKFJitFL97ncnHvjOzAOPTx2bq9SqNNmWSpFU0FrbDNFFUobiVk2SpIrP0PBGBwMYLj4Qs3Psje8Y08KOgorZZY3iTnOxUR9Jiarq89kFcfsfX/KeW49fd/E8gVsTo9b0kKBi2Jf63tm51qFT9ceemfj2wfbhk43BSDSqarojlYJUKB89kPMnKgG3aiEpCjzlHAqUtVLqPc5GTpD3exGB0zjImg3JrDPrDYJ+PnOFYeJndicmjEOWjEZVzi1V3/nRiy7fs+VF+1d2zg4rPg1GmF+tnjgfHD9fPzpXm1+phBHicn69GkuNSGUTVgeVBadJRY2qbNYUKar6MuckoATAhz1+xu4gZl2CgGLQzdpMgmKyRwZRzlm7zRn4YFYsAl8FPj1xpP3I0x2BuJ0IcQOu73E1oEYlErWYDZIUVMkEEM1BE9CjPaVQr8p6VZFCxWejAG5ABDqQ65ifUqA5wdfpZQDKxlvaWS6b6KETnzZLTnFQ3qwpjXORj0hkAqddBw5mPqdVDRDsCRZJxF+ryMBTUgohkrkCPHa0GIqtJexAnH03El8GnmX4MoxGeThrcShMICVSHCutKLZhkUm2YJg9/kkES8X+NSbyPFobVIiE1wmPnquFSgihlKLiXBq2AVyy+j9ySgQAYm/HZa9zQBaw3ZRBygaRHoug2MCLIsUULu4ACuk7lbSYG7MM9X4mTpoUl7q+ZK+3Fnzs73eMQs8TyAf+uFhlZWwzWHDCNbfeXRyTWzZCTmeO5D3oTO6n5nE5SimTxKTYMpnFDA3zYosSDuoPEUmqVTjwNfm2yAtjhu0YeHrykP44vmzJgaY5CRsMtALKalcPXEMzDFPJjh5WV8U86TDUWe/MBKZGVQGkGCZgB6uLEK5222LNI/5LWCUQlIsP8rFfXNLbzcbQBXZns7CGGuWsfLv2D/OKxWFv1lYrhlTQolRHpo6NARKpVrLQQ8Dc3ZcXqKCDT1lhF1rwwzndQJvcC6s0jWyiYWGqbUZVMHoSzDzINnKAhQFljVPO8aLZ5CUY7W3kHHbLruEVJg2CNVsZk1c1HQejOJwE2kazMQaO0vc7SYHM+cRHbYp3rh9WlmNQUvPul7x8A52Yk89fdrUpOb9854RBbbKVScbRh+ppQQG09BCGKBfb6inDFJjZNbghxeq1WTOwIwEmEzBhi6iLsjHbZFWVnEoMQ4LYOXcDpuPAhqZmahbXbr6DlRqx3plgVot4A63VKD2Egg1jYtPVQ3OwYxMRux2KysIW+oGawjVV0AbEsTFjBuXjspBxuKyRXf/54aZOxUKB/mS2aQsq6TOl8lMpmSGvCyKbMSGyDBBMY3JzrUNPG87NJQP1mNefkQa9elAyPDwLP+Msnw1/J7SCt0ndgINatO4ZWbl8NmTXbF4ePx+bjbn/OqhvtNRynnw6A1mXfIHcjZAG78jsUPV1iJot4gHKWjg2NIyhlCmD8n0yECgne5sLM8SYi2ggu5DV9dYKKlLvSaCQ8UIf4sr/UZ0v1q9z7Fvrf7TBYS6Qnu2J5VpemYdTbI6A5UI0abf2cRl1Hpnypk29rtIr1tkDWM7ROeDP/uALo+XEDh6LiBTnFFm2hh9zGozmASlbh7uOI2HXctml74I2NFC6MEpbG5iEDXlmS/DyWbmAWaEtG32EsekG9E4MWAG0CfuhmFRrk7fYyrEFu9SGx5RL9c/GwYbGh8LN0dPik/LPLUF5y1o6EBYuoBpFevs6UUsKoFq+2C/N5Nni2znDcmw0ONIIcI6PF9Ea0gvjoh1YRJGsyOUfXLCBURsEM0/QD913hoWmvTD9F5ufq2TUaVE2DxZcFvNubNCiPTDM4h8aaujkEMBgosKY0QYq+ygKosKHH+mjDhwf3ZCJL8yKktkgavOSin1qxicRsBFeWp8qkTf5cE50zxqAOE1uwdkHPRjdBWwHTSVjwnTgwZiH9++5l0llsVbvjQAAAABJRU5ErkJggg==)}
+.bgfx{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;contain:strict}
+.bgfx::before{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .08 0 0 0 0 .16 0 0 0 0 .45 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.34}
+.bgfx i{position:absolute;border-radius:50%;filter:blur(66px);will-change:transform}
+.bgfx i:nth-child(1){width:560px;height:560px;right:-140px;top:-190px;background:#5b83ff;opacity:.3;animation:dr1 28s ease-in-out infinite alternate}
+.bgfx i:nth-child(2){width:470px;height:470px;left:-120px;top:38%;background:#2dd4bf;opacity:.18;animation:dr2 32s ease-in-out infinite alternate}
+.bgfx i:nth-child(3){width:430px;height:430px;right:14%;bottom:-220px;background:#ffd45a;opacity:.18;animation:dr3 36s ease-in-out infinite alternate}
+html:not([data-theme=light]) .bgfx i{opacity:.14!important}html:not([data-theme=light]) .bgfx::before{opacity:.1}
+@keyframes dr1{to{transform:translate3d(-90px,70px,0) scale(1.08)}}
+@keyframes dr2{to{transform:translate3d(80px,-60px,0) scale(1.1)}}
+@keyframes dr3{to{transform:translate3d(-70px,-50px,0) scale(.92)}}
+@media(max-width:700px){.bgfx i{filter:blur(46px)}.bgfx i:nth-child(3){display:none}}
+.logo{display:block;flex:none;width:44px;height:44px;border-radius:14px;background:var(--tile) center/cover no-repeat;box-shadow:0 4px 12px rgba(0,0,0,.3),0 0 0 1px rgba(255,255,255,.18)}
+
+/* Barra lateral azul con textura */
+nav{--tx:#e8eeff;--mut:#a9b8e6;--bd:rgba(255,255,255,.14);--card:rgba(255,255,255,.08);--card2:rgba(255,255,255,.15);--navh:rgba(255,255,255,.1);width:236px;background:linear-gradient(172deg,#17317f 0%,#0c1a4d 100%)!important;box-shadow:10px 0 40px rgba(12,26,77,.2)!important;isolation:isolate}
+nav::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1.3px) 0 0/18px 18px,radial-gradient(360px 200px at 100% 0%,rgba(110,150,255,.3),transparent 70%)}
+nav::after{content:"";position:fixed;left:-70px;bottom:-60px;width:320px;height:320px;z-index:-1;pointer-events:none;background:var(--lgimg) center/contain no-repeat;opacity:.06;transform:rotate(-8deg)}
+.brandn{display:flex;align-items:center;gap:12px;margin:0 0 22px 4px}
+.brandn .logo{width:42px;height:42px;border-radius:13px}
+.brandn h1{margin:0!important;font-size:19px!important;line-height:1.1}
+nav button{border-radius:13px;padding:11px 13px;color:rgba(255,255,255,.76)}
+nav button:hover{background:rgba(255,255,255,.09);color:#fff}
+nav button.on{color:#fff;background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.08))!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 10px 24px rgba(0,0,0,.2)!important}
+nav button.on::before{left:-14px!important;top:22%;bottom:22%;width:4px!important;border-radius:0 4px 4px 0!important;background:#ffd45a!important;box-shadow:0 0 14px rgba(255,212,90,.7)!important}
+.me{margin-top:18px;padding:14px!important;border-radius:16px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);color:#d7e0ff}
+.me b.who{display:block;font:700 16px/1.2 "Bricolage Grotesque",system-ui,sans-serif;color:#fff}
+.live{display:flex;align-items:center;gap:8px;margin:10px 0 2px;padding:7px 10px;border-radius:12px;background:rgba(52,211,153,.14);color:#9cf0cf;font-size:12.5px;line-height:1.25}
+.live.off{background:rgba(255,255,255,.07);color:#b9c6ee}
+.live i{width:9px;height:9px;border-radius:50%;flex:none;background:#34d399;box-shadow:0 0 0 0 rgba(52,211,153,.6);animation:lvp 2s ease-out infinite}.live.off i{background:#8b98c7;animation:none}
+@keyframes lvp{0%{box-shadow:0 0 0 0 rgba(52,211,153,.55)}100%{box-shadow:0 0 0 9px rgba(52,211,153,0)}}
+.me button.g{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.16)}
+
+/* Encabezado de cada sección */
+#main>h2{position:relative;overflow:hidden;border-radius:24px;padding:22px 26px;margin:0 0 20px;color:#fff;font-size:clamp(24px,3vw,31px);background:radial-gradient(rgba(255,255,255,.1) 1px,transparent 1.3px) 0 0/20px 20px,linear-gradient(120deg,#1a3489 0%,#2a4cc8 65%,#2f6fe0);box-shadow:0 18px 40px rgba(26,52,137,.26),inset 0 1px 0 rgba(255,255,255,.22);animation:rise .5s var(--ease,cubic-bezier(.22,.8,.3,1)) both}
+#main>h2::before{content:"";position:absolute;inset:-40% -10%;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.15) 50%,transparent 60%);transform:translateX(-60%);animation:sheen 8s ease-in-out infinite;pointer-events:none}
+#main>h2::after{content:"";position:absolute;right:-14px;top:-34px;width:150px;height:150px;margin:0;border-radius:0;background:var(--lgimg) center/contain no-repeat;opacity:.14;transform:rotate(10deg);pointer-events:none}
+@keyframes sheen{0%,55%{transform:translateX(-60%)}100%{transform:translateX(60%)}}
+.hello{position:relative;overflow:hidden;border-radius:26px;padding:24px 26px;margin-bottom:20px;color:#fff;background:radial-gradient(rgba(255,255,255,.1) 1px,transparent 1.3px) 0 0/20px 20px,linear-gradient(120deg,#1a3489 0%,#2a4cc8 62%,#2f6fe0 100%);box-shadow:0 22px 46px rgba(26,52,137,.3),inset 0 1px 0 rgba(255,255,255,.22);animation:rise .6s cubic-bezier(.22,.8,.3,1) both}
+.hello::before{content:"";position:absolute;inset:-40% -10%;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.16) 50%,transparent 60%);transform:translateX(-60%);animation:sheen 7s ease-in-out infinite;pointer-events:none}
+.hello::after{content:"";position:absolute;right:-30px;top:-50px;width:240px;height:240px;background:var(--lgimg) center/contain no-repeat;opacity:.13;transform:rotate(10deg);pointer-events:none}
+.hello>*{position:relative;z-index:1}.hello small{font-size:13.5px;opacity:.8;letter-spacing:.02em}
+.hello .hh{font:700 clamp(26px,4vw,36px)/1.1 "Bricolage Grotesque",system-ui,sans-serif;margin:4px 0 10px;color:#fff}
+.hello .live{display:inline-flex;margin:0;background:rgba(255,255,255,.14);color:#fff;font-size:14px}.hello .live.off{background:rgba(255,255,255,.1);color:rgba(255,255,255,.85)}
+.hq{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.hq button{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:14px;border:0;color:#fff;font:inherit;font-weight:600;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);cursor:pointer;transition:transform .35s cubic-bezier(.34,1.56,.64,1),background .2s}
+.hq button:hover{transform:translateY(-3px);background:rgba(255,255,255,.24)}
+.hq .tag{background:#ffd45a;color:#13286b;padding:1px 8px}.hq .tag::before{display:none}
+
+/* Tarjetas, tablas y botones */
+#main>.card:not(.kpi):not(.cl):not(.skel),#main>.tw{background-image:linear-gradient(90deg,#2a4cc8,#2dd4bf 60%,#ffd45a),linear-gradient(135deg,rgba(255,255,255,.075),rgba(255,255,255,.02) 42%);background-size:100% 3px,100% 100%;background-repeat:no-repeat}
+html[data-theme=light] #main>.card:not(.kpi):not(.cl):not(.skel),html[data-theme=light] #main>.tw{background-image:linear-gradient(90deg,#2a4cc8,#2dd4bf 60%,#ffd45a),linear-gradient(135deg,rgba(255,255,255,.88),rgba(255,255,255,.5) 55%)}
+.card:not(.cl):not(.kpi):not(.skel):hover{border-color:rgba(42,76,200,.3)}
+html[data-theme=light] th{background:linear-gradient(180deg,rgba(42,76,200,.1),rgba(42,76,200,.04));color:#1a3489}
+button.b{background:linear-gradient(135deg,#2a4cc8,#1a3489)!important;color:#fff!important;box-shadow:0 8px 20px rgba(26,52,137,.28),inset 0 1px 0 rgba(255,255,255,.22)!important;position:relative;overflow:hidden}
+button.b:hover:not(:disabled){box-shadow:0 12px 26px rgba(26,52,137,.38),inset 0 1px 0 rgba(255,255,255,.25)!important}
+button.b::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);transform:translateX(-120%);transition:transform .7s cubic-bezier(.22,.8,.3,1)}
+button.b:hover:not(:disabled)::after{transform:translateX(120%)}
+.kpi b,.kpi.ini-k b{display:block}.kpi.ini-k b{font-size:34px}
+.tw tbody tr:hover td{background:rgba(42,76,200,.05)}
+@media(max-width:700px){nav{width:100%!important}nav::after{display:none}.brandn{display:none}.hello{padding:18px;border-radius:22px}}
+
+/* Quién entra */
+.prov{position:fixed;inset:0;z-index:95;display:grid;place-items:center;background:rgba(15,33,96,.55);backdrop-filter:blur(4px);animation:fade .25s both}
+.prbox{background:#fff;color:#0e1a3a;border-radius:28px;padding:28px;width:min(460px,92vw);text-align:center;box-shadow:0 30px 70px rgba(0,0,0,.4);animation:rise .5s cubic-bezier(.34,1.56,.64,1) both}
+.prbox .logo{margin:0 auto 12px;width:60px;height:60px;border-radius:19px}
+.prbox h3{margin:0 0 4px;font-size:25px}.prbox p{margin:0 0 18px;color:#5a6788}
+.prgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.prgrid button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;border-radius:18px;border:0;background:#f3f6fe;color:#0e1a3a;font:600 16px "Instrument Sans",system-ui,sans-serif;box-shadow:inset 0 0 0 1px rgba(20,40,90,.08);cursor:pointer;transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .2s,background .2s}
+.prgrid button:hover{transform:translateY(-4px);background:#fff;box-shadow:0 14px 28px rgba(30,60,140,.2),inset 0 0 0 1.5px #2a4cc8}
+.prgrid b{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 20px "Bricolage Grotesque",system-ui,sans-serif;background:linear-gradient(135deg,#2a4cc8,#13286b)}
+.prgrid .on{box-shadow:inset 0 0 0 1.5px #34d399}
+
+/* Ingreso */
+.lg-wrap{position:fixed;inset:0;z-index:40;overflow:auto;display:grid;grid-template-columns:1.05fr .95fr;background:linear-gradient(180deg,#f4f7ff,#e5ecfa);color:#0e1a3a}
+.lg-brand{position:relative;overflow:hidden;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:60px clamp(32px,6vw,84px);background:linear-gradient(160deg,#18348a 0%,#0b1948 100%)}
+.lg-brand::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(rgba(255,255,255,.09) 1px,transparent 1.3px) 0 0/20px 20px,radial-gradient(520px 320px at 85% 8%,rgba(110,150,255,.4),transparent 70%),radial-gradient(420px 300px at 0% 100%,rgba(45,212,191,.2),transparent 70%)}
+.lg-brand::after{content:"";position:absolute;right:-110px;bottom:-90px;width:520px;height:520px;background:var(--lgimg) center/contain no-repeat;opacity:.07;transform:rotate(-8deg);pointer-events:none}
+.lg-brand>*{position:relative;z-index:1}
+.lg-brand .logo{width:88px;height:88px;border-radius:28px}
+.lg-brand h2{font-size:clamp(32px,4vw,46px);line-height:1.04;margin:28px 0 12px;color:#fff}
+.lg-brand .sub{opacity:.82;max-width:400px;font-size:17px;margin:0}
+.lg-feats{list-style:none;padding:0;margin:34px 0 0;display:grid;gap:12px;max-width:440px}
+.lg-feats li{display:flex;gap:14px;align-items:center;padding:13px 16px;border-radius:16px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);font-size:15px;animation:rise .6s cubic-bezier(.22,.8,.3,1) backwards}
+.lg-feats li:nth-child(2){animation-delay:.1s}.lg-feats li:nth-child(3){animation-delay:.2s}
+.lg-feats .ic{width:40px;height:40px;border-radius:12px;flex:none;background:rgba(255,213,90,.16);color:#ffd45a;display:grid;place-items:center}
+.lg-feats svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.lg-form{display:grid;place-items:center;padding:40px 24px}
+.lgbox{--tx:#0e1a3a;--mut:#5a6788;--bd:rgba(20,40,90,.12);width:min(420px,100%);color:#0e1a3a}
+.lgbox h1{font:700 30px/1.15 "Bricolage Grotesque",system-ui,sans-serif;margin:0}.lgbox>.s{margin:6px 0 22px;color:#5a6788;display:block;font-size:14px}
+.lgbox form{background:rgba(255,255,255,.95);border:0;border-radius:26px;padding:26px;text-align:left;display:grid;gap:16px;position:relative;overflow:hidden;box-shadow:0 0 0 1px rgba(20,40,90,.06),0 24px 60px rgba(30,50,110,.16);animation:rise .6s cubic-bezier(.22,.8,.3,1) .1s backwards}
+.lgbox form::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#2a4cc8,#2dd4bf 60%,#ffd45a)}
+.lgbox label{font-weight:600;font-size:14px;color:#0e1a3a}
+.lgbox input{width:100%;padding:14px 15px;border-radius:13px;border:1.5px solid rgba(20,40,90,.12);background:#f8faff;color:#0e1a3a;margin-top:6px}
+.lgbox input:focus{border-color:#2a4cc8;background:#fff;box-shadow:0 0 0 4px rgba(42,76,200,.14)}
+.lgbox button.b{padding:15px 20px;font-size:16.5px;border-radius:15px}
+.lgbox .ver{text-align:center;margin-top:16px;color:#5a6788;font-size:12.5px}
+@media(max-width:859px){
+ .lg-wrap{display:block}
+ .lg-brand{padding:max(34px,env(safe-area-inset-top)) 24px 84px;align-items:center;text-align:center}
+ .lg-brand .logo{width:74px;height:74px;border-radius:24px}
+ .lg-brand h2{font-size:28px;margin:18px 0 6px}.lg-brand .sub{font-size:15px}.lg-feats{display:none}
+ .lg-form{margin-top:-52px;padding:0 16px 34px;position:relative;z-index:2}
+ .lgbox h1,.lgbox>.s{display:none}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
+<div class="bgfx" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="app">
 <nav id="nav"></nav>
 <main id="main"></main>
@@ -313,7 +421,7 @@ function planImport(parsed,meta,existing,ctx){
 
 
 /* ===== Supabase ===== */
-const APP_VERSION='14/12/2026, logo animado de carga y detalles de diseño, portal de clientes (bandeja de facturas enviadas y accesos), tickets de la cooperativa que ya no se duplican con Mis Comprobantes, elegir qué comprobantes importar del Excel de ARCA, asientos al cargar comprobantes (cartel con Gastos Varios por defecto), animaciones de carga y de hover en las cajas de clientes, más fluidez, fondo de ondas y animaciones en botones y pestañas, cuadro flotante (hora, clima y vencimientos), tema claro con modo oscuro, textura de fondo, números que cuentan, edición de cualquier asiento y filtros de asientos, rediseño visual (liquid glass sutil, animaciones, íconos), pestaña Contabilidad (asientos de resúmenes bancarios y sueldos, conciliación, bloqueo de ejercicio cerrado, plantillas de asientos, asiento manual, cierre y apertura de ejercicio, libros IVA compras y ventas, plan base, asientos de compras y ventas, generación masiva, libro diario, mayor, balances, estados contables, ejercicios), facturas sueltas: archivos sin extensión y alícuotas de IVA discriminadas por separado, recibos de sueldo electrónicos de ARCA (servicio doméstico) en el lector de Sueldos, boletas de sindicatos, lector de recibos mejorado y anticipos de Ganancias por arrastre y tickets de la cooperativa, bandeja de archivos, buscador global y control de comprobantes';
+const APP_VERSION='14/12/2026, nuevo diseño del sistema y quién está conectado, lectura automática de envíos del portal, logo animado de carga y detalles de diseño, portal de clientes (bandeja de facturas enviadas y accesos), tickets de la cooperativa que ya no se duplican con Mis Comprobantes, elegir qué comprobantes importar del Excel de ARCA, asientos al cargar comprobantes (cartel con Gastos Varios por defecto), animaciones de carga y de hover en las cajas de clientes, más fluidez, fondo de ondas y animaciones en botones y pestañas, cuadro flotante (hora, clima y vencimientos), tema claro con modo oscuro, textura de fondo, números que cuentan, edición de cualquier asiento y filtros de asientos, rediseño visual (liquid glass sutil, animaciones, íconos), pestaña Contabilidad (asientos de resúmenes bancarios y sueldos, conciliación, bloqueo de ejercicio cerrado, plantillas de asientos, asiento manual, cierre y apertura de ejercicio, libros IVA compras y ventas, plan base, asientos de compras y ventas, generación masiva, libro diario, mayor, balances, estados contables, ejercicios), facturas sueltas: archivos sin extensión y alícuotas de IVA discriminadas por separado, recibos de sueldo electrónicos de ARCA (servicio doméstico) en el lector de Sueldos, boletas de sindicatos, lector de recibos mejorado y anticipos de Ganancias por arrastre y tickets de la cooperativa, bandeja de archivos, buscador global y control de comprobantes';
 const SUPABASE_URL='https://tugdqcoxcpsiynlvnqdu.supabase.co';
 const SUPABASE_KEY='sb_publishable_2-96VeZrsNNftRXkzA1l_A_YG7ThJrL'; // clave pública: los permisos los da la base (RLS)
 const sb=(typeof supabase!=='undefined')?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
@@ -332,13 +440,16 @@ async function init(){
   if(!sb){$('main').innerHTML='<div class="msg err" style="margin:20px">No se pudo cargar la conexión con Supabase (¿sin internet?).</div>';return}
   const {data}=await sb.auth.getSession();
   data.session?await boot(data.session.user):drawLogin();
-  sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT'){me=prof=null;drawLogin()}});
+  sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT'){clearInterval(PR.T);PR.yo=null;me=prof=null;drawLogin()}});
 }
 function drawLogin(extra){
   $('nav').style.display='none';
-  $('main').innerHTML=`<div class="login-mono" aria-hidden="true"></div><div class="login"><h2>Estudio Theiler</h2>${extra?`<div class="msg err">${esc(extra)}</div>`:''}
-  <form class="card" onsubmit="return doLogin(event)"><label>Usuario<input name="e" required autocomplete="username" autocapitalize="none" spellcheck="false" style="width:100%"></label>
-  <label>Contraseña<input name="p" type="password" required autocomplete="current-password" style="width:100%"></label><button class="b">Ingresar</button></form><p class="s" style="text-align:center;margin-top:14px">Versión: ${APP_VERSION}</p></div>`;
+  const ic=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+  $('main').innerHTML=`<div class="lg-wrap"><section class="lg-brand"><div class="logo"></div><h2>Estudio Theiler</h2><p class="sub">Todo el estudio en un solo lugar: clientes, comprobantes, vencimientos y contabilidad.</p>
+  <ul class="lg-feats"><li><span class="ic">${ic('M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8zM14 3v5h5M9 13h6M9 17h6')}</span>Comprobantes de todos los clientes, sin duplicados</li><li><span class="ic">${ic('M4 20V10M10 20V4M16 20v-7M22 20H2')}</span>IVA, vencimientos y contabilidad al día</li><li><span class="ic">${ic('M4 8h3l1.5-2h7L17 8h3v11H4zM12 17a3.5 3.5 0 100-7 3.5 3.5 0 000 7z')}</span>Portal para que los clientes manden sus facturas</li></ul></section>
+  <section class="lg-form"><div class="lgbox"><h1>Ingresá al sistema</h1><span class="s">Usá el usuario y la contraseña del estudio.</span>
+  <form onsubmit="return doLogin(event)">${extra?`<div class="msg err" style="margin:0">${esc(extra)}</div>`:''}<label>Usuario<input name="e" required autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+  <label>Contraseña<input name="p" type="password" required autocomplete="current-password"></label><button class="b">Ingresar</button></form><div class="ver" title="${esc(APP_VERSION)}">Versión: ${esc(APP_VERSION.split(', ').slice(0,2).join(', '))}</div></div></section></div>`;
 }
 async function doLogin(e){
   e.preventDefault();const f=new FormData(e.target),u=String(f.get('e')).trim();let email=u;
@@ -357,12 +468,64 @@ async function boot(user){
   if(error||!data||!data.active){await sb.auth.signOut();return drawLogin(error?errTxt(error):'Tu usuario no está habilitado. Pedile acceso a un administrador.')}
   try{const {data:pa}=await sb.rpc('portal_activo');if(pa===true){await sb.auth.signOut();return drawLogin('Esta cuenta es de un cliente: ingresá desde la dirección del portal de clientes.')}}catch(e){}
   prof=data;$('nav').style.display='';
+  try{await prIniciar()}catch(e){}
   if(!window._ptT&&prof.role!=='liquidador'){window._ptT=setInterval(portalContar,90000);setTimeout(portalContar,1500)}
   try{await loadClients()}catch(e){flash(errTxt(e),'err')}
   await show(prof.role==='liquidador'?'carga':'inicio');
 }
 async function loadClients(){const {data,error}=await sb.from('clients').select('*').order('razon_social');if(error)throw error;ui.clientsAll=data;ui.clients=data.filter(c=>!c.solo_sueldos&&!c.solo_anticipos);if(!ui.cid||!ui.clients.find(c=>c.id===ui.cid))ui.cid=ui.clients[0]?ui.clients[0].id:null}
-async function logout(){await sb.auth.signOut()}
+async function logout(){await prSalir();await sb.auth.signOut()}
+/* ===== Quién está conectado ===== */
+const PERSONAS=['Lauri','Fio','Gino','Martín','Lala'],PRF=new Set(['Fio','Lala']);
+const PR={yo:null,otros:[],ini:false,T:null};
+const prCompartido=()=>String((prof&&prof.username)||'').toLowerCase()==='estudiomtheiler';
+function prElegir(){
+  return new Promise(res=>{
+    const e=document.createElement('div');e.className='prov';e.id='prsel';
+    e.innerHTML=`<div class="prbox"><div class="logo"></div><h3>¿Quién entra?</h3><p>Elegí tu nombre para que el resto sepa que estás conectado.</p><div class="prgrid">${PERSONAS.map(n=>`<button data-n="${esc(n)}"><b>${esc(n[0])}</b>${esc(n)}</button>`).join('')}</div></div>`;
+    e.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;e.remove();res(b.dataset.n)};
+    document.body.appendChild(e);
+  });
+}
+async function prIniciar(){
+  let n=null;try{n=sessionStorage.getItem('et_persona')}catch(e){}
+  if(prCompartido()){if(!PERSONAS.includes(n))n=await prElegir()}
+  else n=String(prof.full_name||prof.username||'Estudio').trim().split(/\s+/)[0];
+  n=n.charAt(0).toUpperCase()+n.slice(1);PR.yo=n;PR.ini=false;PR.otros=[];
+  try{sessionStorage.setItem('et_persona',n)}catch(e){}
+  clearInterval(PR.T);await prLatir();PR.T=setInterval(prLatir,30000);
+}
+async function prCambiar(){
+  await prSalir();try{sessionStorage.removeItem('et_persona')}catch(e){}
+  const n=await prElegir();PR.yo=n;PR.ini=false;PR.otros=[];try{sessionStorage.setItem('et_persona',n)}catch(e){}
+  await prLatir();draw();
+}
+async function prSalir(){clearInterval(PR.T);PR.T=null;if(PR.yo)try{await sb.rpc('presencia_salir',{p_persona:PR.yo})}catch(e){}}
+const prUnir=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' y '+L[L.length-1];
+function prTexto(){
+  const L=PR.otros;if(!L.length)return 'Sos la única persona conectada ahora';
+  const f=L.every(n=>PRF.has(n)),pl=L.length>1;
+  return `${prUnir(L)} también ${pl?'están':'está'} conectad${f?(pl?'as':'a'):(pl?'os':'o')}`;
+}
+async function prLatir(){
+  if(!PR.yo||!me)return;
+  try{
+    await sb.rpc('presencia_latido',{p_persona:PR.yo});
+    const {data}=await sb.rpc('presencia_quienes');const otros=(data||[]).filter(n=>n!==PR.yo);
+    const nuevos=otros.filter(n=>!PR.otros.includes(n));
+    if(!PR.ini){PR.ini=true;PR.otros=otros;if(otros.length)flash(prTexto()+'.','info')}
+    else{PR.otros=otros;if(nuevos.length){const f=nuevos.every(n=>PRF.has(n));flash(`${prUnir(nuevos)} se conectó${nuevos.length>1?'n':''}.`,'info')}}
+    prPintar();
+  }catch(e){}
+}
+function prPill(){return `<div class="live ${PR.otros.length?'':'off'}"><i></i><span>${esc(prTexto())}</span></div>`}
+function prPintar(){document.querySelectorAll('.prpill').forEach(e=>{e.innerHTML=prPill()})}
+const saludoHora=()=>{const h=new Date().getHours();return h<6?'Buenas noches':h<13?'Buen día':h<20?'Buenas tardes':'Buenas noches'};
+function inicioHero(){
+  const f=new Date().toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});
+  return `<section class="hello"><small>${esc(f.charAt(0).toUpperCase()+f.slice(1))}</small><div class="hh">${saludoHora()}${PR.yo?', '+esc(PR.yo):''}</div><div class="prpill">${prPill()}</div>
+  <div class="hq"><button onclick="show('importar')">Cargar comprobantes</button><button onclick="show('portal')">Portal de clientes${PP.n?` <span class="tag">${PP.n}</span>`:''}</button><button onclick="show('vencimientos')">Vencimientos</button><button onclick="show('contab')">Contabilidad</button></div></section>`;
+}
 
 /* ===== Navegación y carga de datos ===== */
 const TABS=[['inicio','Inicio'],['avisos','Avisos'],['cumplimiento','Cumplimiento'],['vencimientos','Vencimientos'],['clientes','Clientes'],['portal','Portal de clientes'],['portalacc','Accesos del portal'],['balances','Preparación de balances'],['contab','Contabilidad'],['bancos','Resúmenes bancarios'],['importar','Importar compras'],['escanear','Escanear QR'],['comprobantes','Comprobantes de compra'],['ventas','Ventas'],['iva','IVA aproximado'],['reclamos','Reclamos'],['anticipos','Anticipos'],['sueldos','Sueldos'],['carga','Carga de sueldos'],['pdf','Herramientas PDF']];
@@ -577,7 +740,7 @@ async function ctoCrear(){
 }
 ['confirmar','coopConfirmar','fvGuardar','cmpConfirmar','lvConfirmar','ventasAgregar','ventasConfirmar','liqGuardar','libroConfirmar','tkGuardar'].forEach(ctoEnvolver);
 /* ===== Portal de clientes (lado del estudio): bandeja de lo que envían y accesos ===== */
-const PP={n:0,envios:null,users:null,filtro:'pend',vinc:null,faltas:{},cred:null,err:null};
+const PP={sug:{},auto:null,n:0,envios:null,users:null,filtro:'pend',vinc:null,faltas:{},cred:null,err:null};
 const PT_URL=()=>location.href.replace(/[^\/]*$/,'')+'portal.html';
 function portalPintaNav(){
   document.title=(PP.n?`(${PP.n}) `:'')+'Estudio Theiler';
@@ -606,6 +769,7 @@ function vPortal(){
   ${!(PP.users||[]).length&&!PP.err?`<div class="msg info">Todavía no creaste ningún acceso para tus clientes. <button class="b sm" onclick="show('portalacc')">Ir a Accesos del portal</button></div>`:''}
   <h3>Enviado por clientes</h3>
   <div class="card fbar" style="margin-bottom:12px"><label>Mostrar<select onchange="PP.filtro=this.value;PP.vinc=null;draw()">${[['pend',`Pendientes (${cnt()})`],['rechazada','Se pidió otra foto'],['procesada','Procesados'],['todos','Todos']].map(([k,t])=>`<option value="${k}" ${F===k?'selected':''}>${t}</option>`).join('')}</select></label><button class="g" onclick="show('portal')">Actualizar</button></div>
+  ${ed&&cnt()?`<div style="margin-bottom:12px"><button class="b" ${PP.auto?'disabled':''} onclick="portalAutoLeer()">${PP.auto?esc(PP.auto):'Leer pendientes y sugerir factura'}</button><span class="s" style="margin-left:10px">Lee cada archivo y te propone qué factura faltante es; vos confirmás con un toque.</span></div>`:''}
   ${L.length?L.map(x=>portalFila(x,ed)).join(''):'<div class="card" style="color:var(--mut)">No hay envíos en esta vista.</div>'}`;
 }
 function vPortalAcc(){
@@ -626,7 +790,7 @@ function portalFila(x,ed){
    <span class="tag" style="background:var(--${k});color:var(--${k}t)">${t}</span></div>
    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="g sm" onclick="portalVer('${x.id}')">Ver archivo</button>
    ${x.estado!=='procesada'?`<button class="b sm" onclick="portalLector('${x.id}')">Leer con el lector de facturas</button><button class="g sm" onclick="portalVincAbrir('${x.id}')">${x.voucher_id?'Confirmar factura recibida':'Vincular a una factura que falta'}</button><button class="g sm" onclick="portalEstado('${x.id}','procesada')">Marcar como procesada</button><button class="g sm" onclick="portalRechazar('${x.id}')">Pedir otra foto</button>`:''}</div>
-   ${abierto?portalVincHtml(x):''}</div>`;
+   ${portalSugHtml(x)}${abierto?portalVincHtml(x):''}</div>`;
 }
 function portalVincHtml(x){
   const L=PP.faltas[x.client_id];if(!L)return '<div class="s" style="margin-top:8px">Buscando facturas faltantes…</div>';
@@ -639,16 +803,16 @@ async function portalVincAbrir(id){
   try{PP.faltas[x.client_id]=await fetchAll((a,b)=>sb.from('vouchers').select('id,fecha,emisor_nombre,emisor_cuit,tipo_cmp,punto_venta,numero,importe_total').eq('client_id',x.client_id).eq('doc_status','no_recibida').neq('proc_status','excluido').order('fecha',{ascending:false}).range(a,b))}catch(e){PP.faltas[x.client_id]=[];flash(errTxt(e),'err')}
   draw();
 }
-async function portalVincular(id){
-  const x=PP.envios.find(e=>e.id===id),sel=document.getElementById('ptv_'+id);if(!x||!sel||!sel.value)return;
+async function portalVincular(id,vid){
+  const x=PP.envios.find(e=>e.id===id),sel=document.getElementById('ptv_'+id);vid=vid||(sel&&sel.value);if(!x||!vid)return;
   try{
-    const {data:v,error:e0}=await sb.from('vouchers').select('id,raw').eq('id',sel.value).single();if(e0)throw e0;
+    const {data:v,error:e0}=await sb.from('vouchers').select('id,raw').eq('id',vid).single();if(e0)throw e0;
     const raw={...(v.raw||{})};if(!raw.archivo_path){raw.archivo_path=x.file_path;raw.archivo_nombre=x.file_name;raw.fuente_archivo='portal_cliente'}
     const {data,error}=await sb.from('vouchers').update({doc_status:'recibida_digital',received_at:new Date().toISOString(),updated_by:me.id,raw}).eq('id',v.id).in('doc_status',['no_recibida','pendiente_revision']).select('id');if(error)throw error;
     if(!data.length)throw new Error('Esa factura ya figuraba como recibida.');
     await sb.from('document_receipts').insert({voucher_id:v.id,method:'archivo',received_by:me.id,match_result:'portal_cliente'});
     const {error:e2}=await sb.from('portal_envios').update({estado:'procesada',voucher_id:v.id,revisado_by:me.id,revisado_at:new Date().toISOString(),motivo:null}).eq('id',id);if(e2)throw e2;
-    PP.vinc=null;flash('Factura marcada como recibida y archivo vinculado.');
+    PP.vinc=null;delete PP.sug[id];flash('Factura marcada como recibida y archivo vinculado.');
   }catch(e){flash(errTxt(e),'err')}
   await portalCargar();draw();
 }
@@ -663,6 +827,34 @@ async function portalVer(id){
   const {data,error}=await sb.storage.from('clientes').createSignedUrl(x.file_path,120);
   if(error||!data){if(w)w.close();flash(error?errTxt(error):'No se pudo abrir el archivo.','err');return draw()}
   if(w)w.location=data.signedUrl;else location.href=data.signedUrl;
+}
+/** Lee los archivos pendientes y propone a qué factura faltante corresponde cada uno. */
+async function portalAutoLeer(){
+  const L=PP.envios.filter(x=>['recibida','en_revision'].includes(x.estado)&&!x.voucher_id&&!PP.sug[x.id]);
+  if(!L.length)return flash('No hay envíos pendientes sin revisar.','info');
+  let n=0;
+  for(const x of L){
+    n++;PP.auto=`Leyendo ${n} de ${L.length}…`;draw();
+    try{
+      const {data,error}=await sb.storage.from('clientes').download(x.file_path);if(error)throw error;
+      const pdf=/pdf/i.test(x.mime||'')||data.type==='application/pdf',f=new File([data],x.file_name||'envio',{type:x.mime||data.type});
+      const Lx=pdf?await cmpLeerPdf(f):await cmpLeerFoto(f);
+      const X=cmpExtraer(Lx.texto,Lx.qr,ui.clients),d=X.d;
+      if(d.tipo===null||d.pv===null||d.num===null||!d.cuit){PP.sug[x.id]={msg:'No pude leer el número del comprobante: revisalo con el lector.'};continue}
+      const q=await sb.from('vouchers').select('id,doc_status,fecha,importe_total,emisor_nombre,tipo_cmp,punto_venta,numero').eq('client_id',x.client_id).eq('emisor_cuit',d.cuit).in('tipo_cmp',vTiposEq(d.tipo)).eq('punto_venta',d.pv).eq('numero',d.num).limit(2);
+      if(q.error)throw q.error;
+      const v=(q.data||[])[0];
+      if(!v)PP.sug[x.id]={msg:`Leí ${tipoNombre(d.tipo)} ${nroF(d.pv,d.num)}, pero no está en los comprobantes de este cliente (puede ser nuevo: cargalo con el lector).`};
+      else if(!['no_recibida','pendiente_revision'].includes(v.doc_status))PP.sug[x.id]={msg:`Es ${tipoNombre(v.tipo_cmp)} ${nroF(v.punto_venta,v.numero)} y esa factura ya figuraba como recibida.`,ya:true};
+      else{const dif=[];if(d.total!==null&&Math.abs(Number(v.importe_total)-d.total)>0.02)dif.push(`el archivo dice ${money(d.total)} y ARCA ${money(Number(v.importe_total))}`);PP.sug[x.id]={v,dif}}
+    }catch(e){PP.sug[x.id]={msg:'No se pudo leer: '+(e.message||e)}}
+  }
+  PP.auto=null;flash('Listo: revisá las sugerencias de cada envío.');draw();
+}
+function portalSugHtml(x){
+  const g=PP.sug[x.id];if(!g||x.estado==='procesada')return '';
+  if(g.v)return `<div class="msg ${g.dif.length?'warn':'ok'}" style="margin:10px 0 0">Parece ser la factura que falta: <b>${esc(g.v.emisor_nombre||'')} · ${esc(tipoNombre(g.v.tipo_cmp))} ${nroF(g.v.punto_venta,g.v.numero)} · ${money(g.v.importe_total)}</b>${g.dif.length?`<br>Ojo: ${esc(g.dif.join('; '))}.`:''}<div style="margin-top:8px"><button class="b sm" onclick="portalVincular('${x.id}','${g.v.id}')">Confirmar y marcar como recibida</button></div></div>`;
+  return `<div class="msg info" style="margin:10px 0 0">${esc(g.msg)}</div>`;
 }
 async function portalLector(id){
   const x=PP.envios.find(e=>e.id===id);if(!x)return;
@@ -1041,8 +1233,8 @@ function wgRender(){
   <button class="g sm" style="margin-top:8px;width:100%" onclick="show('vencimientos')">Ver todos los vencimientos</button>`;
 }
 function draw(){
-  $('nav').innerHTML='<h1>Estudio Theiler</h1>'+(isLiq()?'':'<button class="g" style="margin:0 0 10px;width:100%" onclick="busqAbrir()">Buscar (Ctrl+K)</button>')+(isLiq()?TABS.filter(x=>x[0]==='carga'):TABS).concat(isAdmin()&&!isLiq()?[['admin','Administración']]:[]).map(([k,t])=>`<button class="${ui.tab===k?'on':''}" onclick="show('${k}')">${navIco(k)}${t}${navBadge(k)}</button>`).join('')+
-   `<div class="me">${esc(prof.username||prof.full_name||me.email)}<br>${esc(prof.role)}<br><button class="g" onclick="temaToggle()">${document.documentElement.dataset.theme==='light'?'Modo oscuro':'Modo claro'}</button> <button class="g" onclick="logout()">Cerrar sesión</button><br><span style="display:block;margin-top:10px;font-size:11px;opacity:.7">Versión: ${APP_VERSION}</span></div>`;
+  $('nav').innerHTML='<div class="brandn"><span class="logo"></span><h1>Estudio Theiler</h1></div>'+(isLiq()?'':'<button class="g" style="margin:0 0 10px;width:100%" onclick="busqAbrir()">Buscar (Ctrl+K)</button>')+(isLiq()?TABS.filter(x=>x[0]==='carga'):TABS).concat(isAdmin()&&!isLiq()?[['admin','Administración']]:[]).map(([k,t])=>`<button class="${ui.tab===k?'on':''}" onclick="show('${k}')">${navIco(k)}${t}${navBadge(k)}</button>`).join('')+
+   `<div class="me"><b class="who">${esc(PR.yo||prof.username||prof.full_name||me.email)}</b>${esc(prof.role)}${prCompartido()?' · <a href="#" onclick="prCambiar();return false" style="color:#ffd45a">cambiar</a>':''}<div class="prpill">${prPill()}</div><button class="g" onclick="temaToggle()">${document.documentElement.dataset.theme==='light'?'Modo oscuro':'Modo claro'}</button> <button class="g" onclick="logout()">Cerrar sesión</button><br><span style="display:block;margin-top:10px;font-size:11px;opacity:.7">Versión: ${APP_VERSION}</span></div>`;
   const m=ui.msg?`<div class="msg ${ui.msg.k}">${esc(ui.msg.t)}</div>`:'';ui.msg=null;window._fm=m;
   $('main').innerHTML=(ui.ficha?'':m)+({inicio:vInicio,clientes:vClientes,importar:vImportar,escanear:vEscanear,comprobantes:vComp,vencimientos:vVenc,anticipos:vAnticipos,sueldos:vSueldosPage,carga:vCarga,ventas:vVentas,iva:vIva,admin:vAdmin,balances:vBalances,portal:vPortal,portalacc:vPortalAcc,contab:vContab,bancos:vBancos,cumplimiento:vCumplimiento,avisos:vAvisos,reclamos:vReclamos,pdf:vPdf})[ui.tab]()+vFicha();
   document.body.style.overflow=ui.ficha?'hidden':'';
@@ -4088,7 +4280,7 @@ function vInicio(){
   const R=dashRows(),wp=workPeriod(),lab=wp.slice(5)+'/'+wp.slice(0,4),D=R.map(r=>({r,D:iniDatos(r)}));
   const noEx=D.filter(x=>x.r.state!=='exento');
   const K=[['Clientes activos',R.length,''],['Ya trajeron comprobantes',noEx.filter(x=>x.r.cur&&x.r.fal===0).length,'trajeron'],['Todavía no trajeron',noEx.filter(x=>x.r.cur&&x.r.fal>0).length,'notraj'],['Sin Excel importado',R.filter(r=>r.state==='sin_importar').length,'sin'],['Vencen en 7 días',D.filter(x=>x.D.pron).length,'venc'],['Con declaraciones pendientes',D.filter(x=>x.D.pend.length).length,'decl'],['Sueldos pendientes',D.filter(x=>x.D.sue&&x.D.sue.ok<x.D.sue.n).length,'sue'],['Anticipos pendientes',D.filter(x=>x.D.ant&&x.D.ant!=='ok').length,'ant']];
-  return `<h2>Inicio</h2>${bkRecordatorio()}${avisosResumen()}${bandejaCard()}
+  return `${inicioHero()}${bkRecordatorio()}${avisosResumen()}${bandejaCard()}
   <div class="row" style="margin-bottom:14px;align-items:flex-end;gap:14px;flex-wrap:wrap"><label>Período a liquidar<br>${mesPick(wp,`ui.wp=this.value;show('inicio')`)}</label><span class="s" style="max-width:460px">Los números corresponden a ${lab}, el mes que se declara ahora. Tocá uno para ver en Clientes cuáles son.</span></div>
   <div class="grid" style="margin-bottom:16px;grid-template-columns:repeat(auto-fit,minmax(128px,1fr))">${K.map(([t,n,k])=>`<div class="card kpi ${k?'ini-k':''}" ${k?`onclick="iniIr('${k}')"`:''}><b>${n}</b><span>${t}</span></div>`).join('')}</div>`;
 }
