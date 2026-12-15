@@ -124,6 +124,16 @@ input:focus,textarea:focus{outline:0;border-color:var(--blue);background:#fff;bo
 .foot{display:flex;align-items:center;justify-content:center;gap:10px;margin:26px 0 0;color:var(--mut);font-size:13px}.foot .logo{width:26px;height:26px;border-radius:8px;box-shadow:none}
 .modal{background:#fff;border-radius:24px;padding:24px;width:min(400px,92vw);box-shadow:0 30px 70px rgba(0,0,0,.35);animation:pop .5s var(--spring) both;display:grid;gap:14px}
 ::selection{background:rgba(42,76,200,.2)}
+
+/* Pestañas nuevas, vencimientos y documentos */
+.tab .ts{display:none}
+@media(max-width:700px){.tab .tl{display:none}.tab .ts{display:inline}.tab{font-size:11.5px!important}.tab .badge{left:calc(50% + 8px)}}
+@media(min-width:701px) and (max-width:959px){.tab{font-size:14px}}
+.dt{width:52px;height:56px;border-radius:15px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#eef2ff,#e1e9fd);box-shadow:inset 0 0 0 1px rgba(42,76,200,.14);color:var(--navy2);line-height:1}
+.dt b{font:700 21px/1 "Bricolage Grotesque",sans-serif}.dt span{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;margin-top:3px;font-weight:600}
+.dt.pdf{background:linear-gradient(160deg,#fff1f2,#ffe1e4);box-shadow:inset 0 0 0 1px rgba(229,57,75,.18);color:#c0293b}.dt.pdf .ico{width:24px;height:24px}
+.vrow .m b{font-size:16px}
+.row .m>.s{display:block}
 .live{display:inline-flex;align-items:center;gap:9px;margin-top:12px;padding:8px 14px;border-radius:99px;background:rgba(52,211,153,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);font-size:13.5px;line-height:1.25;position:relative}
 .live.off{background:rgba(255,255,255,.1);color:rgba(255,255,255,.88)}
 .live i{width:10px;height:10px;border-radius:50%;flex:none;background:#34d399;animation:lvp 2s ease-out infinite}.live.off i{background:#9aa8d8;animation:none}
@@ -272,12 +282,13 @@ const I={
  list:'<svg class="ico" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>',
  chart:'<svg class="ico" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
  x:'<svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ cal:'<svg class="ico" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>',doc:'<svg class="ico" viewBox="0 0 24 24"><path d="M4 7a2 2 0 012-2h4l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2zM12 11v5M9.5 13.5L12 16l2.5-2.5"/></svg>',dl:'<svg class="ico" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>',
  lock:'<svg class="ico" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 017 0v3"/></svg>',
  out:'<svg class="ico" viewBox="0 0 24 24"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg>',key:'<svg class="ico" viewBox="0 0 24 24"><circle cx="8" cy="15" r="3.5"/><path d="M10.5 12.5L20 4M16 8l2 2"/></svg>',
  ok:'<svg class="ico" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',clock:'<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
  chev:'<svg class="ico" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>',chevr:'<svg class="ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>'
 };
-const S={hay:null,PT:null,user:null,me:null,tab:'enviar',periodo:perHoy(),ivaPer:perHoy(),staged:[],envios:[],falt:null,iva:null,sending:false};
+const S={venc:null,docs:null,hay:null,PT:null,user:null,me:null,tab:'enviar',periodo:perHoy(),ivaPer:perHoy(),staged:[],envios:[],falt:null,iva:null,sending:false};
 
 /* ---------- Avisos ---------- */
 function toast(t,k){const e=document.createElement('div');e.className='toast '+(k||'');e.setAttribute('role','status');e.textContent=t;document.body.appendChild(e);setTimeout(()=>{e.style.transition='opacity .3s';e.style.opacity=0;setTimeout(()=>e.remove(),320)},3600)}
@@ -313,7 +324,7 @@ async function iniciar(user){
   const {data,error}=await sb.rpc('portal_yo');
   if(error||!data){await sb.auth.signOut();return pantallaLogin('Esta cuenta no tiene acceso al portal de clientes.')}
   S.me=data;sb.rpc('portal_visto').then(()=>{},()=>{});
-  armar();clearInterval(S.PT);hayLatir();S.PT=setInterval(hayLatir,45000);await Promise.all([cargarEnvios(),cargarFaltantes()]);
+  armar();cargarDocs(true);clearInterval(S.PT);hayLatir();S.PT=setInterval(hayLatir,45000);await Promise.all([cargarEnvios(),cargarFaltantes()]);
 }
 
 /* ---------- Armado de la pantalla ---------- */
@@ -344,15 +355,17 @@ function pintarStats(){
   const V={f:nf,e:env,r:rev};e.querySelectorAll('b').forEach(b=>cuenta(b,V[b.dataset.k]));
 }
 function pintarTabs(){
-  pintarStats();const nf=S.falt?S.falt.filter(x=>!x.enviado).length:0;
-  $('tabs').innerHTML=[['enviar','Enviar',I.up],['faltan','Faltantes',I.list,nf],['iva','IVA del mes',I.chart]].map(([k,t,ic,n])=>`<button class="tab ${S.tab===k?'on':''}" onclick="irA('${k}')" aria-current="${S.tab===k}">${ic}<span>${t}</span>${n?`<span class="badge">${n}</span>`:''}</button>`).join('');
+  pintarStats();const nf=S.falt?S.falt.filter(x=>!x.enviado).length:0,nd=S.docs?S.docs.filter(d=>Date.now()-new Date(d.created_at)<7*864e5).length:0;
+  $('tabs').innerHTML=[['enviar','Enviar','Enviar',I.up],['faltan','Faltantes','Faltan',I.list,nf],['iva','IVA del mes','IVA',I.chart],['venc','Vencimientos','Vencen',I.cal],['docs','Documentos','Archivos',I.doc,nd]].map(([k,t,c,ic,n])=>`<button class="tab ${S.tab===k?'on':''}" onclick="irA('${k}')" aria-current="${S.tab===k}">${ic}<span class="tl">${t}</span><span class="ts">${c}</span>${n?`<span class="badge">${n}</span>`:''}</button>`).join('');
 }
 function irA(k){if(S.tab===k)return;S.tab=k;pintarTabs();ver();window.scrollTo({top:0,behavior:'smooth'})}
 function ver(){
   const v=$('view');if(!v)return;v.style.animation='none';void v.offsetWidth;v.style.animation='';
-  v.innerHTML=S.tab==='enviar'?vEnviar():S.tab==='faltan'?vFaltan():vIva();
+  v.innerHTML=S.tab==='enviar'?vEnviar():S.tab==='faltan'?vFaltan():S.tab==='venc'?vVenc():S.tab==='docs'?vDocs():vIva();
   if(S.tab==='enviar'){pintarStaged();pintarHist();bindDrop()}
   if(S.tab==='iva')cargarIva();
+  if(S.tab==='venc')cargarVenc();
+  if(S.tab==='docs')cargarDocs();
 }
 
 /* ---------- Enviar ---------- */
@@ -521,6 +534,66 @@ async function cargarIva(){
   const n=$('ivaN'),v=Number(n.dataset.v)||0;
   if(matchMedia('(prefers-reduced-motion:reduce)').matches){n.textContent=money(v);return}
   const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/900),e=1-Math.pow(1-k,3);n.textContent=money(v*e);if(k<1)requestAnimationFrame(f)})(t0);
+}
+
+/* ---------- Vencimientos ---------- */
+const IMPN={IVA:'IVA',IVA_EXENTO:'IVA exento',CM:'Ingresos Brutos (Convenio Multilateral)',IIBB:'Ingresos Brutos',F931:'Cargas sociales (F.931)',GANANCIAS_PH:'Ganancias',GAN_ANT:'Anticipo de Ganancias',GAN_DDJJ:'Ganancias',GANANCIAS:'Ganancias',BP:'Bienes Personales',MONOTRIBUTO:'Monotributo',SERV_DOM:'Servicio doméstico'};
+const MESC=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const hoyIso=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const diasA=iso=>{const [y,m,d]=iso.split('-').map(Number),h=hoyIso().split('-').map(Number);return Math.round((Date.UTC(y,m-1,d)-Date.UTC(h[0],h[1]-1,h[2]))/864e5)};
+function vVenc(){return `<div id="vencbox">${S.venc?vencHtml():'<div class="sk"></div><div class="sk"></div><div class="sk"></div>'}</div>`}
+async function cargarVenc(){
+  const {data,error}=await sb.rpc('portal_vencimientos');if(S.tab!=='venc')return;
+  const box=$('vencbox');if(!box)return;
+  if(error){box.innerHTML='<div class="msg err">No pudimos traer tus vencimientos ahora. Probá de nuevo en un rato.</div>';return}
+  S.venc=(data||[]).map(x=>({...x,monto:undefined}));box.innerHTML=vencHtml();
+  const pers=[...new Set(S.venc.filter(x=>x.impuesto==='IVA'&&/^\d{4}-\d{2}$/.test(x.periodo||'')&&!x.presentado).map(x=>x.periodo))].slice(0,3);
+  if(S.me&&!S.me.exento)await Promise.all(pers.map(async per=>{
+    try{const {data:d}=await sb.rpc('portal_iva',{per});if(!d||!d.cargado){S.venc.filter(x=>x.impuesto==='IVA'&&x.periodo===per).forEach(x=>x.monto=null);return}
+      const ret=(d.retIva||0)+(d.incl?(d.percLibro||0):0)+(d.extra||0),r=ivaCalcular({deb:d.deb,cred:d.cred,stAnt:d.stAnt,sldAnt:d.sldAnt,retPerc:ret,pagos:d.pagos,reint:d.reint});
+      S.venc.filter(x=>x.impuesto==='IVA'&&x.periodo===per).forEach(x=>x.monto=r.aPagar)}catch(e){}
+  }));
+  if(S.tab==='venc'&&$('vencbox'))$('vencbox').innerHTML=vencHtml();
+}
+function vencHtml(){
+  const L=S.venc||[];
+  if(!L.length)return `<div class="card"><div class="empty"><span class="big">📅</span><b style="font-size:18px;color:var(--tx)">No hay vencimientos cargados</b><br>Cuando haya fechas próximas para tus impuestos, las vas a ver acá.</div></div>`;
+  const G=[['Esta semana',x=>x.n<=7],['Este mes y el próximo',x=>x.n>7&&x.n<=60],['Más adelante',x=>x.n>60]];
+  const A=L.map(x=>({...x,n:diasA(x.fecha)}));
+  const prox=A.filter(x=>x.n>=0&&!x.presentado)[0];
+  const hero=prox?`<div class="hero"><small>Tu próximo vencimiento</small><div class="n" style="font-size:clamp(26px,6vw,36px)">${esc(IMPN[prox.impuesto]||prox.descripcion||prox.impuesto)}</div><small>${esc(fAR(prox.fecha))} · ${prox.n===0?'vence hoy':prox.n===1?'vence mañana':'faltan '+prox.n+' días'}</small></div>`:'';
+  return hero+G.map(([t,f])=>{const R=A.filter(f);return R.length?`<div class="mes">${t}</div><div class="card" style="padding:8px 16px">${R.map(vencFila).join('')}</div>`:''}).join('')+`<div class="msg inf" style="margin-top:6px">Las fechas siguen el calendario de ARCA según la terminación de tu CUIT. Cuando una dice <b>A confirmar</b>, todavía no la verificamos con ARCA.</div>`;
+}
+function vencFila(x){
+  const [y,m,d]=x.fecha.split('-'),nom=IMPN[x.impuesto]||x.descripcion||x.impuesto;
+  const est=x.presentado?'<span class="chip c-ok">Presentado ✓</span>':x.n<0?`<span class="chip c-no">Venció hace ${-x.n} d</span>`:x.n===0?'<span class="chip c-no">Vence hoy</span>':x.n<=3?`<span class="chip c-rev">${x.n===1?'Mañana':'En '+x.n+' días'}</span>`:`<span class="chip c-rec">En ${x.n} días</span>`;
+  let monto='';
+  if(x.impuesto==='IVA'&&!x.presentado){monto=x.monto===undefined?'<span class="s">Calculando IVA estimado…</span>':x.monto===null?'<span class="s">IVA estimado: todavía sin datos del mes</span>':x.monto>0.005?`<span class="s">IVA estimado a pagar: <b style="color:var(--tx)">${money(x.monto)}</b></span>`:'<span class="s">IVA estimado: no hay nada a pagar</span>'}
+  return `<div class="row vrow"><div class="dt"><b>${+d}</b><span>${MESC[+m-1]}</span></div><div class="m"><b>${esc(nom)}</b><span class="s">${x.periodo&&/^\d{4}-\d{2}$/.test(x.periodo)?'Período '+esc(perTxt(x.periodo))+' · ':''}${esc(x.descripcion||'')}</span>${monto}</div><div style="display:grid;gap:6px;justify-items:end">${est}${x.verificado?'':'<span class="chip c-rev">A confirmar</span>'}</div></div>`;
+}
+/* ---------- Documentos ---------- */
+const DOCT=[['informe','Informes mensuales'],['ddjj','Declaraciones juradas'],['vep','VEP y boletas de pago'],['otro','Otros documentos']];
+function vDocs(){return `<div id="docbox">${S.docs?docsHtml():'<div class="sk"></div><div class="sk"></div><div class="sk"></div>'}</div>`}
+async function cargarDocs(silencio){
+  const {data,error}=await sb.from('portal_docs').select('id,titulo,tipo,periodo,file_path,file_name,created_at').order('created_at',{ascending:false}).limit(100);
+  if(!error)S.docs=data||[];
+  if(silencio)return pintarTabs();
+  const box=$('docbox');if(!box||S.tab!=='docs')return;
+  box.innerHTML=error?'<div class="msg err">No pudimos traer tus documentos ahora. Probá de nuevo en un rato.</div>':docsHtml();pintarTabs();
+}
+function docsHtml(){
+  const L=S.docs||[];
+  if(!L.length)return `<div class="card"><div class="empty"><span class="big">📂</span><b style="font-size:18px;color:var(--tx)">Todavía no hay documentos</b><br>Cuando el estudio te publique un informe o una declaración, lo vas a poder descargar desde acá.</div></div>`;
+  return DOCT.map(([k,t])=>{const R=L.filter(d=>(DOCT.some(z=>z[0]===d.tipo)?d.tipo:'otro')===k);return R.length?`<div class="mes">${t}</div><div class="card" style="padding:8px 16px">${R.map(d=>{const nuevo=Date.now()-new Date(d.created_at)<7*864e5;return `<div class="row"><div class="dt pdf">${I.doc}</div><div class="m"><b>${esc(d.titulo)}</b><span class="s">${esc(fAR(String(d.created_at).slice(0,10)))}${d.periodo?' · '+esc(perTxt(d.periodo)):''}</span></div>${nuevo?'<span class="chip c-ok">Nuevo</span>':''}<button class="btn sm" onclick="bajarDoc('${d.id}',this)">${I.dl} Descargar</button></div>`}).join('')}</div>`:''}).join('');
+}
+async function bajarDoc(id,b){
+  const d=(S.docs||[]).find(x=>x.id===id);if(!d)return;
+  const h=b.innerHTML;b.disabled=true;b.innerHTML='<span class="spn"></span>';
+  try{
+    const {data,error}=await sb.storage.from('clientes').createSignedUrl(d.file_path,120,{download:d.file_name||true});if(error||!data)throw error||new Error('No se pudo abrir el archivo.');
+    const a=document.createElement('a');a.href=data.signedUrl;a.rel='noopener';a.download=d.file_name||'documento.pdf';document.body.appendChild(a);a.click();a.remove();
+  }catch(e){toast(msgErr(e),'err')}
+  b.disabled=false;b.innerHTML=h;
 }
 
 /* ---------- Arranque ---------- */
