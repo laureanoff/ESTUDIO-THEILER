@@ -354,6 +354,12 @@ button.b:hover:not(:disabled)::after{transform:translateX(120%)}
 .bkh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:14px 18px;border-bottom:1px solid rgba(20,40,90,.1)}.bkh .s{color:#5a6788}
 .bkb{overflow:auto;background:#eef2fb;display:grid;place-items:center}.bkb img{max-width:100%;max-height:100%;object-fit:contain}.bkb iframe{width:100%;height:100%;border:0;background:#fff}
 .bkf{display:flex;gap:8px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid rgba(20,40,90,.1)}.bkf a{text-decoration:none;display:inline-flex;align-items:center}
+nav .ngrp{margin-bottom:3px}nav .ngh{display:flex!important;align-items:center;gap:0}nav .ngh .chev{margin-left:auto;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px}nav .ngh .chev:hover{background:rgba(255,255,255,.16)}nav .ngh .chev svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}nav .ngrp:not(.open) .chev svg{transform:rotate(-90deg)}
+nav button.sub{margin-left:18px;width:calc(100% - 18px);font-size:13px;padding:8px 11px;border-left:2px solid rgba(255,255,255,.18);border-radius:0 11px 11px 0}
+nav .navsep{margin:14px 6px 6px;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;opacity:.55;border-top:1px solid rgba(255,255,255,.16);padding-top:10px}
+@media(max-width:700px){nav .ngrp{display:flex;gap:4px}nav .navsep{display:none}nav button.sub{margin:0;width:auto;border-left:0;border-radius:12px}nav .ngh .chev{display:none}}
+.bmu{border:2px dashed rgba(60,100,200,.4);border-radius:16px;padding:16px;text-align:center;transition:background .2s,border-color .2s}.bmu.dz{background:rgba(120,160,255,.14);border-color:#3b6fd4}
+.bk .bka{display:flex;gap:6px;padding:0 10px 10px}.bk .bka button{padding:4px 9px;font-size:12px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -449,7 +455,7 @@ function planImport(parsed,meta,existing,ctx){
 
 
 /* ===== Supabase ===== */
-const APP_VERSION='16/12/2026, Libro IVA Ventas: une comprobantes con varias alícuotas, biblioteca de facturas de clientes, resumen de la mañana, vinculación automática de facturas del portal y documentos para clientes, nuevo diseño del sistema y quién está conectado, lectura automática de envíos del portal, logo animado de carga y detalles de diseño, portal de clientes (bandeja de facturas enviadas y accesos), tickets de la cooperativa que ya no se duplican con Mis Comprobantes, elegir qué comprobantes importar del Excel de ARCA, asientos al cargar comprobantes (cartel con Gastos Varios por defecto), animaciones de carga y de hover en las cajas de clientes, más fluidez, fondo de ondas y animaciones en botones y pestañas, cuadro flotante (hora, clima y vencimientos), tema claro con modo oscuro, textura de fondo, números que cuentan, edición de cualquier asiento y filtros de asientos, rediseño visual (liquid glass sutil, animaciones, íconos), pestaña Contabilidad (asientos de resúmenes bancarios y sueldos, conciliación, bloqueo de ejercicio cerrado, plantillas de asientos, asiento manual, cierre y apertura de ejercicio, libros IVA compras y ventas, plan base, asientos de compras y ventas, generación masiva, libro diario, mayor, balances, estados contables, ejercicios), facturas sueltas: archivos sin extensión y alícuotas de IVA discriminadas por separado, recibos de sueldo electrónicos de ARCA (servicio doméstico) en el lector de Sueldos, boletas de sindicatos, lector de recibos mejorado y anticipos de Ganancias por arrastre y tickets de la cooperativa, bandeja de archivos, buscador global y control de comprobantes';
+const APP_VERSION='16/12/2026, menú agrupado, Libro IVA en PDF, biblioteca manual, Libro IVA Ventas: une comprobantes con varias alícuotas, biblioteca de facturas de clientes, resumen de la mañana, vinculación automática de facturas del portal y documentos para clientes, nuevo diseño del sistema y quién está conectado, lectura automática de envíos del portal, logo animado de carga y detalles de diseño, portal de clientes (bandeja de facturas enviadas y accesos), tickets de la cooperativa que ya no se duplican con Mis Comprobantes, elegir qué comprobantes importar del Excel de ARCA, asientos al cargar comprobantes (cartel con Gastos Varios por defecto), animaciones de carga y de hover en las cajas de clientes, más fluidez, fondo de ondas y animaciones en botones y pestañas, cuadro flotante (hora, clima y vencimientos), tema claro con modo oscuro, textura de fondo, números que cuentan, edición de cualquier asiento y filtros de asientos, rediseño visual (liquid glass sutil, animaciones, íconos), pestaña Contabilidad (asientos de resúmenes bancarios y sueldos, conciliación, bloqueo de ejercicio cerrado, plantillas de asientos, asiento manual, cierre y apertura de ejercicio, libros IVA compras y ventas, plan base, asientos de compras y ventas, generación masiva, libro diario, mayor, balances, estados contables, ejercicios), facturas sueltas: archivos sin extensión y alícuotas de IVA discriminadas por separado, recibos de sueldo electrónicos de ARCA (servicio doméstico) en el lector de Sueldos, boletas de sindicatos, lector de recibos mejorado y anticipos de Ganancias por arrastre y tickets de la cooperativa, bandeja de archivos, buscador global y control de comprobantes';
 const SUPABASE_URL='https://tugdqcoxcpsiynlvnqdu.supabase.co';
 const SUPABASE_KEY='sb_publishable_2-96VeZrsNNftRXkzA1l_A_YG7ThJrL'; // clave pública: los permisos los da la base (RLS)
 const sb=(typeof supabase!=='undefined')?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
@@ -590,11 +596,11 @@ function inicioHero(){
 }
 
 /* ===== Navegación y carga de datos ===== */
-const TABS=[['inicio','Inicio'],['avisos','Avisos'],['cumplimiento','Cumplimiento'],['vencimientos','Vencimientos'],['clientes','Clientes'],['portal','Portal de clientes'],['portalacc','Accesos del portal'],['portalbib','Biblioteca de clientes'],['balances','Preparación de balances'],['contab','Contabilidad'],['bancos','Resúmenes bancarios'],['importar','Importar compras'],['escanear','Escanear QR'],['comprobantes','Comprobantes de compra'],['ventas','Ventas'],['iva','IVA aproximado'],['reclamos','Reclamos'],['anticipos','Anticipos'],['sueldos','Sueldos'],['carga','Carga de sueldos'],['pdf','Herramientas PDF']];
+const TABS=[['inicio','Inicio'],['avisos','Avisos'],['cumplimiento','Cumplimiento'],['vencimientos','Vencimientos'],['clientes','Clientes'],['portal','Portal de clientes'],['portalacc','Accesos del portal'],['portalbib','Biblioteca de clientes'],['importar','Importar compras'],['comprobantes','Comprobantes de compra'],['ventas','Ventas'],['bibman','Biblioteca manual'],['iva','IVA aproximado'],['reclamos','Reclamos'],['anticipos','Anticipos'],['sueldos','Sueldos'],['carga','Carga de sueldos'],['pdf','Herramientas PDF'],['balances','Preparación de balances'],['contab','Contabilidad'],['bancos','Resúmenes bancarios'],['escanear','Escanear QR']];
 async function show(t){
   if(isLiq()&&t!=='carga')t='carga';
   if(t==='admin'&&!isAdmin()){flash('Esa sección es solo para administradores.','err');t='inicio'}
-  stopCam();ui.tab=t;ui.hist=null;ui.scan=null;
+  stopCam();ui.tab=t;ui.hist=null;ui.scan=null;if(t==='portal'||t==='portalacc'||t==='portalbib')ui.navPo=true;
   try{
     if(t==='inicio'||t==='vencimientos')await loadDeadlines();
     if(t==='clientes'){await loadCStats();await loadDeadlines();await loadDash();try{await loadInicioExtra()}catch(e){ui.ini=null}}
@@ -613,6 +619,7 @@ async function show(t){
     if(t==='bancos')await rsbCargar();
     if(t==='portal'||t==='portalacc'||t==='portalbib')await portalCargar(t==='portal');
     if(t==='portalbib')await bibResumen();
+    if(t==='bibman')await bmCargar();
   }catch(e){flash(errTxt(e),'err')}
   draw();
 }
@@ -902,6 +909,154 @@ async function bibVer(id){
   e.onclick=ev=>{if(ev.target===e)bibCerrar()};document.body.appendChild(e);
 }
 function bibCerrar(){const e=document.getElementById('bkv');if(e)e.remove()}
+/* ===== Libro IVA Compras / Ventas en PDF (formato del listado del sistema del estudio) ===== */
+function libroIvaPdf(kind){
+  const comp=kind==='compras',cid=comp?ui.cid:ui.vta.cid,per=comp?ui.periodo:ui.vta.periodo,c=ui.clients.find(x=>x.id===cid);
+  if(!c){flash('Elegí un cliente.','err');return draw()}
+  if(!window.jspdf||!window.jspdf.jsPDF){flash('No se pudo cargar el generador de PDF (¿sin internet?).','err');return draw()}
+  const src=(comp?(ui.vs||[]).filter(x=>x.proc_status!=='excluido'&&!ui.cmpOut.has(x.id)):(ui.vta.rows||[]).filter(r=>!ui.vtaOut.has(r.id))).slice()
+    .sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha))||(a.punto_venta-b.punto_venta)||(a.numero-b.numero));
+  if(!src.length){flash(`No hay comprobantes de ${comp?'compra':'venta'} marcados en este período.`,'err');return draw()}
+  const r2=n=>Math.round((Number(n)+Number.EPSILON)*100)/100,ab=n=>Math.abs(Number(n)||0),f2=n=>Number(n).toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2}),fz=n=>Math.abs(n)<0.005?'':f2(n),
+    fd=iso=>{const m=String(iso||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?`${m[3]}/${m[2]}/${m[1]}`:''};
+  const letraRI=t=>[1,2,3,51,52,53,201,202,203,9001,9002,9003].includes(Number(t))?'RI':[11,12,13,211,212,213].includes(Number(t))?'M':'';
+  const lineas=v=>{
+    const s=esNC(v.tipo_cmp)?-1:1,al=alicDeRaw(v.raw||{}),neto=ab(v.neto_gravado),iva=ab(v.iva);
+    let L=Object.entries(al).filter(([k,x])=>x.neto||x.iva).map(([k,x])=>({a:+k,n:r2(s*ab(x.neto)),i:r2(s*ab(x.iva))})).sort((x,y)=>x.a-y.a);
+    const sn=L.reduce((a,x)=>a+ab(x.n),0);
+    if(!L.length||Math.abs(sn-neto)>1){L=(neto||iva)?[{a:iva&&neto?(liqTasa(neto,iva)??r2(iva/neto*100)):0,n:r2(s*neto),i:r2(s*iva)}]:[]}
+    return L};
+  const G=new Map();
+  src.forEach(v=>{const nat=String((v.raw&&(v.raw.Naturaleza||v.raw.naturaleza))||'').trim().toUpperCase()||'( *** SIN DEFINIR NATURALEZA*** )';if(!G.has(nat))G.set(nat,[]);G.get(nat).push(v)});
+  const NC=comp?15:12,cI={n:comp?7:6,nog:comp?8:7,imp:comp?9:null,pIva:comp?10:null,pIibb:comp?11:null,perc:comp?null:8,iva:comp?12:9,al:comp?13:10,tot:comp?14:11};
+  const head=comp?['FECHA','COMPROBANTE','NUMERO','FECHA COMP.','PROVEEDOR','CUIT','TIPO','NETO GRAVADO','NO GRAVADO','IMP. INTERNO','PERCEP. IVA','PERCEP. IIBB','IVA MONTO','%','TOTAL']:['FECHA','COMPROBANTE','NUMERO','CLIENTE','CUIT','TIPO','NETO GRAVADO','NETO NO GRAVADO','PERCEPCION / RETENCION','IVA MONTO','%','TOTAL'];
+  const Z=()=>({n:0,nog:0,perc:0,iva:0,tot:0,cant:0}),T=Z(),AG={};
+  const body=[],fill=[232,236,246];
+  G.forEach((arr,nat)=>{
+    body.push([{content:nat.startsWith('(')?nat:'Naturaleza: '+nat,colSpan:NC,styles:{fontStyle:'bold',fillColor:fill}}]);
+    const S=Z();
+    arr.forEach(v=>{
+      const L=lineas(v),s=esNC(v.tipo_cmp)?-1:1,nog=r2(s*(ab(v.no_gravado)+ab(v.exento))),perc=r2(s*ab(v.otros_tributos)),tot=r2(s*ab(v.importe_total)),neto=L.reduce((a,x)=>a+x.n,0),iva=L.reduce((a,x)=>a+x.i,0);
+      const pv=String(v.punto_venta||0),num=Number(v.tipo_cmp)>9000?String(v.numero):comp?pv.padStart(5,'0')+'-'+String(v.numero).padStart(8,'0'):pv.padStart(4,'0')+String(v.numero).padStart(8,'0');
+      const cu=String(comp?v.emisor_cuit:v.receptor_cuit||'').replace(/\D/g,''),nm=String(comp?v.emisor_nombre:v.receptor_nombre||'').slice(0,34);
+      const fechaLib=comp?per+'-01':v.fecha,nomC=tipoNombre(v.tipo_cmp).toUpperCase().slice(0,30);
+      const pri=comp?[fd(fechaLib),nomC,num,fd(v.fecha),nm,cu,letraRI(v.tipo_cmp)]:[fd(fechaLib),nomC,num,nm,cu,letraRI(v.tipo_cmp)];
+      const rows=L.length?L:[{a:'',n:0,i:0}];
+      rows.forEach((x,ix)=>{
+        const f=new Array(NC).fill('');
+        if(ix===0){pri.forEach((z,k)=>f[k]=z);f[cI.nog]=fz(nog);if(comp){f[cI.pIibb]=fz(perc)}else f[cI.perc]=fz(perc);f[cI.tot]=f2(tot)}
+        f[cI.n]=fz(x.n);f[cI.iva]=fz(x.i);f[cI.al]=x.a===''?'':f2(x.a);body.push(f);
+        if(x.a!==''||x.n){const k=String(x.a===''?0:x.a);(AG[k]=AG[k]||{n:0,iva:0}).n+=x.n;AG[k].iva+=x.i}
+      });
+      [S,T].forEach(z=>{z.n+=neto;z.nog+=nog;z.perc+=perc;z.iva+=iva;z.tot+=tot;z.cant++});
+    });
+    const tl=(txt,z)=>{const f=[{content:txt,colSpan:cI.n,styles:{fontStyle:'bold',halign:'right'}}];const cells=new Array(NC-cI.n).fill('');cells[0]=f2(z.n);cells[cI.nog-cI.n]=f2(z.nog);if(comp)cells[cI.pIibb-cI.n]=f2(z.perc);else cells[cI.perc-cI.n]=f2(z.perc);cells[cI.iva-cI.n]=f2(z.iva);cells[cI.tot-cI.n]=f2(z.tot);return [...f,...cells.map(x=>({content:x,styles:{fontStyle:'bold'}}))]};
+    body.push(tl(`CANTIDAD DE COMPROBANTES: ${S.cant}   TOTALES`,S));
+  });
+  if(G.size>1)body.push((()=>{const z=T;const f=[{content:`CANTIDAD DE COMPROBANTES: ${z.cant}   TOTALES GENERALES`,colSpan:cI.n,styles:{fontStyle:'bold',halign:'right',fillColor:fill}}];const cells=new Array(NC-cI.n).fill('');cells[0]=f2(z.n);cells[cI.nog-cI.n]=f2(z.nog);if(comp)cells[cI.pIibb-cI.n]=f2(z.perc);else cells[cI.perc-cI.n]=f2(z.perc);cells[cI.iva-cI.n]=f2(z.iva);cells[cI.tot-cI.n]=f2(z.tot);return [...f,...cells.map(x=>({content:x,styles:{fontStyle:'bold',fillColor:fill}}))]})());
+  try{
+    const doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'}),W=297,M=8,[y0,m0]=[per.slice(0,4),per.slice(5)];
+    const cab=d=>{doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(20);doc.text(c.razon_social.toUpperCase(),M,10);doc.setFont('helvetica','normal');doc.text('CUIT: '+String(c.cuit||''),M,14.5);doc.text('Folio Nro.: '+doc.internal.getNumberOfPages(),W-M,10,{align:'right'});
+      doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text(comp?'LIBRO I.V.A. COMPRAS':'LIBRO I.V.A. VENTAS',W/2,11,{align:'center'});doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.text('Período: '+m0+'/'+y0,M,19.5);if(comp&&G.size>0)doc.text('Discriminado por NATURALEZA',W-M,19.5,{align:'right'})};
+    const num=new Set(Object.values(cI).filter(x=>x!==null&&x>=cI.n&&x!==cI.al));
+    const cs={};head.forEach((h,i)=>{if(num.has(i)||i===cI.al)cs[i]={halign:'right'}});
+    doc.autoTable({head:[head],body,startY:23,margin:{top:23,left:M,right:M,bottom:10},theme:'plain',styles:{fontSize:6.3,cellPadding:{top:.7,bottom:.7,left:.8,right:.8},overflow:'linebreak',textColor:20,lineColor:[190,190,190],lineWidth:0},headStyles:{fontStyle:'bold',fillColor:[225,225,225],halign:'center',lineWidth:{bottom:.3}},columnStyles:cs,didDrawPage:cab});
+    // Resumen por alícuota
+    doc.addPage();
+    const ks=Object.keys(AG).sort((a,b)=>Number(a)-Number(b)),rb=ks.map(k=>[comp?'Compras':'Ventas',f2(+k),f2(AG[k].n),'','',f2(AG[k].iva),f2(AG[k].n+AG[k].iva)]);
+    const sinAl=r2(T.nog+T.perc);if(sinAl)rb.push([comp?'Compras':'Ventas','','',f2(T.nog),f2(T.perc),'',f2(sinAl)]);
+    rb.push([{content:'TOTALES',colSpan:2,styles:{fontStyle:'bold'}},{content:f2(T.n),styles:{fontStyle:'bold'}},{content:f2(T.nog),styles:{fontStyle:'bold'}},{content:f2(T.perc),styles:{fontStyle:'bold'}},{content:f2(T.iva),styles:{fontStyle:'bold'}},{content:f2(T.tot),styles:{fontStyle:'bold'}}]);
+    doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text('RESUMEN',W/2,30,{align:'center'});
+    doc.autoTable({head:[['COMPROBANTE','ALICUOTA','NETO GRAVADO','NETO NO GRAVADO','PERCEP./RETEN.','MONTO IVA','TOTAL']],body:rb,startY:34,margin:{left:50,right:50,top:23},theme:'plain',styles:{fontSize:8,cellPadding:1.2},headStyles:{fontStyle:'bold',fillColor:[225,225,225]},columnStyles:{1:{halign:'right'},2:{halign:'right'},3:{halign:'right'},4:{halign:'right'},5:{halign:'right'},6:{halign:'right'}},didDrawPage:cab});
+    const blob=doc.output('blob'),nom=c.razon_social.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'_').slice(0,40);
+    bkDescargar(blob,`Libro-IVA-${comp?'Compras':'Ventas'}-${nom}-${per}.pdf`);
+    flash(`Libro IVA ${comp?'Compras':'Ventas'} de ${m0}/${y0} descargado (${T.cant} comprobantes).`);
+  }catch(e){flash('No se pudo armar el PDF: '+(e.message||e),'err')}
+  draw();
+}
+
+/* ===== Biblioteca manual: facturas y tickets que sube el estudio (PDF o foto) ===== */
+const BM={L:null,F:{cid:'',tipo:'',q:''},U:{},sub:{cid:'',tipo:'factura',nota:''},busy:false};
+const BM_TIPOS=[['factura','Factura'],['ticket','Ticket'],['otro','Otro comprobante']];
+async function bmCargar(){
+  const {data,error}=await sb.from('biblioteca_manual').select('*').order('created_at',{ascending:false}).limit(600);if(error)throw error;BM.L=data||[];
+  if(!BM.sub.cid)BM.sub.cid=(ui.clients.find(c=>c.id===ui.cid&&c.active!==false)||ui.clients.find(c=>c.active!==false)||{}).id||'';
+  const im=BM.L.filter(x=>/^image\//i.test(x.mime||'')&&!BM.U[x.path]).slice(0,80);
+  if(im.length)try{const {data:u}=await sb.storage.from('clientes').createSignedUrls(im.map(x=>x.path),900);(u||[]).forEach(r=>{if(r.signedUrl)BM.U[r.path]=r.signedUrl})}catch(e){}
+}
+const bmFiltrado=()=>{const F=BM.F,q=F.q.trim().toLowerCase();return (BM.L||[]).filter(x=>(!F.cid||x.client_id===F.cid)&&(!F.tipo||x.tipo===F.tipo)&&(!q||String(x.nombre||'').toLowerCase().includes(q)||String(x.nota||'').toLowerCase().includes(q)))};
+function vBibMan(){
+  if(BM.L===null)return skel('Cargando la biblioteca…');
+  const act=ui.clients.filter(c=>c.active!==false).sort((a,b)=>String(a.razon_social).localeCompare(b.razon_social)),L=bmFiltrado();
+  const nom=id=>{const c=ui.clients.find(x=>x.id===id);return c?c.razon_social:'—'};
+  const tarj=x=>{const img=/^image\//i.test(x.mime||''),u=BM.U[x.path],tp=(BM_TIPOS.find(t=>t[0]===x.tipo)||[0,'Otro'])[1];
+    return `<div class="bk"><div class="th" onclick="bmVer('${x.id}')">${img&&u?`<img src="${esc(u)}" loading="lazy" alt="">`:`<span class="pdfi">${/pdf/i.test(x.mime||'')?'PDF':'ARCH'}</span>`}</div><div class="bi" onclick="bmVer('${x.id}')"><b title="${esc(x.nombre)}">${esc(x.nombre)}</b><span class="s">${esc(nom(x.client_id))}</span><span class="s">${esc(fAR(String(x.created_at).slice(0,10)))} · ${tp}</span>${x.nota?`<span class="s">${esc(x.nota)}</span>`:''}</div><div class="bka"><button class="g sm" onclick="bmDescargar('${x.id}')">Descargar</button><button class="g sm" onclick="bmImprimir('${x.id}')">Imprimir</button></div></div>`};
+  return `<h2>Biblioteca manual</h2>
+  <p class="s" style="margin:0 0 12px">Facturas y tickets que cargás vos a mano (PDF o foto). Quedan guardados por cliente: podés verlos, descargarlos o imprimirlos cuando quieras.</p>
+  <div class="card" style="margin-bottom:12px"><b>Subir archivos</b>
+   <div class="row" style="margin:10px 0;gap:10px;align-items:end;flex-wrap:wrap">
+    <label>Cliente<br><select onchange="BM.sub.cid=this.value"><option value="">Elegir cliente…</option>${act.map(c=>`<option value="${c.id}" ${c.id===BM.sub.cid?'selected':''}>${esc(c.razon_social)}</option>`).join('')}</select></label>
+    <label>Tipo<br><select onchange="BM.sub.tipo=this.value">${BM_TIPOS.map(([k,t])=>`<option value="${k}" ${BM.sub.tipo===k?'selected':''}>${t}</option>`).join('')}</select></label>
+    <label style="flex:1;min-width:200px">Nota (opcional)<br><input value="${esc(BM.sub.nota)}" placeholder="Ej.: ticket de combustible" oninput="BM.sub.nota=this.value"></label></div>
+   <div class="bmu" ondragover="event.preventDefault();this.classList.add('dz')" ondragleave="this.classList.remove('dz')" ondrop="event.preventDefault();this.classList.remove('dz');bmSubir([...event.dataTransfer.files])">
+    ${BM.busy?'<b>Subiendo…</b>':`Arrastrá los archivos acá o <label class="b" style="cursor:pointer;display:inline-block;margin-left:6px">Elegir archivos<input type="file" multiple accept=".pdf,image/*" hidden onchange="bmSubir([...this.files]);this.value=''"></label><div class="s" style="margin-top:6px">PDF, JPG, PNG o foto del celular. Hasta 20 MB cada uno.</div>`}</div></div>
+  <div class="card row" style="margin-bottom:12px;gap:10px;align-items:end;flex-wrap:wrap">
+   <label>Cliente<br><select onchange="BM.F.cid=this.value;draw()"><option value="">Todos</option>${act.map(c=>`<option value="${c.id}" ${c.id===BM.F.cid?'selected':''}>${esc(c.razon_social)}</option>`).join('')}</select></label>
+   <label>Tipo<br><select onchange="BM.F.tipo=this.value;draw()"><option value="">Todos</option>${BM_TIPOS.map(([k,t])=>`<option value="${k}" ${BM.F.tipo===k?'selected':''}>${t}</option>`).join('')}</select></label>
+   <label>Buscar<br><input value="${esc(BM.F.q)}" placeholder="Nombre o nota" oninput="BM.F.q=this.value;clearTimeout(BM._t);BM._t=setTimeout(draw,250)"></label>
+   <span class="s">${L.length} archivo${L.length===1?'':'s'}</span></div>
+  ${L.length?`<div class="bkg">${L.map(tarj).join('')}</div>`:'<div class="card"><p class="s" style="margin:0">Todavía no hay archivos con estos filtros.</p></div>'}`;
+}
+async function bmSubir(files){
+  if(BM.busy)return;if(!BM.sub.cid){flash('Elegí primero el cliente al que pertenecen.','err');return draw()}
+  const ok=[],mal=[];BM.busy=true;draw();
+  for(const f of files){
+    const ext=(f.name.split('.').pop()||'').toLowerCase(),mime=f.type||EXT_MIME[ext]||'';
+    if(!/^image\//.test(mime)&&mime!=='application/pdf'){mal.push(f.name+': solo PDF o imagen');continue}
+    if(f.size>20*1048576){mal.push(f.name+': supera 20 MB');continue}
+    const safe=f.name.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9._-]+/g,'_').slice(-80),path=`${BM.sub.cid}/manual/${Date.now()}-${Math.random().toString(36).slice(2,7)}-${safe}`;
+    try{
+      const up=await sb.storage.from('clientes').upload(path,f,{contentType:mime,upsert:false});if(up.error)throw up.error;
+      const {error}=await sb.from('biblioteca_manual').insert({client_id:BM.sub.cid,nombre:f.name,path,mime,tamano:f.size,tipo:BM.sub.tipo,nota:BM.sub.nota.trim()||null,fecha:hoyISO(),created_by:me.id});
+      if(error){try{await sb.storage.from('clientes').remove([path])}catch(x){}throw error}
+      ok.push(f.name);
+    }catch(e){mal.push(f.name+': '+errTxt(e))}
+  }
+  BM.busy=false;if(ok.length)BM.sub.nota='';
+  try{await bmCargar()}catch(e){}
+  flash((ok.length?`Se guardaron ${ok.length} archivo${ok.length===1?'':'s'}.`:'')+(mal.length?' No se pudo: '+mal.join(' · '):''),mal.length?(ok.length?'warn':'err'):'ok');draw();
+}
+async function bmUrl(x,seg){const {data,error}=await sb.storage.from('clientes').createSignedUrl(x.path,seg||600);if(error||!data)throw error||new Error('No se pudo abrir el archivo.');return data.signedUrl}
+async function bmVer(id){
+  const x=(BM.L||[]).find(e=>e.id===id);if(!x)return;let u;try{u=await bmUrl(x)}catch(e){return flash(errTxt(e),'err')}
+  const img=/^image\//i.test(x.mime||''),c=ui.clients.find(k=>k.id===x.client_id),tp=(BM_TIPOS.find(t=>t[0]===x.tipo)||[0,'Otro'])[1];
+  bibCerrar();const e=document.createElement('div');e.className='bkv';e.id='bkv';
+  e.innerHTML=`<div class="bkp"><div class="bkh"><div style="min-width:0"><b>${esc(x.nombre)}</b><div class="s">${esc(c?c.razon_social:'')} · ${esc(fAR(String(x.created_at).slice(0,10)))} · ${tp}${x.nota?' · '+esc(x.nota):''}</div></div><button class="g sm" onclick="bibCerrar()">Cerrar</button></div>
+   <div class="bkb">${img?`<img src="${esc(u)}" alt="">`:`<iframe src="${esc(u)}" title="Vista previa"></iframe>`}</div>
+   <div class="bkf"><a class="g sm" target="_blank" rel="noopener" href="${esc(u)}">Abrir en otra pestaña</a><button class="g sm" onclick="bmDescargar('${x.id}')">Descargar</button><button class="b sm" onclick="bmImprimir('${x.id}')">Imprimir</button><span style="flex:1"></span><button class="dng sm" onclick="bmBorrar('${x.id}')">Eliminar</button></div></div>`;
+  e.onclick=ev=>{if(ev.target===e)bibCerrar()};document.body.appendChild(e);
+}
+async function bmDescargar(id){
+  const x=(BM.L||[]).find(e=>e.id===id);if(!x)return;
+  try{const r=await fetch(await bmUrl(x,120));if(!r.ok)throw new Error('No se pudo descargar.');bkDescargar(await r.blob(),x.nombre)}catch(e){flash(errTxt(e),'err')}
+}
+async function bmImprimir(id){
+  const x=(BM.L||[]).find(e=>e.id===id);if(!x)return;
+  try{
+    const r=await fetch(await bmUrl(x,120));if(!r.ok)throw new Error('No se pudo abrir para imprimir.');const b=await r.blob(),u=URL.createObjectURL(b);
+    const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+    const lanzar=()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){window.open(u,'_blank')}setTimeout(()=>{f.remove();URL.revokeObjectURL(u)},60000)};
+    if(/^image\//i.test(x.mime||'')){f.srcdoc=`<html><body style="margin:0"><img src="${u}" style="max-width:100%;max-height:100vh;display:block;margin:auto"></body></html>`;f.onload=()=>setTimeout(lanzar,300)}
+    else{f.src=u;f.onload=()=>setTimeout(lanzar,500)}
+    document.body.appendChild(f);
+  }catch(e){flash(errTxt(e),'err')}
+}
+async function bmBorrar(id){
+  const x=(BM.L||[]).find(e=>e.id===id);if(!x||!confirm('¿Eliminar "'+x.nombre+'"? No se puede deshacer.'))return;
+  try{const {error}=await sb.from('biblioteca_manual').delete().eq('id',id);if(error)throw error;try{await sb.storage.from('clientes').remove([x.path])}catch(e){}
+    BM.L=BM.L.filter(e=>e.id!==id);bibCerrar();flash('Archivo eliminado.');draw()}catch(e){flash(errTxt(e),'err')}
+}
+
 function bibLeer(id){
   const x=(PP.bibL||[]).find(e=>e.id===id);if(!x)return;
   if(!(PP.envios||[]).find(e=>e.id===id))PP.envios.push(x);
@@ -1445,7 +1600,25 @@ function vContab(){
   if(['diario','mayor','sys','saldos','esp','er','integral','busca','subc','ejer'].includes(CT.sub))return top+err+ctInformes();
   return top+err+`<div class="card">${esc((CT_SUBS.find(x=>x[0]===CT.sub)||[])[1])}: se arma sobre el plan de cuentas y los asientos. Todavía no está disponible.</div>`;
 }
-const NAV_ICO={portalbib:'M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z',portalacc:'M21 2l-2 2m-7.6 7.6a5.5 5.5 0 11-7.8 7.8 5.5 5.5 0 017.8-7.8zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3',portal:'M12 3a4 4 0 100 8 4 4 0 000-8zM4 21v-1a6 6 0 016-6h4a6 6 0 016 6v1',inicio:'M3 11l9-8 9 8M5 10v10h14V10',avisos:'M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 004 0',cumplimiento:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4',vencimientos:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',clientes:'M16 20v-1a4 4 0 00-4-4H8a4 4 0 00-4 4v1M10 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7M20 20v-1a3 3 0 00-2-2.8M16 4.2a3.5 3.5 0 010 6.6',balances:'M4 20V10M10 20V4M16 20v-7M22 20H2',contab:'M4 4h12a3 3 0 013 3v13H7a3 3 0 01-3-3zM4 17a3 3 0 013-3h12',bancos:'M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18',importar:'M12 3v12M7 10l5 5 5-5M4 20h16',escanear:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 20h2',comprobantes:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7',ventas:'M3 17l6-6 4 4 8-8M15 7h6v6',iva:'M19 5L5 19M7 9a2 2 0 100-4 2 2 0 000 4M17 19a2 2 0 100-4 2 2 0 000 4',reclamos:'M4 5h16v11H9l-5 4z',anticipos:'M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0',sueldos:'M3 7h16a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2zM3 7V6a2 2 0 012-2h11M16 14h2',carga:'M12 16V4M7 9l5-5 5 5M4 20h16',pdf:'M6 3h9l4 4v14H6zM14 3v5h5',admin:'M12 15a3 3 0 100-6 3 3 0 000 6M4 12h2M18 12h2M12 4v2M12 18v2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M17.7 6.3l-1.4 1.4M7.7 16.3l-1.4 1.4'};
+const NAV_ICO={bibman:'M5 3h14v18H5zM9 7h6M9 11h6M9 15h4',portalbib:'M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z',portalacc:'M21 2l-2 2m-7.6 7.6a5.5 5.5 0 11-7.8 7.8 5.5 5.5 0 017.8-7.8zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3',portal:'M12 3a4 4 0 100 8 4 4 0 000-8zM4 21v-1a6 6 0 016-6h4a6 6 0 016 6v1',inicio:'M3 11l9-8 9 8M5 10v10h14V10',avisos:'M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 004 0',cumplimiento:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4',vencimientos:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',clientes:'M16 20v-1a4 4 0 00-4-4H8a4 4 0 00-4 4v1M10 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7M20 20v-1a3 3 0 00-2-2.8M16 4.2a3.5 3.5 0 010 6.6',balances:'M4 20V10M10 20V4M16 20v-7M22 20H2',contab:'M4 4h12a3 3 0 013 3v13H7a3 3 0 01-3-3zM4 17a3 3 0 013-3h12',bancos:'M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18',importar:'M12 3v12M7 10l5 5 5-5M4 20h16',escanear:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 20h2',comprobantes:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7',ventas:'M3 17l6-6 4 4 8-8M15 7h6v6',iva:'M19 5L5 19M7 9a2 2 0 100-4 2 2 0 000 4M17 19a2 2 0 100-4 2 2 0 000 4',reclamos:'M4 5h16v11H9l-5 4z',anticipos:'M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0',sueldos:'M3 7h16a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2zM3 7V6a2 2 0 012-2h11M16 14h2',carga:'M12 16V4M7 9l5-5 5 5M4 20h16',pdf:'M6 3h9l4 4v14H6zM14 3v5h5',admin:'M12 15a3 3 0 100-6 3 3 0 000 6M4 12h2M18 12h2M12 4v2M12 18v2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M17.7 6.3l-1.4 1.4M7.7 16.3l-1.4 1.4'};
+const NAV_POCOS=['balances','contab','bancos','escanear'],NAV_PORTAL=['portalacc','portalbib'];
+function navPoToggle(){ui.navPo=!ui.navPo;draw()}
+function navLista(){
+  const B=(k,t,cls)=>`<button class="${(ui.tab===k?'on ':'')+(cls||'')}" onclick="show('${k}')">${navIco(k)}${t}${navBadge(k)}</button>`;
+  if(isLiq())return TABS.filter(x=>x[0]==='carga').map(([k,t])=>B(k,t)).join('');
+  const abierto=ui.navPo||NAV_PORTAL.includes(ui.tab)||ui.tab==='portal';
+  let h='';
+  TABS.filter(x=>!NAV_POCOS.includes(x[0])&&!NAV_PORTAL.includes(x[0])).forEach(([k,t])=>{
+    if(k==='portal'){
+      h+=`<div class="ngrp ${abierto?'open':''}"><button class="ngh ${ui.tab==='portal'?'on':''}" onclick="show('portal')">${navIco(k)}${t}${navBadge(k)}<span class="chev" title="${abierto?'Cerrar':'Abrir'}" onclick="event.stopPropagation();navPoToggle()"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></button>`;
+      if(abierto)h+=NAV_PORTAL.map(q=>B(q,(TABS.find(z=>z[0]===q)||[0,q])[1],'sub')).join('');
+      h+='</div>';
+    }else h+=B(k,t);
+  });
+  if(isAdmin())h+=B('admin','Administración');
+  h+='<div class="navsep">Menos usados</div>'+NAV_POCOS.map(k=>B(k,(TABS.find(z=>z[0]===k)||[0,k])[1])).join('');
+  return h;
+}
 const navIco=k=>NAV_ICO[k]?`<svg class="ni" viewBox="0 0 24 24"><path d="${NAV_ICO[k]}"/></svg>`:'';
 (function(){let t='light';try{t=localStorage.getItem('tema')||'light'}catch(e){}document.documentElement.dataset.theme=t})();
 function temaToggle(){const t=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=t;try{localStorage.setItem('tema',t)}catch(e){}draw()}
@@ -1487,10 +1660,10 @@ function wgRender(){
   <button class="g sm" style="margin-top:8px;width:100%" onclick="show('vencimientos')">Ver todos los vencimientos</button>`;
 }
 function draw(){
-  $('nav').innerHTML='<div class="brandn"><span class="logo"></span><h1>Estudio Theiler</h1></div>'+(isLiq()?'':'<button class="g" style="margin:0 0 10px;width:100%" onclick="busqAbrir()">Buscar (Ctrl+K)</button>')+(isLiq()?TABS.filter(x=>x[0]==='carga'):TABS).concat(isAdmin()&&!isLiq()?[['admin','Administración']]:[]).map(([k,t])=>`<button class="${ui.tab===k?'on':''}" onclick="show('${k}')">${navIco(k)}${t}${navBadge(k)}</button>`).join('')+
+  $('nav').innerHTML='<div class="brandn"><span class="logo"></span><h1>Estudio Theiler</h1></div>'+(isLiq()?'':'<button class="g" style="margin:0 0 10px;width:100%" onclick="busqAbrir()">Buscar (Ctrl+K)</button>')+navLista()+
    `<div class="me"><b class="who">${esc(PR.yo||prof.username||prof.full_name||me.email)}</b>${esc(prof.role)}${prCompartido()?' · <a href="#" onclick="prCambiar();return false" style="color:#ffd45a">cambiar</a>':''}<div class="prpill">${prPill()}</div><button class="g" onclick="temaToggle()">${document.documentElement.dataset.theme==='light'?'Modo oscuro':'Modo claro'}</button> <button class="g" onclick="logout()">Cerrar sesión</button><br><span style="display:block;margin-top:10px;font-size:11px;opacity:.7">Versión: ${APP_VERSION}</span></div>`;
   const m=ui.msg?`<div class="msg ${ui.msg.k}">${esc(ui.msg.t)}</div>`:'';ui.msg=null;window._fm=m;
-  $('main').innerHTML=(ui.ficha?'':m)+({inicio:vInicio,clientes:vClientes,importar:vImportar,escanear:vEscanear,comprobantes:vComp,vencimientos:vVenc,anticipos:vAnticipos,sueldos:vSueldosPage,carga:vCarga,ventas:vVentas,iva:vIva,admin:vAdmin,balances:vBalances,portal:vPortal,portalacc:vPortalAcc,portalbib:vPortalBib,contab:vContab,bancos:vBancos,cumplimiento:vCumplimiento,avisos:vAvisos,reclamos:vReclamos,pdf:vPdf})[ui.tab]()+vFicha();
+  $('main').innerHTML=(ui.ficha?'':m)+({inicio:vInicio,clientes:vClientes,importar:vImportar,escanear:vEscanear,comprobantes:vComp,vencimientos:vVenc,anticipos:vAnticipos,sueldos:vSueldosPage,carga:vCarga,ventas:vVentas,iva:vIva,admin:vAdmin,balances:vBalances,portal:vPortal,portalacc:vPortalAcc,portalbib:vPortalBib,bibman:vBibMan,contab:vContab,bancos:vBancos,cumplimiento:vCumplimiento,avisos:vAvisos,reclamos:vReclamos,pdf:vPdf})[ui.tab]()+vFicha();
   document.body.style.overflow=ui.ficha?'hidden':'';
   {const mn=$('main'),key=ui.tab+'|'+(ui.tab==='contab'?CT.sub:'');const chg=window._lt!==key;mn.classList.toggle('enter',chg);{const nv=document.querySelector('nav');if(nv)nv.classList.toggle('navchg',chg)}window._lt=key;if(mn.classList.contains('enter'))uiCountUp(mn)}wgIniciar();wgRender();
 }
@@ -1639,7 +1812,7 @@ function vComp(){
   <label>Período<br>${mesPick(ui.periodo,`ui.periodo=this.value;show('comprobantes')`)}</label>
   <label>Buscar<br><input value="${esc(ui.q)}" placeholder="CUIT, proveedor o número" oninput="ui.q=this.value;redrawTable()"></label>
   <label>Filtro<br><select onchange="ui.filtro=this.value;ui.sel.clear();draw()">${F.map(([k,t])=>`<option value="${k}" ${ui.filtro===k?'selected':''}>${t}</option>`).join('')}</select></label>
-  <button class="g" onclick="copiarFaltantes()">Copiar lista de faltantes</button><button class="b" onclick="abrirFicha(ui.cid,'pedir',ui.periodo)">Pedir faltantes por WhatsApp</button><button class="g" onclick="comprasExportarExcel()">Exportar Excel para importar al sistema</button><button class="g" onclick="caratulaAbrir()">Carátula libro IVA</button></div>${(ui.cmpAvisos||[]).length?`<div class="card" style="margin-bottom:12px"><b>Avisos de la última exportación</b>${ui.cmpAvisos.slice(0,30).map(a=>`<div class="msg warn">${esc(a)}</div>`).join('')}${ui.cmpAvisos.length>30?`<div class="s">y ${ui.cmpAvisos.length-30} más</div>`:''}</div>`:''}${resumenIvaCompras()}${ctrlNumHtml('compras')}<div id="tabla">${tabla(filtered())}</div>${caratulaModal()}`;
+  <button class="g" onclick="copiarFaltantes()">Copiar lista de faltantes</button><button class="b" onclick="abrirFicha(ui.cid,'pedir',ui.periodo)">Pedir faltantes por WhatsApp</button><button class="g" onclick="comprasExportarExcel()">Exportar Excel para importar al sistema</button><button class="g" onclick="libroIvaPdf('compras')">Descargar Libro IVA Compras (PDF)</button><button class="g" onclick="caratulaAbrir()">Carátula libro IVA</button></div>${(ui.cmpAvisos||[]).length?`<div class="card" style="margin-bottom:12px"><b>Avisos de la última exportación</b>${ui.cmpAvisos.slice(0,30).map(a=>`<div class="msg warn">${esc(a)}</div>`).join('')}${ui.cmpAvisos.length>30?`<div class="s">y ${ui.cmpAvisos.length-30} más</div>`:''}</div>`:''}${resumenIvaCompras()}${ctrlNumHtml('compras')}<div id="tabla">${tabla(filtered())}</div>${caratulaModal()}`;
 }
 function redrawTable(){$('tabla').innerHTML=tabla(filtered())}
 function tabla(vs){
@@ -6847,7 +7020,7 @@ function vVentas(){
   ${fvCard()}
   ${liqForm()}
   ${lvCard()}
-  <div class="card row" style="margin-bottom:12px;align-items:center"><b>Exportar</b><button class="b" onclick="ventasExportarIva()">Libro IVA Digital Ventas (2 TXT para ARCA)</button><span class="s"><b>${R.filter(r=>!ui.vtaOut.has(r.id)).length} de ${R.length}</b> comprobantes marcados (tildá o destildá en la primera columna de la tabla).</span></div>
+  <div class="card row" style="margin-bottom:12px;align-items:center"><b>Exportar</b><button class="b" onclick="ventasExportarIva()">Libro IVA Digital Ventas (2 TXT para ARCA)</button><button class="g" onclick="libroIvaPdf('ventas')">Descargar Libro IVA Ventas (PDF)</button><span class="s"><b>${R.filter(r=>!ui.vtaOut.has(r.id)).length} de ${R.length}</b> comprobantes marcados (tildá o destildá en la primera columna de la tabla).</span></div>
   ${(v.ivdAvisos||[]).length?`<div class="card" style="margin-bottom:12px"><b>Avisos de la última exportación</b>${v.ivdAvisos.map(a=>`<div class="msg warn">${esc(a)}</div>`).join('')}</div>`:''}
   ${v.form?ventaForm():''}${v.edit?ventaEditForm():''}${v.erp?erpForm():''}
   ${ctrlNumHtml('ventas')}<div class="grid" style="margin-bottom:12px"><div class="card kpi"><b>${R.length}</b><span>Facturas del período</span></div><div class="card kpi"><b>${money(neto)}</b><span>Neto gravado</span></div><div class="card kpi"><b>${money(deb)}</b><span>IVA débito fiscal (las notas de crédito restan)</span></div><div class="card kpi"><b>${money(tot)}</b><span>Total facturado</span></div></div>
