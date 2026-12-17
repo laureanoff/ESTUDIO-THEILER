@@ -97,8 +97,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 .login h1{font-size:30px}.login p{margin:6px 0 24px}
 .login form{background:#fff;border-radius:24px;padding:24px;box-shadow:var(--sh);text-align:left;display:grid;gap:16px;animation:rise .6s var(--ease) .1s backwards}
 label.f{display:grid;gap:6px;font-weight:600;font-size:14px}
-input[type=text],input[type=password],input[type=month],textarea{width:100%;padding:14px 15px;border-radius:13px;border:1.5px solid var(--bd);background:#f8faff;font:inherit;color:var(--tx);transition:border-color .2s,box-shadow .2s,background .2s}
-input:focus,textarea:focus{outline:0;border-color:var(--blue);background:#fff;box-shadow:0 0 0 4px rgba(42,76,200,.14)}
+input[type=text],input[type=password],input[type=month],input[type=search],textarea,.card select{width:100%;padding:14px 15px;border-radius:13px;border:1.5px solid var(--bd);background:#f8faff;font:inherit;color:var(--tx);transition:border-color .2s,box-shadow .2s,background .2s}
+.card select{padding:13px 8px;font-size:15px;text-overflow:ellipsis}
+input:focus,textarea:focus,.card select:focus{outline:0;border-color:var(--blue);background:#fff;box-shadow:0 0 0 4px rgba(42,76,200,.14)}
 .pw{position:relative}.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);padding:8px 10px;font-size:13px;color:var(--mut);border-radius:9px}
 /* Aviso emergente y éxito */
 .toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:60;max-width:92vw;padding:12px 18px;border-radius:14px;background:var(--navy);color:#fff;box-shadow:0 14px 34px rgba(0,0,0,.28);animation:rise .4s var(--spring) both}.toast.err{background:#b3202f}
@@ -356,16 +357,17 @@ function pintarStats(){
 }
 function pintarTabs(){
   pintarStats();const nf=S.falt?S.falt.filter(x=>!x.enviado).length:0,nd=S.docs?S.docs.filter(d=>Date.now()-new Date(d.created_at)<7*864e5).length:0;
-  $('tabs').innerHTML=[['enviar','Enviar','Enviar',I.up],['faltan','Faltantes','Faltan',I.list,nf],['iva','IVA del mes','IVA',I.chart],['venc','Vencimientos','Vencen',I.cal],['docs','Documentos','Archivos',I.doc,nd]].map(([k,t,c,ic,n])=>`<button class="tab ${S.tab===k?'on':''}" onclick="irA('${k}')" aria-current="${S.tab===k}">${ic}<span class="tl">${t}</span><span class="ts">${c}</span>${n?`<span class="badge">${n}</span>`:''}</button>`).join('');
+  $('tabs').innerHTML=[['enviar','Enviar','Enviar',I.up],['faltan','Faltantes','Faltan',I.list,nf],['iva','IVA del mes','IVA',I.chart],['venc','Vencimientos','Vencen',I.cal],['docs','Documentos','Archivos',I.doc,nd],['bib','Mi biblioteca','Biblioteca',I.file]].map(([k,t,c,ic,n])=>`<button class="tab ${S.tab===k?'on':''}" onclick="irA('${k}')" aria-current="${S.tab===k}">${ic}<span class="tl">${t}</span><span class="ts">${c}</span>${n?`<span class="badge">${n}</span>`:''}</button>`).join('');
 }
 function irA(k){if(S.tab===k)return;S.tab=k;pintarTabs();ver();window.scrollTo({top:0,behavior:'smooth'})}
 function ver(){
   const v=$('view');if(!v)return;v.style.animation='none';void v.offsetWidth;v.style.animation='';
-  v.innerHTML=S.tab==='enviar'?vEnviar():S.tab==='faltan'?vFaltan():S.tab==='venc'?vVenc():S.tab==='docs'?vDocs():vIva();
+  v.innerHTML=S.tab==='enviar'?vEnviar():S.tab==='faltan'?vFaltan():S.tab==='venc'?vVenc():S.tab==='docs'?vDocs():S.tab==='bib'?vBib():vIva();
   if(S.tab==='enviar'){pintarStaged();pintarHist();bindDrop()}
   if(S.tab==='iva')cargarIva();
   if(S.tab==='venc')cargarVenc();
   if(S.tab==='docs')cargarDocs();
+  if(S.tab==='bib')cargarBib();
 }
 
 /* ---------- Enviar ---------- */
@@ -592,6 +594,38 @@ async function bajarDoc(id,b){
   try{
     const {data,error}=await sb.storage.from('clientes').createSignedUrl(d.file_path,120,{download:d.file_name||true});if(error||!data)throw error||new Error('No se pudo abrir el archivo.');
     const a=document.createElement('a');a.href=data.signedUrl;a.rel='noopener';a.download=d.file_name||'documento.pdf';document.body.appendChild(a);a.click();a.remove();
+  }catch(e){toast(msgErr(e),'err')}
+  b.disabled=false;b.innerHTML=h;
+}
+
+/* ---------- Mi biblioteca ---------- */
+S.bib=null;S.bq='';S.bm='';S.be='';
+function vBib(){return `<div class="card" style="margin-bottom:12px"><b style="font-size:17px">Mi biblioteca</b><div class="s" style="margin-top:3px">Todo lo que enviaste al estudio, ordenado por mes. Podés abrirlo, descargarlo o imprimirlo para llevar tu propio control.</div>
+ <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"><input id="bq" type="search" placeholder="Buscar por nombre…" value="${esc(S.bq)}" oninput="S.bq=this.value;pintarBib()" style="flex:2 1 180px"><select id="bm" onchange="S.bm=this.value;pintarBib()" style="flex:1 1 130px"></select><select id="be" onchange="S.be=this.value;pintarBib()" style="flex:1 1 130px"><option value="">Todos los estados</option>${Object.keys(EST).map(k=>`<option value="${k}" ${S.be===k?'selected':''}>${EST[k][0]}</option>`).join('')}</select></div></div><div id="bibbox">${S.bib?'':'<div class="sk"></div><div class="sk"></div><div class="sk"></div>'}</div>`}
+async function cargarBib(){
+  const {data,error}=await sb.from('portal_envios').select('id,periodo,file_name,file_path,mime,estado,created_at').order('created_at',{ascending:false}).limit(1000);
+  if(S.tab!=='bib')return;
+  if(error){const b=$('bibbox');if(b)b.innerHTML='<div class="msg err">No pudimos traer tu biblioteca ahora. Probá de nuevo en un rato.</div>';return}
+  S.bib=data||[];pintarBib();
+}
+function bibMes(x){return String(x.periodo||x.created_at||'').slice(0,7)}
+function pintarBib(){
+  const box=$('bibbox');if(!box||!S.bib)return;
+  const meses=[...new Set(S.bib.map(bibMes).filter(Boolean))].sort().reverse(),sm=$('bm');
+  if(sm){sm.innerHTML='<option value="">Todos los meses</option>'+meses.map(m=>`<option value="${m}" ${S.bm===m?'selected':''}>${esc(perTxt(m))}</option>`).join('')}
+  const q=S.bq.trim().toLowerCase(),L=S.bib.filter(x=>(!q||String(x.file_name||'').toLowerCase().includes(q))&&(!S.bm||bibMes(x)===S.bm)&&(!S.be||x.estado===S.be));
+  if(!S.bib.length){box.innerHTML=`<div class="card"><div class="empty"><span class="big">🗂️</span><b style="font-size:18px;color:var(--tx)">Tu biblioteca está vacía</b><br>Las facturas y tickets que envíes desde "Enviar" se guardan acá.</div></div>`;return}
+  if(!L.length){box.innerHTML=`<div class="card"><div class="empty">No hay archivos con ese filtro.</div></div>`;return}
+  const gr={};L.forEach(x=>{(gr[bibMes(x)]=gr[bibMes(x)]||[]).push(x)});
+  box.innerHTML=`<div class="s" style="margin:0 4px 8px">${L.length} archivo${L.length===1?'':'s'}</div>`+Object.keys(gr).sort().reverse().map(m=>`<div class="mes">${/^\d{4}-\d{2}$/.test(m)?esc(perTxt(m)):'Sin período'}</div><div class="card" style="padding:8px 16px">${gr[m].map(x=>{const [t,c]=EST[x.estado]||EST.recibida;const img=/^image\//.test(x.mime||'');return `<div class="row"><div class="dt pdf">${I.file}</div><div class="m"><b>${esc(x.file_name||'Archivo')}</b><span class="s">${img?'Foto':'PDF'} · enviado el ${esc(fAR(String(x.created_at).slice(0,10)))}</span></div><span class="chip ${c}">${t}</span><button class="btn g sm" onclick="bibAbrir('${x.id}','ver',this)">Ver</button><button class="btn sm" onclick="bibAbrir('${x.id}','dl',this)">${I.dl} Descargar</button></div>`}).join('')}</div>`).join('');
+}
+async function bibAbrir(id,modo,b){
+  const x=(S.bib||[]).find(z=>z.id===id);if(!x||!x.file_path)return;
+  const h=b.innerHTML;b.disabled=true;b.innerHTML='<span class="spn"></span>';
+  try{
+    const {data,error}=await sb.storage.from('clientes').createSignedUrl(x.file_path,300,modo==='dl'?{download:x.file_name||true}:undefined);if(error||!data)throw error||new Error('No se pudo abrir el archivo.');
+    if(modo==='dl'){const a=document.createElement('a');a.href=data.signedUrl;a.rel='noopener';a.download=x.file_name||'archivo';document.body.appendChild(a);a.click();a.remove()}
+    else window.open(data.signedUrl,'_blank','noopener');
   }catch(e){toast(msgErr(e),'err')}
   b.disabled=false;b.innerHTML=h;
 }
