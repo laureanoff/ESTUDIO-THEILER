@@ -63,6 +63,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 .drop .big-ico .ico{width:34px;height:34px}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 .drop h3{font-size:21px}.drop .acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.seg{display:flex;gap:4px;background:rgba(255,255,255,.75);padding:5px;border-radius:15px;box-shadow:var(--sh);margin-bottom:14px}.seg button{flex:1;padding:11px 8px;border-radius:11px;font-weight:600;font-size:14.5px;color:var(--mut);transition:background .25s,color .25s}.seg button.on{background:linear-gradient(160deg,#2a4cc8,#1a2f8f);color:#fff;box-shadow:0 6px 16px rgba(26,47,143,.3)}
 .per{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
 .per .nav{width:40px;height:40px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px var(--bd);display:grid;place-items:center;transition:transform .3s var(--spring)}.per .nav:hover{transform:scale(1.1)}.per .nav:active{transform:scale(.9)}
 .per b{font-family:"Bricolage Grotesque",sans-serif;font-size:20px;min-width:150px;text-align:center}
@@ -260,6 +261,7 @@ body::before{display:none}
 <div id="app"></div>
 <input type="file" id="fcam" accept="image/*" capture="environment" class="hide">
 <input type="file" id="ffiles" accept="image/*,application/pdf,.pdf" multiple class="hide">
+<input type="file" id="fres" accept="image/*,application/pdf,.pdf,.xls,.xlsx,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple class="hide">
 <input type="file" id="ffalta" accept="image/*,application/pdf,.pdf" multiple class="hide">
 <script>
 'use strict';
@@ -372,15 +374,16 @@ function ver(){
 
 /* ---------- Enviar ---------- */
 function vEnviar(){
-  const rej=S.envios.filter(x=>x.estado==='rechazada').length;
+  const rej=S.envios.filter(x=>x.estado==='rechazada').length,res=S.modo==='res';
   return `${rej?`<div class="msg err" role="alert"><b>Necesitamos que vuelvas a enviar ${rej} archivo${rej===1?'':'s'}.</b> Mirá el detalle más abajo, en "Lo que enviaste".</div>`:''}
-  <div class="cols"><div><div class="card"><h3>¿De qué mes son las facturas?</h3><div class="per" style="margin:12px 0 0"><button class="nav" onclick="movPer(-1)" aria-label="Mes anterior">${I.chev}</button><b id="perTxt">${perTxt(S.periodo)}</b><button class="nav" onclick="movPer(1)" aria-label="Mes siguiente">${I.chevr}</button></div></div>
-  <div class="drop" id="drop"><div class="big-ico">${I.up}</div><h3>Subí tus facturas</h3><p class="s" style="margin:6px 0 0">Sacales una foto o elegí los PDF. Podés mandar varias juntas.</p>
-   <div class="acts"><button class="btn big" onclick="$('fcam').click()">${I.cam} Sacar foto</button><button class="btn g big" onclick="$('ffiles').click()">${I.file} Elegir archivos</button></div>
+  <div class="cols"><div><div class="seg" role="tablist"><button class="${res?'':'on'}" onclick="setModo('fac')">Facturas y tickets</button><button class="${res?'on':''}" onclick="setModo('res')">Resumen bancario</button></div><div class="card"><h3>${res?'¿De qué mes es el resumen?':'¿De qué mes son las facturas?'}</h3><div class="per" style="margin:12px 0 0"><button class="nav" onclick="movPer(-1)" aria-label="Mes anterior">${I.chev}</button><b id="perTxt">${perTxt(S.periodo)}</b><button class="nav" onclick="movPer(1)" aria-label="Mes siguiente">${I.chevr}</button></div></div>
+  <div class="drop" id="drop"><div class="big-ico">${I.up}</div><h3>${res?'Subí tu resumen bancario':'Subí tus facturas'}</h3><p class="s" style="margin:6px 0 0">${res?'De cualquier banco o cuenta (caja de ahorro, cuenta corriente, tarjeta, billetera). Podés mandar PDF, foto o Excel.':'Sacales una foto o elegí los PDF. Podés mandar varias juntas.'}</p>
+   <div class="acts"><button class="btn big" onclick="$('fcam').click()">${I.cam} Sacar foto</button><button class="btn g big" onclick="$(res?'fres':'ffiles').click()">${I.file} Elegir archivos</button></div>
    <p class="s" style="margin:14px 0 0">También podés arrastrarlos hasta acá.</p></div>
   <div id="staged"></div></div>
   <div><div class="card"><h3>Lo que enviaste</h3><div id="hist"></div></div></div></div>`;
 }
+function setModo(m){if(S.modo===m)return;S.modo=m;if(S.staged.some(x=>x.estado!=='ok'))S.staged=S.staged.filter(x=>x.estado==='ok');ver()}
 function movPer(k){S.periodo=perMov(S.periodo,k);const t=$('perTxt');if(t)t.textContent=perTxt(S.periodo)}
 function bindDrop(){
   const d=$('drop');if(!d)return;
@@ -388,7 +391,7 @@ function bindDrop(){
   ['dragleave','drop'].forEach(ev=>d.addEventListener(ev,e=>{e.preventDefault();d.classList.remove('over')}));
   d.addEventListener('drop',e=>{if(e.dataTransfer&&e.dataTransfer.files.length)agregar(e.dataTransfer.files)});
 }
-['fcam','ffiles'].forEach(id=>document.addEventListener('DOMContentLoaded',()=>{$(id).addEventListener('change',e=>{const L=[...e.target.files];e.target.value='';if(L.length)agregar(L)})}));
+['fcam','ffiles','fres'].forEach(id=>document.addEventListener('DOMContentLoaded',()=>{$(id).addEventListener('change',e=>{const L=[...e.target.files];e.target.value='';if(L.length)agregar(L)})}));
 document.addEventListener('DOMContentLoaded',()=>{$('ffalta').addEventListener('change',e=>{const L=[...e.target.files];e.target.value='';if(L.length&&S.target)agregar(L,S.target,true)})});
 
 async function comprimir(f){
@@ -402,14 +405,15 @@ async function comprimir(f){
 }
 async function agregar(list,vid,auto){
   for(const f of [...list]){
-    const it={id:crypto.randomUUID(),name:f.name||'foto',vid:vid||null,vper:null,estado:'prep'};
+    const it={id:crypto.randomUUID(),name:f.name||'foto',vid:vid||null,vper:null,estado:'prep',tipo:(!vid&&S.modo==='res')?'resumen':'comprobante'};
     if(vid&&S.falt){const v=S.falt.find(x=>x.id===vid);if(v)it.vper=String(v.fecha).slice(0,7)}
     S.staged.push(it);pintarStaged();
     try{
       const t=(f.type||'').toLowerCase(),n=(f.name||'').toLowerCase();
       if(t==='application/pdf'||n.endsWith('.pdf')){if(f.size>15*1048576)throw new Error('El PDF pesa más de 15 MB.');it.blob=t==='application/pdf'?f:new Blob([f],{type:'application/pdf'});it.mime='application/pdf';it.ext='pdf';it.pdf=true}
       else if(t.startsWith('image/')||/\.(jpe?g|png|webp|heic|heif)$/.test(n)){it.blob=await comprimir(f);it.mime='image/jpeg';it.ext='jpg';it.thumb=URL.createObjectURL(it.blob)}
-      else throw new Error('Solo se aceptan fotos y PDF.');
+      else if(it.tipo==='resumen'&&/\.(xlsx?|xlsm)$/.test(n)){if(f.size>15*1048576)throw new Error('El archivo pesa más de 15 MB.');const x=/\.xls$/.test(n);it.blob=f;it.mime=x?'application/vnd.ms-excel':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';it.ext=x?'xls':'xlsx';it.xls=true}
+      else throw new Error(it.tipo==='resumen'?'Para el resumen podés mandar PDF, foto o Excel.':'Solo se aceptan fotos y PDF.');
       it.size=it.blob.size;it.estado='listo';
     }catch(e){it.estado='error';it.error=e.message||'No se pudo leer el archivo.'}
     pintarStaged();
@@ -423,10 +427,10 @@ function pintarStaged(){
   if(!S.staged.length){e.innerHTML='';return}
   const nl=S.staged.filter(x=>x.estado==='listo').length;
   e.innerHTML=`<div class="card"><h3>Para enviar</h3>
-   ${S.staged.map(x=>`<div class="fi"><div class="th" ${x.thumb?`style="background-image:url('${x.thumb}')"`:''}>${x.thumb?'':x.pdf?'PDF':'<span class="lgld sm" style="--s:32px"></span>'}</div>
+   ${S.staged.map(x=>`<div class="fi"><div class="th" ${x.thumb?`style="background-image:url('${x.thumb}')"`:''}>${x.thumb?'':x.pdf?'PDF':x.xls?'XLS':'<span class="lgld sm" style="--s:32px"></span>'}</div>
     <div class="nm"><b>${esc(x.name)}</b><span class="s">${x.estado==='error'?`<span style="color:var(--err)">${esc(x.error)}</span>`:x.estado==='prep'?'Preparando…':x.estado==='subiendo'?'Subiendo…':x.estado==='ok'?'<span style="color:var(--ok)">Enviado ✓</span>':kb(x.size)}</span>${x.estado==='subiendo'?'<div class="bar"><i></i></div>':''}</div>
     ${x.estado==='subiendo'||x.estado==='ok'?'':`<button class="x" onclick="quitar('${x.id}')" aria-label="Quitar">${I.x}</button>`}</div>`).join('')}
-   ${S.staged.some(x=>x.estado==='listo')?`<label class="f" style="margin-top:14px">Comentario para el estudio (opcional)<textarea id="nota" rows="2" maxlength="300" placeholder="Ej.: son las compras de la semana"></textarea></label>`:''}
+   ${S.staged.some(x=>x.estado==='listo')?`<label class="f" style="margin-top:14px">Comentario para el estudio (opcional)<textarea id="nota" rows="2" maxlength="300" placeholder="${S.staged.some(x=>x.tipo==='resumen')?'Ej.: Banco Nación, cuenta corriente':'Ej.: son las compras de la semana'}"></textarea></label>`:''}
    <div style="margin-top:14px"><button class="btn big" style="width:100%" onclick="enviar()" ${nl&&!S.sending?'':'disabled'}>${S.sending?'<span class="spn"></span> Enviando…':`${I.up} Enviar ${nl} archivo${nl===1?'':'s'}`}</button></div></div>`;
 }
 async function enviar(){
@@ -437,7 +441,7 @@ async function enviar(){
     const path=S.me.client_id+'/portal/'+crypto.randomUUID()+'.'+it.ext;
     try{
       const up=await sb.storage.from('clientes').upload(path,it.blob,{contentType:it.mime,upsert:false});if(up.error)throw up.error;
-      const ins=await sb.from('portal_envios').insert({client_id:S.me.client_id,periodo:it.vper||S.periodo,file_path:path,file_name:String(it.name).slice(0,200),mime:it.mime,size_bytes:it.size,nota:nota||null,voucher_id:it.vid||null,created_by:S.user.id});
+      const ins=await sb.from('portal_envios').insert({client_id:S.me.client_id,periodo:it.vper||S.periodo,file_path:path,file_name:String(it.name).slice(0,200),mime:it.mime,size_bytes:it.size,nota:nota||null,voucher_id:it.vid||null,tipo:it.tipo||'comprobante',created_by:S.user.id});
       if(ins.error){await sb.storage.from('clientes').remove([path]);throw ins.error}
       it.estado='ok';ok++;
     }catch(e){it.estado='error';it.error=msgErr(e);mal++}
@@ -452,14 +456,14 @@ async function enviar(){
 
 /* ---------- Historial ---------- */
 async function cargarEnvios(){
-  const {data,error}=await sb.from('portal_envios').select('id,periodo,file_name,estado,motivo,created_at,voucher_id').order('created_at',{ascending:false}).limit(40);
-  if(!error)S.envios=data||[];pintarHist();pintarTabs();
+  const {data,error}=await sb.from('portal_envios').select('id,periodo,file_name,estado,motivo,created_at,voucher_id,tipo').order('created_at',{ascending:false}).limit(40);
+  if(!error)S.envios=data||[];pintarHist();pintarTabs();cargarRes();
 }
 const EST={recibida:['Recibida','c-rec'],en_revision:['En revisión','c-rev'],procesada:['Procesada','c-ok'],rechazada:['Necesitamos otra foto','c-no']};
 function pintarHist(){
   const e=$('hist');if(!e)return;
   if(!S.envios.length){e.innerHTML=`<div class="empty"><span class="big">🧾</span>Todavía no enviaste nada.<br>Lo que subas va a aparecer acá.</div>`;return}
-  e.innerHTML=S.envios.map(x=>{const [t,c]=EST[x.estado]||EST.recibida;return `<div class="row"><div class="m"><b>${esc(x.file_name||'Archivo')}</b><span class="s">${esc(fAR(String(x.created_at).slice(0,10)))}${x.periodo?' · '+esc(perTxt(x.periodo)):''}</span>${x.estado==='rechazada'&&x.motivo?`<div class="s" style="color:var(--err);margin-top:3px">${esc(x.motivo)}</div>`:''}</div><span class="chip ${c}">${t}</span>${x.estado==='recibida'?`<button class="btn g sm" onclick="borrarEnvio('${x.id}')" aria-label="Quitar este envío">${I.x}</button>`:''}</div>`}).join('');
+  e.innerHTML=S.envios.map(x=>{const [t,c]=EST[x.estado]||EST.recibida;return `<div class="row"><div class="m"><b>${esc(x.file_name||'Archivo')}${x.tipo==='resumen'?' <span class="chip c-rec" style="font-size:11px">Resumen bancario</span>':''}</b><span class="s">${esc(fAR(String(x.created_at).slice(0,10)))}${x.periodo?' · '+esc(perTxt(x.periodo)):''}</span>${x.estado==='rechazada'&&x.motivo?`<div class="s" style="color:var(--err);margin-top:3px">${esc(x.motivo)}</div>`:''}</div><span class="chip ${c}">${t}</span>${x.estado==='recibida'?`<button class="btn g sm" onclick="borrarEnvio('${x.id}')" aria-label="Quitar este envío">${I.x}</button>`:''}</div>`}).join('');
 }
 async function borrarEnvio(id){
   if(!confirm('¿Querés sacar este archivo de lo que enviaste?'))return;
@@ -493,13 +497,26 @@ async function cargarFaltantes(){
   const {data,error}=await sb.rpc('portal_faltantes');
   S.falt=error?null:(data||[]);pintarTabs();if(S.tab==='faltan')ver();
 }
-function vFaltan(){
+function vFaltan(){return vFaltan0()+resBancHtml()}
+function vFaltan0(){
   if(S.falt===null)return `<div class="sk"></div><div class="sk"></div><div class="sk"></div>`;
   if(!S.falt.length)return `<div class="card"><div class="empty"><span class="big">🎉</span><b style="font-size:18px;color:var(--tx)">¡Estás al día!</b><br>No hay facturas pendientes de enviar.</div></div>`;
   const pend=S.falt.filter(x=>!x.enviado).length,porMes=new Map();S.falt.forEach(x=>{const m=String(x.fecha).slice(0,7);if(!porMes.has(m))porMes.set(m,[]);porMes.get(m).push(x)});
   return `<div class="card"><h3>${pend?`Nos faltan ${pend} factura${pend===1?'':'s'}`:'Ya enviaste todo lo que faltaba'}</h3><p class="s" style="margin:4px 0 0">Son comprobantes que figuran en ARCA a tu nombre. Tocá <b>Subir</b> y mandanos la factura (foto o PDF).</p>
   ${[...porMes].map(([m,L])=>`<div class="mes">${esc(perTxt(m))}</div>${L.map(x=>`<div class="row"><div class="m"><b>${esc(x.emisor_nombre||'Proveedor')}</b><span class="s">${esc(fAR(x.fecha))} · ${esc(TIPOS[x.tipo_cmp]||'Comprobante')} ${esc(nroF(x.punto_venta,x.numero))} · ${money(x.importe_total)}</span></div>${x.enviado?`<span class="chip c-rev">Enviada</span>`:`<button class="btn sm" onclick="subirFalta('${x.id}')">${I.up} Subir</button>`}</div>`).join('')}`).join('')}</div>`;
 }
+S.resP=null;
+async function cargarRes(){
+  const {data,error}=await sb.from('portal_envios').select('periodo').eq('tipo','resumen').limit(500);
+  if(!error){S.resP=new Set((data||[]).map(x=>x.periodo));if(S.tab==='faltan')ver()}
+}
+function resBancHtml(){
+  if(!S.resP)return '';
+  const h=perHoy(),L=[1,2,3].map(k=>perMov(h,-k));
+  return `<div class="card" style="margin-top:14px"><h3>Resúmenes bancarios</h3><p class="s" style="margin:4px 0 0">Estos no figuran en ARCA, así que no aparecen como faltantes. Los necesitamos para tu contabilidad: mandanos el resumen de cada mes (de todas tus cuentas).</p>
+  ${L.map(m=>{const ok=S.resP.has(m);return `<div class="row"><div class="m"><b>${esc(perTxt(m))}</b><span class="s">${ok?'Ya recibimos un resumen de este mes':'Todavía no recibimos el resumen'}</span></div>${ok?'<span class="chip c-ok">Enviado ✓</span>':''}<button class="btn ${ok?'g ':''}sm" onclick="enviarResumen('${m}')">${I.up} ${ok?'Mandar otro':'Enviar'}</button></div>`}).join('')}</div>`;
+}
+function enviarResumen(m){S.modo='res';S.periodo=m;S.tab='enviar';pintarTabs();ver();window.scrollTo({top:0,behavior:'smooth'})}
 function subirFalta(id){S.target=id;$('ffalta').click()}
 
 /* ---------- IVA estimado ---------- */
@@ -509,6 +526,19 @@ function ivaCalcular(p){
   if(ST<0)stNuevo=r2(stAnt-ST);else{usadoST=Math.min(stAnt,ST);base=r2(ST-usadoST);stNuevo=r2(stAnt-usadoST)}
   const aplicables=r2(sldAnt+ret+pag),consumido=Math.min(base,aplicables),reint=Math.max(0,p.reint||0),libre=r2(aplicables-consumido);
   return {saldoTecnico:ST,usadoST:r2(usadoST),base,aplicables,consumido:r2(consumido),aPagar:r2(base-consumido),stNuevo,reint:r2(Math.min(reint,libre)),sldNuevo:r2(Math.max(0,libre-reint))};
+}
+function ivaDesglose(d,r,pagar){
+  const kv=(t,v,neg,cls)=>`<div class="kv ${cls||''}"><span>${t}</span><b>${neg?'− ':''}${money(v)}</b></div>`,
+    ri=d.retIva||0,pl=d.incl?(d.percLibro||0):0,ex=d.extra||0,pg=d.pagos||0,sa=Math.max(0,d.sldAnt||0),ta=Math.max(0,d.stAnt||0);
+  const grupo=(t,rows)=>rows.length?`<div class="mes" style="margin:14px 0 2px;font-size:12px">${t}</div>${rows.join('')}`:'';
+  return `<div class="card"><h3>Cómo se calcula</h3>
+   ${kv('IVA de tus ventas (débito)',d.deb||0)}${kv('IVA de tus compras (crédito)',d.cred||0,true)}
+   ${kv('Saldo técnico del mes',r.saldoTecnico,false,'t')}
+   ${grupo('Saldos de meses anteriores',[kv('Saldo técnico a favor',ta),r.usadoST>0?kv('Saldo técnico usado este mes',r.usadoST,true):'',kv('Saldo de libre disponibilidad',sa)])}
+   ${grupo('Retenciones, percepciones y pagos del período',[ri?kv('Retenciones de IVA que te hicieron',ri,true):'',pl?kv('Percepciones de IVA (de tus compras)',pl,true):'',ex?kv('Otras retenciones y percepciones',ex,true):'',pg?kv('Pagos a cuenta',pg,true):'',(!ri&&!pl&&!ex&&!pg)?'<div class="kv"><span>Sin retenciones, percepciones ni pagos a cuenta cargados</span><b>$ 0,00</b></div>':''])}
+   ${r.consumido>0?kv('Total aplicado contra el saldo del mes',r.consumido,true):''}
+   ${kv(pagar?'IVA a pagar':'Resultado',pagar?r.aPagar:0,false,'t')}
+   ${grupo('Lo que pasa al mes siguiente',[kv('Saldo técnico a favor',r.stNuevo),kv('Saldo de libre disponibilidad',r.sldNuevo),r.reint>0?kv('Devolución / reintegro del período',r.reint):''])}</div>`;
 }
 function vIva(){
   const m=S.ivaPer;
@@ -525,13 +555,7 @@ async function cargarIva(){
   const falt=(S.falt||[]).filter(x=>!x.enviado&&String(x.fecha).slice(0,7)===per).length,pagar=r.aPagar>0.005,fav=r.stNuevo+r.sldNuevo;
   box.innerHTML=`<div class="ivag"><div><div class="hero"><small>${pagar?'IVA estimado a pagar':'Este mes no hay IVA a pagar'}</small><div class="n" id="ivaN" data-v="${pagar?r.aPagar:fav}">${money(0)}</div><small>${pagar?'Estimación con lo cargado hasta hoy':(fav>0?'Saldo a favor que pasa al mes siguiente':'Saldo en cero')}</small></div>
   ${falt?`<div class="msg warn"><b>Ojo:</b> hay ${falt} factura${falt===1?'':'s'} de este mes que todavía no enviaste. Cuando lleguen, el IVA puede cambiar. <a href="#" onclick="irA('faltan');return false" style="color:inherit;font-weight:700">Verlas</a></div>`:''}
-  </div><div><div class="card"><h3>Cómo se calcula</h3>
-   <div class="kv"><span>IVA de tus ventas (débito)</span><b>${money(data.deb)}</b></div>
-   <div class="kv"><span>IVA de tus compras (crédito)</span><b>− ${money(data.cred)}</b></div>
-   <div class="kv t"><span>Saldo técnico del mes</span><b>${money(r.saldoTecnico)}</b></div>
-   ${r.usadoST>0?`<div class="kv"><span>Saldo técnico a favor de meses anteriores</span><b>− ${money(r.usadoST)}</b></div>`:''}
-   ${r.consumido>0?`<div class="kv"><span>Retenciones, percepciones y saldos a favor aplicados</span><b>− ${money(r.consumido)}</b></div>`:''}
-   <div class="kv t"><span>${pagar?'IVA a pagar':'Resultado'}</span><b>${pagar?money(r.aPagar):money(0)}</b></div></div>
+  </div><div>${ivaDesglose(data,r,pagar)}
   <div class="msg inf" style="margin-top:6px">Es una <b>estimación</b>: se arma con los comprobantes cargados al día de hoy. El valor definitivo lo confirma el estudio al presentar la declaración.</div></div></div>`;
   const n=$('ivaN'),v=Number(n.dataset.v)||0;
   if(matchMedia('(prefers-reduced-motion:reduce)').matches){n.textContent=money(v);return}
@@ -603,7 +627,7 @@ S.bib=null;S.bq='';S.bm='';S.be='';
 function vBib(){return `<div class="card" style="margin-bottom:12px"><b style="font-size:17px">Mi biblioteca</b><div class="s" style="margin-top:3px">Todo lo que enviaste al estudio, ordenado por mes. Podés abrirlo, descargarlo o imprimirlo para llevar tu propio control.</div>
  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"><input id="bq" type="search" placeholder="Buscar por nombre…" value="${esc(S.bq)}" oninput="S.bq=this.value;pintarBib()" style="flex:2 1 180px"><select id="bm" onchange="S.bm=this.value;pintarBib()" style="flex:1 1 130px"></select><select id="be" onchange="S.be=this.value;pintarBib()" style="flex:1 1 130px"><option value="">Todos los estados</option>${Object.keys(EST).map(k=>`<option value="${k}" ${S.be===k?'selected':''}>${EST[k][0]}</option>`).join('')}</select></div></div><div id="bibbox">${S.bib?'':'<div class="sk"></div><div class="sk"></div><div class="sk"></div>'}</div>`}
 async function cargarBib(){
-  const {data,error}=await sb.from('portal_envios').select('id,periodo,file_name,file_path,mime,estado,created_at').order('created_at',{ascending:false}).limit(1000);
+  const {data,error}=await sb.from('portal_envios').select('id,periodo,file_name,file_path,mime,estado,created_at,tipo').order('created_at',{ascending:false}).limit(1000);
   if(S.tab!=='bib')return;
   if(error){const b=$('bibbox');if(b)b.innerHTML='<div class="msg err">No pudimos traer tu biblioteca ahora. Probá de nuevo en un rato.</div>';return}
   S.bib=data||[];pintarBib();
@@ -617,7 +641,7 @@ function pintarBib(){
   if(!S.bib.length){box.innerHTML=`<div class="card"><div class="empty"><span class="big">🗂️</span><b style="font-size:18px;color:var(--tx)">Tu biblioteca está vacía</b><br>Las facturas y tickets que envíes desde "Enviar" se guardan acá.</div></div>`;return}
   if(!L.length){box.innerHTML=`<div class="card"><div class="empty">No hay archivos con ese filtro.</div></div>`;return}
   const gr={};L.forEach(x=>{(gr[bibMes(x)]=gr[bibMes(x)]||[]).push(x)});
-  box.innerHTML=`<div class="s" style="margin:0 4px 8px">${L.length} archivo${L.length===1?'':'s'}</div>`+Object.keys(gr).sort().reverse().map(m=>`<div class="mes">${/^\d{4}-\d{2}$/.test(m)?esc(perTxt(m)):'Sin período'}</div><div class="card" style="padding:8px 16px">${gr[m].map(x=>{const [t,c]=EST[x.estado]||EST.recibida;const img=/^image\//.test(x.mime||'');return `<div class="row"><div class="dt pdf">${I.file}</div><div class="m"><b>${esc(x.file_name||'Archivo')}</b><span class="s">${img?'Foto':'PDF'} · enviado el ${esc(fAR(String(x.created_at).slice(0,10)))}</span></div><span class="chip ${c}">${t}</span><button class="btn g sm" onclick="bibAbrir('${x.id}','ver',this)">Ver</button><button class="btn sm" onclick="bibAbrir('${x.id}','dl',this)">${I.dl} Descargar</button></div>`}).join('')}</div>`).join('');
+  box.innerHTML=`<div class="s" style="margin:0 4px 8px">${L.length} archivo${L.length===1?'':'s'}</div>`+Object.keys(gr).sort().reverse().map(m=>`<div class="mes">${/^\d{4}-\d{2}$/.test(m)?esc(perTxt(m)):'Sin período'}</div><div class="card" style="padding:8px 16px">${gr[m].map(x=>{const [t,c]=EST[x.estado]||EST.recibida;const img=/^image\//.test(x.mime||'');return `<div class="row"><div class="dt pdf">${I.file}</div><div class="m"><b>${esc(x.file_name||'Archivo')}${x.tipo==='resumen'?' <span class="chip c-rec" style="font-size:11px">Resumen bancario</span>':''}</b><span class="s">${img?'Foto':/sheet|excel/.test(x.mime||'')?'Excel':'PDF'} · enviado el ${esc(fAR(String(x.created_at).slice(0,10)))}</span></div><span class="chip ${c}">${t}</span><button class="btn g sm" onclick="bibAbrir('${x.id}','ver',this)">Ver</button><button class="btn sm" onclick="bibAbrir('${x.id}','dl',this)">${I.dl} Descargar</button></div>`}).join('')}</div>`).join('');
 }
 async function bibAbrir(id,modo,b){
   const x=(S.bib||[]).find(z=>z.id===id);if(!x||!x.file_path)return;
