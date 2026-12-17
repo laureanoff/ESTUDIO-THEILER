@@ -966,21 +966,25 @@ function iibbParseListado(pages){
 /** Libro IVA Ventas (PDF del sistema del estudio). */
 function iibbParseLibro(pages){
   const O={rows:[],avisos:[],razon:null,cuit:null,periodo:null,totalImpreso:null,paginas:pages.length};
-  const MON=/-?\d{1,3}(?:\.\d{3})*,\d{2}/g;let prev=null;
+  const MON=/-?(?:\d{1,3}(?:\.\d{3})+|\d+),\d{2}/g;let prev=null,pend=null;
   pages.forEach((P,pi)=>{
     P.forEach((raw,li)=>{
       const l=String(raw).replace(/\s+/g,' ').trim();if(!l)return;let m;
       if(pi===0&&li<4&&!O.razon){const r=l.replace(/\s*Folio Nro\.?:?\s*\d+\s*$/i,'').trim();if(r&&!/^CUIT|LIBRO|Per[ií]odo/i.test(r))O.razon=r}
       if((m=l.match(/CUIT\s*:\s*(\d{11})/i)))O.cuit=O.cuit||m[1];
       if((m=l.match(/Per[ií]odo\s*:\s*(\d{2})\/(\d{4})/i)))O.periodo=m[2]+'-'+m[1];
+      if(!O.totalImpreso&&(m=l.match(/^TOTALES\s*:\s*((?:-?(?:\d{1,3}(?:\.\d{3})+|\d+),\d{2}\s*){3,})$/i))){const n=(m[1].match(MON)||[]).map(iibbC);O.totalImpreso={cant:null,neto:n[0],iva:n[n.length-2],total:n[n.length-1]};return}
       if((m=l.match(/^CANTIDAD DE COMPROBANTES\s*:\s*(\d+)\s+TOTALES\s*:\s*(.*)$/i))){const n=(m[2].match(MON)||[]).map(iibbC);O.totalImpreso={cant:Number(m[1]),neto:n[0],iva:n[n.length-2],total:n[n.length-1]};return}
-      if((m=l.match(/^(\d{2}\/\d{2}\/\d{4})\s+(.+?)\s+(\d{12})\s+(.+?)\s+(\d{11})\s+([A-Z]{1,3})\s+(.*)$/))){
-        const nums=(m[7].match(MON)||[]).map(iibbC),resto=m[7].replace(MON,'').trim();
+      if((m=l.match(/^(\d{2}\/\d{2}\/\d{4})\s+(.+?)\s+(\d{4}-?\d{8})\s+(.+?)\s*(?<!\d)(\d{11})\s+([A-Z]{1,3})(?:\s+(.*))?$/))){
+        m[3]=m[3].replace('-','');const nums=((m[7]||'').match(MON)||[]).map(iibbC);
         const nom=iibbNorm(m[2]),tp=/CRED/.test(nom)?'NC':/DEB/.test(nom)?'ND':/FACTURA/.test(nom)?'FC':'OTRO',lt=(nom.match(/\b([ABCM])$/)||[])[1]||'';
         const r={fecha:iibbFechaISO(m[1]),nombre:m[2].trim(),tipo:tp==='ND'?'FC':tp,nd:tp==='ND',letra:lt,pv:m[3].slice(0,4),num:m[3].slice(4),cliente:m[4].trim(),cuit:m[5],cond:m[6],nums,pag:pi+1};
-        if(nums.length<3){O.avisos.push(`Renglón del libro sin importes completos (pág. ${pi+1}): ${l.slice(0,70)}`);return}
-        iibbLibroImportes(r);O.rows.push(r);prev=r;return;
+        if(pend&&!pend.ok)O.avisos.push(`Renglón del libro sin importes completos (pág. ${pend.pag}): ${pend.nombre} ${pend.pv}-${pend.num}`);
+        if(iibbLibroImportes(r)){O.rows.push(r);pend=null}else{O.rows.push(r);pend=r}
+        prev=r;return;
       }
+      /* importes partidos en dos líneas (el sistema imprime un renglón de más abajo): se completan los del renglón anterior */
+      if(pend&&!/^\d{2}\/\d{2}\//.test(l)&&!l.replace(MON,'').trim()){pend.nums=pend.nums.concat((l.match(MON)||[]).map(iibbC));if(iibbLibroImportes(pend))pend=null;return}
       /* renglón de continuación (otra alícuota del mismo comprobante): sin fecha ni comprobante */
       if(prev&&!/^\d{2}\/\d{2}\//.test(l)&&!/CANTIDAD|TOTAL|NETO|FECHA|LIBRO|Folio|CUIT|Per[ií]odo/i.test(l)){
         const nums=(l.match(MON)||[]).map(iibbC);
@@ -992,18 +996,28 @@ function iibbParseLibro(pages){
 }
 /** Con los importes de un renglón: [neto gravado, (no gravado / percepción)…, IVA, %, total] */
 function iibbLibroImportes(r){
-  const n=r.nums,tot=n[n.length-1],al=n[n.length-2],iva=n[n.length-3],ex=n.slice(0,-3);
-  r.totalC=tot;r.alicC=al;r.ivaC=iva;r.alic=al/100;
-  if(ex.length===0){r.netoC=0;r.extraC=0;return}
-  if(ex.length===1){r.netoC=ex[0];r.extraC=0;return}
-  /* varios importes antes del IVA: el neto gravado es el que, por la alícuota, da el IVA; lo demás es no gravado/percepción */
-  let k=ex.findIndex(v=>Math.abs(Math.round(v*al/10000)-iva)<=2);if(k<0)k=0;
-  r.netoC=ex[k];r.extraC=ex.reduce((a,v,i)=>a+(i===k?0:v),0);
+  const n=r.nums;if(n.length<3)return false;
+  const ALIC=[2100,1050,2700,250,500],tot=n[n.length-1];
+  /* se busca la alícuota: el valor conocido cuyo anterior es el IVA de algún otro importe (neto gravado) */
+  for(let k=n.length-2;k>=1;k--){
+    if(!ALIC.includes(n[k]))continue;const iva=n[k-1],resto=[];
+    n.forEach((v,i)=>{if(i!==k&&i!==k-1&&i!==n.length-1)resto.push(v)});
+    const j=resto.findIndex(v=>Math.abs(Math.round(v*n[k]/10000)-iva)<=2);if(j<0)continue;
+    const ex=resto.reduce((a,v,i)=>a+(i===j?0:v),0);
+    if(Math.abs(resto[j]+iva+ex-tot)>2)continue;
+    r.totalC=tot;r.alicC=n[k];r.ivaC=iva;r.alic=n[k]/10000;r.netoC=resto[j];r.extraC=ex;return true;
+  }
+  /* alícuota 0 / sin IVA: neto, extras, IVA 0, alícuota 0, total */
+  if(n.length>=3&&n[n.length-2]===0&&n[n.length-3]===0&&!(n.length===3)){const ex=n.slice(0,-3);r.totalC=tot;r.alicC=0;r.ivaC=0;r.alic=0;r.netoC=ex[0];r.extraC=ex.slice(1).reduce((a,v)=>a+v,0);return true}
+  if(n.length===4&&n[2]===0){r.totalC=tot;r.alicC=0;r.ivaC=n[1];r.alic=0;r.netoC=n[0];r.extraC=0;return n[1]===0}
+  return false;
 }
 /** Libro agrupado por comprobante: grupos por alícuota {ab(puntos base),grossC,netoC,ivaC} */
-function iibbLibroComps(libro){
+function iibbLibroComps(libro,letras){
   const M=new Map(),dup=[];
   libro.rows.forEach(r=>{
+    /* el libro de COFRATER imprime las notas de crédito sin la letra ("NOTA DE CREDITO ELECT"): se toma del listado, o se deduce de la condición */
+    if(!r.letra)r.letra=(letras&&letras[r.tipo+'|'+r.pv+'|'+r.num])||(r.cond==='RI'||r.cond==='M'?'A':'B');
     const k=[r.tipo,r.letra,r.pv,r.num].join('|');let c=M.get(k);
     if(!c){c={key:k,tipo:r.tipo,letra:r.letra,pv:r.pv,num:r.num,fecha:r.fecha,cliente:r.cliente,cuit:r.cuit,grupos:[],totC:0,netoC:0,ivaC:0,filas:0,pag:r.pag};M.set(k,c)}
     else if(!r.cont&&c.filas&&c.fecha===r.fecha&&!c.grupos.some(()=>false)){
@@ -1047,7 +1061,8 @@ function iibbProcesar(inp){
   const reglas=inp.reglas&&inp.reglas.length?inp.reglas:IIBB_REG0,acts=inp.actividades||IIBB_ACT0,ed=inp.ediciones||[];
   const R={lineas:[],comps:{},obs:[],avisos:[],reglas,per:inp.periodo||null};
   const todos=[...(inp.fac?inp.fac.lineas:[]),...(inp.nc?inp.nc.lineas:[])];
-  const L=inp.libro?iibbLibroComps(inp.libro):{M:new Map(),dup:[]};
+  const letrasLib={};todos.forEach(z=>{if(z.letra)letrasLib[z.tipo+'|'+z.pv+'|'+z.num]=z.letra});
+  const L=inp.libro?iibbLibroComps(inp.libro,letrasLib):{M:new Map(),dup:[]};
   /* período */
   const per=inp.periodo;
   const chk=(nom,desde,hasta)=>{if(desde&&per&&desde.slice(0,7)!==per)R.avisos.push(`${nom}: el período del archivo es ${desde.slice(5,7)}/${desde.slice(0,4)} y estás liquidando ${per.slice(5)}/${per.slice(0,4)}.`);if(desde&&hasta&&desde.slice(0,7)!==hasta.slice(0,7))R.avisos.push(`${nom}: abarca más de un mes (${desde} a ${hasta}).`)};
