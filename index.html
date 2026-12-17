@@ -1785,11 +1785,11 @@ function vPortalAcc(){
 function portalFila(x,ed){
   const c=ptCli(x.client_id),[t,k]=PT_EST[x.estado]||PT_EST.recibida,abierto=PP.vinc===x.id;
   return `<div class="card" style="margin-bottom:10px"><div class="row" style="gap:12px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b style="cursor:pointer" title="Ver su biblioteca" onclick="bibIr('${x.client_id}')">${esc(c?c.razon_social:'Cliente')}</b>
-   <div class="s">${esc(x.file_name||'Archivo')} · ${esc(fAR(String(x.created_at).slice(0,10)))}${x.periodo?' · período '+esc(x.periodo.slice(5)+'/'+x.periodo.slice(0,4)):''}</div>
+   <div class="s">${x.tipo==='resumen'?'<span class="tag" style="background:var(--blu);color:var(--blut)">Resumen bancario</span> ':''}${esc(x.file_name||'Archivo')} · ${esc(fAR(String(x.created_at).slice(0,10)))}${x.periodo?' · período '+esc(x.periodo.slice(5)+'/'+x.periodo.slice(0,4)):''}</div>
    ${x.nota?`<div class="s">Comentario: “${esc(x.nota)}”</div>`:''}${x.voucher_id?'<div class="s">Lo mandó para una factura que figuraba como faltante.</div>':''}${x.motivo?`<div class="s" style="color:var(--redt)">Motivo: ${esc(x.motivo)}</div>`:''}</div>
    <span class="tag" style="background:var(--${k});color:var(--${k}t)">${t}</span></div>
    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="g sm" onclick="portalVer('${x.id}')">Ver archivo</button>
-   ${x.estado!=='procesada'?`<button class="b sm" onclick="portalLector('${x.id}')">Leer con el lector de facturas</button><button class="g sm" onclick="portalVincAbrir('${x.id}')">${x.voucher_id?'Confirmar factura recibida':'Vincular a una factura que falta'}</button><button class="g sm" onclick="portalEstado('${x.id}','procesada')">Marcar como procesada</button><button class="g sm" onclick="portalRechazar('${x.id}')">Pedir otra foto</button>`:''}</div>
+   ${x.tipo==='resumen'?(x.estado!=='procesada'?`<button class="g sm" onclick="portalEstado('${x.id}','procesada')">Marcar como procesado</button><span class="s">Cargalo en Resúmenes bancarios del cliente.</span>`:''):x.estado!=='procesada'?`<button class="b sm" onclick="portalLector('${x.id}')">Leer con el lector de facturas</button><button class="g sm" onclick="portalVincAbrir('${x.id}')">${x.voucher_id?'Confirmar factura recibida':'Vincular a una factura que falta'}</button><button class="g sm" onclick="portalEstado('${x.id}','procesada')">Marcar como procesada</button><button class="g sm" onclick="portalRechazar('${x.id}')">Pedir otra foto</button>`:''}</div>
    ${portalSugHtml(x)}${abierto?portalVincHtml(x):''}</div>`;
 }
 function portalVincHtml(x){
@@ -1868,7 +1868,7 @@ async function portalAutoSeguro(){
   if(PA.busy||Date.now()-(PA.t||0)<20000||!autoOn()||!me||!prof||prof.role==='liquidador'||!canEdit()||!ui.clients)return;
   PA.busy=true;PA.t=Date.now();let hechos=0,dudosos=0,quien=[];
   try{
-    const {data,error}=await sb.from('portal_envios').select('*').eq('estado','recibida').is('voucher_id',null).eq('auto_intento',false).order('created_at').limit(4);
+    const {data,error}=await sb.from('portal_envios').select('*').eq('estado','recibida').eq('tipo','comprobante').is('voucher_id',null).eq('auto_intento',false).order('created_at').limit(4);
     if(error||!data||!data.length)return;
     for(const x of data){
       const cl=await sb.from('portal_envios').update({auto_intento:true}).eq('id',x.id).eq('auto_intento',false).select('id');
@@ -3024,18 +3024,21 @@ function waNum(raw){
   return {num:'549'+d,ok:d.length===10};
 }
 function contactoPedir(f){const L=f.ct.filter(x=>x.whatsapp);return L.find(x=>x.id===(f.rec&&f.rec.cid))||L.find(x=>x.is_entrega)||L[0]||null}
-function buildMsg(c,ct,periodo,rows,det,fmt){
-  if(!rows.length)return '';
+function buildMsg(c,ct,periodo,rows,det,fmt,resb){
+  if(!rows.length&&!resb)return '';
   const nom=ct?String(ct.nombre).trim().split(/\s+/)[0]:'',per=periodo.slice(5)+'/'+periodo.slice(0,4),n=rows.length,lim=15,arch=fmt==='xlsx'?'el Excel':'el PDF';
-  const cab=`Hola${nom?' '+nom:''}, ¿cómo estás? Te escribimos de Estudio Theiler. Para cerrar el período ${per} de ${c.razon_social} ${n===1?'nos falta 1 factura':'nos faltan '+n+' facturas'}.`;
+  const saludo=`Hola${nom?' '+nom:''}, ¿cómo estás? Te escribimos de Estudio Theiler. Para cerrar el período ${per} de ${c.razon_social}`;
+  const rb=`necesitamos los resúmenes bancarios de ${per} (de todas las cuentas: caja de ahorro, cuenta corriente, tarjeta, billetera). Podés mandarlos por acá o subirlos desde el portal, en "Enviar" y después "Resumen bancario" (sirven PDF, foto o Excel).`;
+  if(!rows.length)return `${saludo} ${rb}\n\nMuchas gracias.`;
+  const cab=`${saludo} ${n===1?'nos falta 1 factura':'nos faltan '+n+' facturas'}.`;
   let cuerpo=`Te paso en ${arch} adjunto el detalle de lo que falta.`;
   if(det){const L=rows.slice(0,lim).map(v=>`- ${fAR(v.fecha).slice(0,5)} ${v.emisor_nombre||cuitF(v.emisor_cuit)}, ${tipoTxt(v)} ${nroF(v.punto_venta,v.numero)}`);cuerpo=`${L.join('\n')}${n>lim?`\n...y ${n-lim} más (están en ${arch} adjunto).`:''}\n\nTe paso también ${arch} con el detalle.`}
-  return `${cab}\n\n${cuerpo}\n\nCuando puedas, ¿nos las acercás o nos las mandás por acá? Muchas gracias.`;
+  return `${cab}\n\n${cuerpo}${resb?`\n\nAdemás ${rb}`:''}\n\nCuando puedas, ¿nos las acercás o nos las mandás por acá? Muchas gracias.`;
 }
 async function initPedir(){
   const f=ui.ficha,wp=workPeriod(),has=f.per.find(p=>p.periodo.slice(0,7)===(f.recPer||wp));
   const per=has?has.periodo.slice(0,7):(f.per[0]?f.per[0].periodo.slice(0,7):null);
-  f.rec={periodo:per,rev:false,det:false,fmt:'pdf',rows:[],msg:'',dirty:false,cid:null,loading:!!per};draw();
+  f.rec={periodo:per,rev:false,det:false,resb:false,fmt:'pdf',rows:[],msg:'',dirty:false,cid:null,loading:!!per};draw();
   try{await loadSched()}catch(e){}
   if(per)await loadRec();
 }
@@ -3045,12 +3048,12 @@ async function loadRec(){
   try{
     const est=r.rev?['no_recibida','pendiente_revision']:['no_recibida'];
     r.rows=await fetchAll((a,b)=>sb.from('vouchers').select('id,fecha,emisor_cuit,emisor_nombre,tipo_cmp,punto_venta,numero,importe_total,doc_status,raw').eq('period_id',pr.period_id).in('doc_status',est).order('fecha').order('numero').range(a,b));
-    if(!r.dirty)r.msg=buildMsg(c,contactoPedir(f),r.periodo,r.rows,r.det,r.fmt);
+    if(!r.dirty)r.msg=buildMsg(c,contactoPedir(f),r.periodo,r.rows,r.det,r.fmt,r.resb);
   }catch(e){flash(errTxt(e),'err')}
   r.loading=false;draw();
 }
 function recOpt(k,v){const r=ui.ficha.rec;r[k]=v;if(k==='periodo'||k==='rev'){r.dirty=false;loadRec()}else{if(!r.dirty)rebuildMsg();draw()}}
-function rebuildMsg(){const f=ui.ficha,r=f.rec,c=ui.clients.find(x=>x.id===f.id);r.msg=buildMsg(c,contactoPedir(f),r.periodo,r.rows,r.det,r.fmt)}
+function rebuildMsg(){const f=ui.ficha,r=f.rec,c=ui.clients.find(x=>x.id===f.id);r.msg=buildMsg(c,contactoPedir(f),r.periodo,r.rows,r.det,r.fmt,r.resb)}
 function vPedir(c,f){
   const r=f.rec,ed=canEdit();
   if(esExento(c))return '<div class="msg info">'+esc(exentoMsg(c.id))+'</div>';
@@ -3061,12 +3064,13 @@ function vPedir(c,f){
   <label>Período<br><select onchange="recOpt('periodo',this.value)">${f.per.map(p=>{const v=p.periodo.slice(0,7);return `<option value="${v}" ${v===r.periodo?'selected':''}>${v.slice(5)}/${v.slice(0,4)}</option>`}).join('')}</select></label>
   <label style="display:flex;gap:6px;align-items:center;color:var(--tx);margin-bottom:8px"><input type="checkbox" style="margin:0" ${r.rev?'checked':''} onchange="recOpt('rev',this.checked)"> Incluir pendientes de revisión</label>
   <label>Archivo adjunto<br><select onchange="recOpt('fmt',this.value)"><option value="pdf" ${r.fmt==='pdf'?'selected':''}>PDF</option><option value="xlsx" ${r.fmt==='xlsx'?'selected':''}>Excel</option></select></label>
-  <label style="display:flex;gap:6px;align-items:center;color:var(--tx);margin-bottom:8px"><input type="checkbox" style="margin:0" ${r.det?'checked':''} onchange="recOpt('det',this.checked)"> Detallar las facturas también en el mensaje</label></div>
-  ${r.loading?'<div class="msg info">Buscando las facturas faltantes…</div>':r.rows.length?`
-  <div class="msg warn" style="margin-bottom:14px">${r.rows.length} ${r.rows.length===1?'comprobante sin factura recibida':'comprobantes sin factura recibida'} según lo que marcaste en ${r.periodo.slice(5)}/${r.periodo.slice(0,4)}. Si ya llegaron, marcalas como recibidas en Comprobantes y este mensaje se actualiza solo.</div>
+  <label style="display:flex;gap:6px;align-items:center;color:var(--tx);margin-bottom:8px"><input type="checkbox" style="margin:0" ${r.det?'checked':''} onchange="recOpt('det',this.checked)"> Detallar las facturas también en el mensaje</label>
+  <label style="display:flex;gap:6px;align-items:center;color:var(--tx);margin-bottom:8px"><input type="checkbox" style="margin:0" ${r.resb?'checked':''} onchange="recOpt('resb',this.checked)"> Pedir también los resúmenes bancarios del período</label></div>
+  ${r.loading?'<div class="msg info">Buscando las facturas faltantes…</div>':(r.rows.length||r.resb)?`
+  ${r.rows.length?`<div class="msg warn" style="margin-bottom:14px">${r.rows.length} ${r.rows.length===1?'comprobante sin factura recibida':'comprobantes sin factura recibida'} según lo que marcaste en ${r.periodo.slice(5)}/${r.periodo.slice(0,4)}. Si ya llegaron, marcalas como recibidas en Comprobantes y este mensaje se actualiza solo.</div>`:'<div class="msg info" style="margin-bottom:14px">No hay facturas faltantes: el mensaje pide solo los resúmenes bancarios.</div>'}
   <div class="card" style="margin-bottom:14px"><b>Para quién</b>${f.ct.filter(x=>x.whatsapp).length?`<div class="row" style="margin:8px 0 6px"><label>Contacto<br><select onchange="ui.ficha.rec.cid=this.value;recOpt('cid',this.value)">${f.ct.filter(x=>x.whatsapp).map(x=>`<option value="${x.id}" ${ct&&x.id===ct.id?'selected':''}>${esc(x.nombre)}${x.is_entrega?' (entrega las facturas)':''}</option>`).join('')}</select></label><span class="s">WhatsApp: ${esc(ct.whatsapp)}${w&&!w.ok?' <b style="color:var(--redt)">Revisá el número: código de área + número, sin 0 ni 15.</b>':''}</span></div>`:`<div class="s" style="margin:6px 0 10px">Todavía no cargaste el celular del encargado de enviar las facturas.</div>${encargadoForm(f,ed)}`}</div>
   <label>Mensaje (podés editarlo antes de enviar)<textarea rows="11" oninput="ui.ficha.rec.msg=this.value;ui.ficha.rec.dirty=true">${esc(r.msg)}</textarea></label>
-  <div class="row" style="margin:12px 0"><button class="b" onclick="waAbrir()">Abrir WhatsApp y descargar el archivo</button>${typeof navigator.canShare==='function'?'<button class="b" onclick="waCompartir()">Compartir archivo y mensaje (celular)</button>':''}<button class="g" onclick="soloArchivo()">Solo descargar el archivo</button><button class="g" onclick="copiarMsg()">Copiar mensaje</button></div>
+  <div class="row" style="margin:12px 0"><button class="b" onclick="waAbrir()">${r.rows.length?'Abrir WhatsApp y descargar el archivo':'Abrir WhatsApp'}</button>${r.rows.length&&typeof navigator.canShare==='function'?'<button class="b" onclick="waCompartir()">Compartir archivo y mensaje (celular)</button>':''}${r.rows.length?'<button class="g" onclick="soloArchivo()">Solo descargar el archivo</button>':''}<button class="g" onclick="copiarMsg()">Copiar mensaje</button></div>
   <p class="s">El archivo trae solo las facturas que faltan. En la compu: se descarga y se abre el chat con el mensaje listo; arrastrá el archivo al chat. En el celular: "Compartir" te deja elegir WhatsApp con el archivo ya cargado, pero ahí elegís vos el chat. La app no sabe si el mensaje se envió: registralo abajo con la fecha en que lo mandaste.</p>${recBloque(c,f)}
   <div class="tw"><table><thead><tr><th>Fecha</th><th>Proveedor</th><th>Comprobante</th><th>Importe</th></tr></thead><tbody>${r.rows.map(v=>`<tr><td>${fAR(v.fecha)}</td><td>${esc(v.emisor_nombre)}<span class="s">${cuitF(v.emisor_cuit)}</span></td><td>${esc(tipoTxt(v))}<span class="s">${nroF(v.punto_venta,v.numero)}</span></td><td>${money(Number(v.importe_total))}</td></tr>`).join('')}</tbody></table></div>`
   :'<div class="msg ok">No hay facturas faltantes en este período según lo marcado. No hace falta pedir nada.</div>'}`;
@@ -3092,7 +3096,7 @@ function soloArchivo(){try{bajar(archivoPedir())}catch(e){flash(e.message,'err')
 function waAbrir(){
   const f=ui.ficha,r=f.rec,ct=contactoPedir(f);let url='https://wa.me/?text='+encodeURIComponent(r.msg);
   if(ct){const w=waNum(ct.whatsapp);if(!w||!w.ok){flash('Revisá el número de WhatsApp: tiene que ser código de área + número (10 dígitos), sin 0 ni 15.','err');return draw()}url='https://wa.me/'+w.num+'?text='+encodeURIComponent(r.msg)}
-  try{bajar(archivoPedir())}catch(e){flash(e.message,'err');return draw()}
+  if(r.rows.length){try{bajar(archivoPedir())}catch(e){flash(e.message,'err');return draw()}}
   window.open(url,'_blank','noopener');
 }
 async function waCompartir(){
