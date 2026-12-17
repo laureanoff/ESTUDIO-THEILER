@@ -360,6 +360,7 @@ nav .navsep{margin:14px 6px 6px;font-size:10.5px;letter-spacing:.09em;text-trans
 @media(max-width:700px){nav .ngrp{display:flex;gap:4px}nav .navsep{display:none}nav button.sub{margin:0;width:auto;border-left:0;border-radius:12px}nav .ngh .chev{display:none}}
 .bmu{border:2px dashed rgba(60,100,200,.4);border-radius:16px;padding:16px;text-align:center;transition:background .2s,border-color .2s}.bmu.dz{background:rgba(120,160,255,.14);border-color:#3b6fd4}
 .bk .bka{display:flex;gap:6px;padding:0 10px 10px}.bk .bka button{padding:4px 9px;font-size:12px}
+.tw td.r,.tw th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -455,7 +456,7 @@ function planImport(parsed,meta,existing,ctx){
 
 
 /* ===== Supabase ===== */
-const APP_VERSION='16/12/2026, menú agrupado, Libro IVA en PDF, biblioteca manual, Libro IVA Ventas: une comprobantes con varias alícuotas, biblioteca de facturas de clientes, resumen de la mañana, vinculación automática de facturas del portal y documentos para clientes, nuevo diseño del sistema y quién está conectado, lectura automática de envíos del portal, logo animado de carga y detalles de diseño, portal de clientes (bandeja de facturas enviadas y accesos), tickets de la cooperativa que ya no se duplican con Mis Comprobantes, elegir qué comprobantes importar del Excel de ARCA, asientos al cargar comprobantes (cartel con Gastos Varios por defecto), animaciones de carga y de hover en las cajas de clientes, más fluidez, fondo de ondas y animaciones en botones y pestañas, cuadro flotante (hora, clima y vencimientos), tema claro con modo oscuro, textura de fondo, números que cuentan, edición de cualquier asiento y filtros de asientos, rediseño visual (liquid glass sutil, animaciones, íconos), pestaña Contabilidad (asientos de resúmenes bancarios y sueldos, conciliación, bloqueo de ejercicio cerrado, plantillas de asientos, asiento manual, cierre y apertura de ejercicio, libros IVA compras y ventas, plan base, asientos de compras y ventas, generación masiva, libro diario, mayor, balances, estados contables, ejercicios), facturas sueltas: archivos sin extensión y alícuotas de IVA discriminadas por separado, recibos de sueldo electrónicos de ARCA (servicio doméstico) en el lector de Sueldos, boletas de sindicatos, lector de recibos mejorado y anticipos de Ganancias por arrastre y tickets de la cooperativa, bandeja de archivos, buscador global y control de comprobantes';
+const APP_VERSION='16/12/2026, lector que asigna facturas al cliente, menú agrupado, Libro IVA en PDF, biblioteca manual, Libro IVA Ventas: une comprobantes con varias alícuotas, biblioteca de facturas de clientes, resumen de la mañana, vinculación automática de facturas del portal y documentos para clientes, nuevo diseño del sistema y quién está conectado, lectura automática de envíos del portal, logo animado de carga y detalles de diseño, portal de clientes (bandeja de facturas enviadas y accesos), tickets de la cooperativa que ya no se duplican con Mis Comprobantes, elegir qué comprobantes importar del Excel de ARCA, asientos al cargar comprobantes (cartel con Gastos Varios por defecto), animaciones de carga y de hover en las cajas de clientes, más fluidez, fondo de ondas y animaciones en botones y pestañas, cuadro flotante (hora, clima y vencimientos), tema claro con modo oscuro, textura de fondo, números que cuentan, edición de cualquier asiento y filtros de asientos, rediseño visual (liquid glass sutil, animaciones, íconos), pestaña Contabilidad (asientos de resúmenes bancarios y sueldos, conciliación, bloqueo de ejercicio cerrado, plantillas de asientos, asiento manual, cierre y apertura de ejercicio, libros IVA compras y ventas, plan base, asientos de compras y ventas, generación masiva, libro diario, mayor, balances, estados contables, ejercicios), facturas sueltas: archivos sin extensión y alícuotas de IVA discriminadas por separado, recibos de sueldo electrónicos de ARCA (servicio doméstico) en el lector de Sueldos, boletas de sindicatos, lector de recibos mejorado y anticipos de Ganancias por arrastre y tickets de la cooperativa, bandeja de archivos, buscador global y control de comprobantes';
 const SUPABASE_URL='https://tugdqcoxcpsiynlvnqdu.supabase.co';
 const SUPABASE_KEY='sb_publishable_2-96VeZrsNNftRXkzA1l_A_YG7ThJrL'; // clave pública: los permisos los da la base (RLS)
 const sb=(typeof supabase!=='undefined')?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
@@ -596,7 +597,7 @@ function inicioHero(){
 }
 
 /* ===== Navegación y carga de datos ===== */
-const TABS=[['inicio','Inicio'],['avisos','Avisos'],['cumplimiento','Cumplimiento'],['vencimientos','Vencimientos'],['clientes','Clientes'],['portal','Portal de clientes'],['portalacc','Accesos del portal'],['portalbib','Biblioteca de clientes'],['importar','Importar compras'],['comprobantes','Comprobantes de compra'],['ventas','Ventas'],['bibman','Biblioteca manual'],['iva','IVA aproximado'],['reclamos','Reclamos'],['anticipos','Anticipos'],['sueldos','Sueldos'],['carga','Carga de sueldos'],['pdf','Herramientas PDF'],['balances','Preparación de balances'],['contab','Contabilidad'],['bancos','Resúmenes bancarios'],['escanear','Escanear QR']];
+const TABS=[['inicio','Inicio'],['avisos','Avisos'],['cumplimiento','Cumplimiento'],['vencimientos','Vencimientos'],['clientes','Clientes'],['portal','Portal de clientes'],['portalacc','Accesos del portal'],['portalbib','Biblioteca de clientes'],['importar','Importar compras'],['comprobantes','Comprobantes de compra'],['ventas','Ventas'],['bibman','Biblioteca manual'],['iibb','Liquidación IIBB'],['iva','IVA aproximado'],['reclamos','Reclamos'],['anticipos','Anticipos'],['sueldos','Sueldos'],['carga','Carga de sueldos'],['pdf','Herramientas PDF'],['balances','Preparación de balances'],['contab','Contabilidad'],['bancos','Resúmenes bancarios'],['escanear','Escanear QR']];
 async function show(t){
   if(isLiq()&&t!=='carga')t='carga';
   if(t==='admin'&&!isAdmin()){flash('Esa sección es solo para administradores.','err');t='inicio'}
@@ -620,6 +621,7 @@ async function show(t){
     if(t==='portal'||t==='portalacc'||t==='portalbib')await portalCargar(t==='portal');
     if(t==='portalbib')await bibResumen();
     if(t==='bibman')await bmCargar();
+    if(t==='iibb'){IB.sinCargar=true;if(ibCli())try{await ibCargar()}catch(e){IB.sinCargar=false;flash(errTxt(e),'err')}else IB.sinCargar=false}
   }catch(e){flash(errTxt(e),'err')}
   draw();
 }
@@ -909,6 +911,576 @@ async function bibVer(id){
   e.onclick=ev=>{if(ev.target===e)bibCerrar()};document.body.appendChild(e);
 }
 function bibCerrar(){const e=document.getElementById('bkv');if(e)e.remove()}
+/* ===== Liquidación IIBB (COFRATER S.A.): motor determinista, todo en centavos enteros ===== */
+const IIBB_CLIENTE='9b775018-6a2d-441d-bb80-fd21a417584c';
+const IIBB_ACT0=[{cod:'239410',nombre:'Fabricación de hormigón',corto:'FABRICACION DE HORMIGON'},{cod:'475290',nombre:'Materiales',corto:'MATERIALES'},{cod:'439100',nombre:'Alquiler de equipo',corto:'ALQUILER DE EQUIPO'},{cod:'492299',nombre:'Fletes reparto',corto:'FLETES REPARTO'},{cod:'492221',nombre:'Fletes cereal-logística',corto:'FLETES CEREAL-LOGISTICA'}];
+const IIBB_REG0=[{txt:'VENTA CEMENTO',cod:'239410'},{txt:'HORMIGON TIPO',cod:'239410'},{txt:'ALQUILER',cod:'439100'},{txt:'FLETE',cod:'492299'}];
+const IIBB_DEF='475290';
+const IIBB_COEF0={'Córdoba':0.9198,'Buenos Aires':0.0013,'Santa Fe':0.0789};
+const iibbNorm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/\s+/g,' ').trim();
+/** "7560825,63" | "10.883.600,00" | "-1.234,50" → centavos enteros (o null) */
+function iibbC(t){
+  const m=String(t==null?'':t).trim().match(/^(-?)(\d{1,3}(?:\.\d{3})+|\d+),(\d{2})$/);if(!m)return null;
+  const v=Number(m[2].replace(/\./g,''))*100+Number(m[3]);return m[1]?-v:v;
+}
+const iibbMoney=c=>(c<0?'-':'')+'$'+(Math.abs(c)/100).toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const iibbF2=c=>(c/100).toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const iibbDiv=(g,ab)=>{const s=g<0?-1:1,a=Math.abs(g);return s*Math.round(a*10000/(10000+ab))};  /* neto = bruto/(1+alic), redondeo comercial en centavos */
+const iibbFechaISO=d=>{const m=String(d||'').match(/^(\d{2})\/(\d{2})\/(\d{4})/);return m?`${m[3]}-${m[2]}-${m[1]}`:''};
+function iibbClasif(desc,reglas){
+  const n=iibbNorm(desc);
+  for(const r of reglas){if(n.startsWith(iibbNorm(r.txt)))return {cod:r.cod,regla:r.txt}}
+  return {cod:IIBB_DEF,regla:null};
+}
+/** Listado de artículos vendidos. pages: array de páginas; cada página, array de líneas de texto. */
+function iibbParseListado(pages){
+  const O={lineas:[],subt:{},totalImpreso:null,desde:null,hasta:null,avisos:[],paginas:pages.length,tipo:null};
+  let art=null;
+  pages.forEach((P,pi)=>{
+    for(let raw of P){
+      const l=String(raw).replace(/\s+/g,' ').trim();if(!l)continue;
+      let m;
+      if((m=l.match(/Fecha Desde\s*:\s*(\d{2}\/\d{2}\/\d{4})\s*-\s*Hasta\s*:\s*(\d{2}\/\d{2}\/\d{4})/i))){O.desde=iibbFechaISO(m[1]);O.hasta=iibbFechaISO(m[2]);continue}
+      if(/^LISTADO DE ARTICULOS/i.test(iibbNorm(l)))continue;
+      if(/^ARTICULO\b.*FECHA\b.*COMPROBANTE/i.test(iibbNorm(l)))continue;
+      if((m=l.match(/^TOTAL\s+(\d{3,8})\s*-\s*.*?:\s*(-?[\d.,]+)\s+(-?\d[\d.]*,\d{2})$/i))){O.subt[m[1]]=iibbC(m[3]);continue}
+      if((m=l.match(/^TOTAL\s*:\s*(-?[\d.,]+)\s+(-?\d[\d.]*,\d{2})$/i))){O.totalImpreso=iibbC(m[2]);continue}
+      if((m=l.match(/^(\d{6})\s*-\s*(.+)$/))&&!/^\d{2}\/\d{2}\/\d{4}/.test(l)){art={cod:m[1],desc:m[2].trim()};continue}
+      if((m=l.match(/^(\d{2}\/\d{2}\/\d{4})\s+(FACTURA|NOTA DE CREDITO|NOTA DE DEBITO)\s+([ABCM])\s*-\s*(\d{4})\s*-\s*(\d{8})\s+(.*?)\s+(-?\d[\d.]*,\d{2})\s+(-?\d[\d.]*,\d{2})\s+(-?\d[\d.]*,\d{2})$/i))){
+        if(!art){O.avisos.push(`Renglón sin artículo en la página ${pi+1}: ${l.slice(0,60)}`);continue}
+        const tp=/CREDITO/i.test(m[2])?'NC':'FC';
+        O.lineas.push({art:art.cod,desc:art.desc,fecha:iibbFechaISO(m[1]),tipo:tp,nd:/DEBITO/i.test(m[2]),letra:m[3].toUpperCase(),pv:m[4],num:m[5],cliente:m[6].trim(),cant:iibbC(m[7]),precio:iibbC(m[8]),totalC:iibbC(m[9]),pag:pi+1});
+        continue;
+      }
+      if(/^\d{2}\/\d{2}\/\d{4}\s/.test(l))O.avisos.push(`Renglón que no se pudo interpretar (pág. ${pi+1}): ${l.slice(0,80)}`);
+    }
+  });
+  const nc=O.lineas.filter(x=>x.tipo==='NC').length;O.tipo=O.lineas.length?(nc===O.lineas.length?'NC':nc===0?'FC':'MIXTO'):null;
+  /* control: subtotal impreso por artículo vs. suma de renglones */
+  const sa={};O.lineas.forEach(x=>sa[x.art]=(sa[x.art]||0)+x.totalC);
+  Object.keys(O.subt).forEach(a=>{if((sa[a]||0)!==O.subt[a])O.avisos.push(`El subtotal impreso del artículo ${a} (${iibbMoney(O.subt[a])}) no coincide con la suma de sus renglones (${iibbMoney(sa[a]||0)}).`)});
+  const tot=O.lineas.reduce((a,x)=>a+x.totalC,0);O.suma=tot;
+  if(O.totalImpreso!==null&&O.totalImpreso!==tot)O.avisos.push(`La suma de renglones (${iibbMoney(tot)}) difiere del total impreso (${iibbMoney(O.totalImpreso)}) en ${iibbMoney(tot-O.totalImpreso)}.`);
+  return O;
+}
+/** Libro IVA Ventas (PDF del sistema del estudio). */
+function iibbParseLibro(pages){
+  const O={rows:[],avisos:[],razon:null,cuit:null,periodo:null,totalImpreso:null,paginas:pages.length};
+  const MON=/-?\d{1,3}(?:\.\d{3})*,\d{2}/g;let prev=null;
+  pages.forEach((P,pi)=>{
+    P.forEach((raw,li)=>{
+      const l=String(raw).replace(/\s+/g,' ').trim();if(!l)return;let m;
+      if(pi===0&&li<4&&!O.razon){const r=l.replace(/\s*Folio Nro\.?:?\s*\d+\s*$/i,'').trim();if(r&&!/^CUIT|LIBRO|Per[ií]odo/i.test(r))O.razon=r}
+      if((m=l.match(/CUIT\s*:\s*(\d{11})/i)))O.cuit=O.cuit||m[1];
+      if((m=l.match(/Per[ií]odo\s*:\s*(\d{2})\/(\d{4})/i)))O.periodo=m[2]+'-'+m[1];
+      if((m=l.match(/^CANTIDAD DE COMPROBANTES\s*:\s*(\d+)\s+TOTALES\s*:\s*(.*)$/i))){const n=(m[2].match(MON)||[]).map(iibbC);O.totalImpreso={cant:Number(m[1]),neto:n[0],iva:n[n.length-2],total:n[n.length-1]};return}
+      if((m=l.match(/^(\d{2}\/\d{2}\/\d{4})\s+(.+?)\s+(\d{12})\s+(.+?)\s+(\d{11})\s+([A-Z]{1,3})\s+(.*)$/))){
+        const nums=(m[7].match(MON)||[]).map(iibbC),resto=m[7].replace(MON,'').trim();
+        const nom=iibbNorm(m[2]),tp=/CRED/.test(nom)?'NC':/DEB/.test(nom)?'ND':/FACTURA/.test(nom)?'FC':'OTRO',lt=(nom.match(/\b([ABCM])$/)||[])[1]||'';
+        const r={fecha:iibbFechaISO(m[1]),nombre:m[2].trim(),tipo:tp==='ND'?'FC':tp,nd:tp==='ND',letra:lt,pv:m[3].slice(0,4),num:m[3].slice(4),cliente:m[4].trim(),cuit:m[5],cond:m[6],nums,pag:pi+1};
+        if(nums.length<3){O.avisos.push(`Renglón del libro sin importes completos (pág. ${pi+1}): ${l.slice(0,70)}`);return}
+        iibbLibroImportes(r);O.rows.push(r);prev=r;return;
+      }
+      /* renglón de continuación (otra alícuota del mismo comprobante): sin fecha ni comprobante */
+      if(prev&&!/^\d{2}\/\d{2}\//.test(l)&&!/CANTIDAD|TOTAL|NETO|FECHA|LIBRO|Folio|CUIT|Per[ií]odo/i.test(l)){
+        const nums=(l.match(MON)||[]).map(iibbC);
+        if(nums.length>=3&&!l.replace(MON,'').trim()){const r={...prev,nums,cont:true};iibbLibroImportes(r);O.rows.push(r)}
+      }
+    });
+  });
+  return O;
+}
+/** Con los importes de un renglón: [neto gravado, (no gravado / percepción)…, IVA, %, total] */
+function iibbLibroImportes(r){
+  const n=r.nums,tot=n[n.length-1],al=n[n.length-2],iva=n[n.length-3],ex=n.slice(0,-3);
+  r.totalC=tot;r.alicC=al;r.ivaC=iva;r.alic=al/100;
+  if(ex.length===0){r.netoC=0;r.extraC=0;return}
+  if(ex.length===1){r.netoC=ex[0];r.extraC=0;return}
+  /* varios importes antes del IVA: el neto gravado es el que, por la alícuota, da el IVA; lo demás es no gravado/percepción */
+  let k=ex.findIndex(v=>Math.abs(Math.round(v*al/10000)-iva)<=2);if(k<0)k=0;
+  r.netoC=ex[k];r.extraC=ex.reduce((a,v,i)=>a+(i===k?0:v),0);
+}
+/** Libro agrupado por comprobante: grupos por alícuota {ab(puntos base),grossC,netoC,ivaC} */
+function iibbLibroComps(libro){
+  const M=new Map(),dup=[];
+  libro.rows.forEach(r=>{
+    const k=[r.tipo,r.letra,r.pv,r.num].join('|');let c=M.get(k);
+    if(!c){c={key:k,tipo:r.tipo,letra:r.letra,pv:r.pv,num:r.num,fecha:r.fecha,cliente:r.cliente,cuit:r.cuit,grupos:[],totC:0,netoC:0,ivaC:0,filas:0,pag:r.pag};M.set(k,c)}
+    else if(!r.cont&&c.filas&&c.fecha===r.fecha&&!c.grupos.some(()=>false)){
+      /* mismo comprobante repetido sin ser continuación: sólo es duplicado si es idéntico */
+      if(c.ultima&&c.ultima.totalC===r.totalC&&c.ultima.netoC===r.netoC&&c.ultima.ivaC===r.ivaC&&!r.cont){dup.push(k);return}
+    }
+    const ab=Math.round(r.alicC);
+    const g=c.grupos.find(x=>x.ab===ab);
+    const nGr=r.netoC,iv=r.ivaC;
+    if(g){g.netoC+=nGr;g.ivaC+=iv}else c.grupos.push({ab,netoC:nGr,ivaC:iv});
+    if(r.extraC){const z=c.grupos.find(x=>x.ab===0);if(z){z.netoC+=r.extraC}else c.grupos.push({ab:0,netoC:r.extraC,ivaC:0,extra:true})}
+    c.totC+=r.totalC;c.netoC+=nGr+(r.extraC||0);c.ivaC+=iv;c.filas++;c.ultima=r;
+  });
+  M.forEach(c=>c.grupos.forEach(g=>g.grossC=g.netoC+g.ivaC));
+  return {M,dup};
+}
+/** Reparte los renglones de un comprobante entre las alícuotas del libro (por importe bruto). Devuelve {asig:[idxGrupo], ambiguo} */
+function iibbAsignar(brutos,grupos,esPerc){
+  const n=brutos.length,G=grupos.length;
+  if(G===1)return {asig:brutos.map(()=>0),ambiguo:false,ok:true};
+  const objetivo=grupos.map(g=>g.grossC),asig=new Array(n).fill(-1),sols=[];let nodos=0;
+  const zero=grupos.findIndex(g=>g.ab===0);
+  const fijos=[];brutos.forEach((b,i)=>{if(esPerc[i]&&zero>=0){asig[i]=zero;fijos.push(i)}});
+  const resto=objetivo.slice();fijos.forEach(i=>resto[zero]-=brutos[i]);
+  const libres=[];for(let i=0;i<n;i++)if(asig[i]<0)libres.push(i);
+  const suf=new Array(libres.length+1).fill(0);for(let k=libres.length-1;k>=0;k--)suf[k]=suf[k+1]+brutos[libres[k]];
+  (function dfs(k,rest){
+    if(sols.length>1||nodos++>400000)return;
+    if(k===libres.length){if(rest.every(v=>Math.abs(v)<=5))sols.push(asig.slice());return}
+    for(let g=0;g<G;g++){asig[libres[k]]=g;rest[g]-=brutos[libres[k]];dfs(k+1,rest);rest[g]+=brutos[libres[k]];asig[libres[k]]=-1}
+  })(0,resto.slice());
+  if(sols.length===1)return {asig:sols[0],ambiguo:false,ok:true};
+  if(sols.length>1)return {asig:sols[0],ambiguo:true,ok:true};
+  return {asig:brutos.map(()=>0),ambiguo:true,ok:false};
+}
+/**
+ * Procesa la liquidación.
+ * in: {fac:listado, nc:listado, libro:libro, reglas, actividades, ediciones:[{id,a,motivo,por,en}], coef, periodo}
+ */
+function iibbProcesar(inp){
+  const reglas=inp.reglas&&inp.reglas.length?inp.reglas:IIBB_REG0,acts=inp.actividades||IIBB_ACT0,ed=inp.ediciones||[];
+  const R={lineas:[],comps:{},obs:[],avisos:[],reglas,per:inp.periodo||null};
+  const todos=[...(inp.fac?inp.fac.lineas:[]),...(inp.nc?inp.nc.lineas:[])];
+  const L=inp.libro?iibbLibroComps(inp.libro):{M:new Map(),dup:[]};
+  /* período */
+  const per=inp.periodo;
+  const chk=(nom,desde,hasta)=>{if(desde&&per&&desde.slice(0,7)!==per)R.avisos.push(`${nom}: el período del archivo es ${desde.slice(5,7)}/${desde.slice(0,4)} y estás liquidando ${per.slice(5)}/${per.slice(0,4)}.`);if(desde&&hasta&&desde.slice(0,7)!==hasta.slice(0,7))R.avisos.push(`${nom}: abarca más de un mes (${desde} a ${hasta}).`)};
+  if(inp.fac)chk('Listado de facturas',inp.fac.desde,inp.fac.hasta);if(inp.nc)chk('Listado de notas de crédito',inp.nc.desde,inp.nc.hasta);
+  if(inp.libro&&inp.libro.periodo&&per&&inp.libro.periodo!==per)R.avisos.push(`Libro IVA: el período del archivo es ${inp.libro.periodo.slice(5)}/${inp.libro.periodo.slice(0,4)} y estás liquidando ${per.slice(5)}/${per.slice(0,4)}.`);
+  if(inp.fac&&inp.fac.tipo==='NC')R.avisos.push('El archivo cargado como "facturas" contiene sólo notas de crédito.');
+  if(inp.nc&&inp.nc.tipo==='FC')R.avisos.push('El archivo cargado como "notas de crédito" contiene sólo facturas.');
+  /* agrupar renglones por comprobante */
+  const G=new Map();
+  todos.forEach(x=>{const k=[x.tipo,x.letra,x.pv,x.num].join('|');let c=G.get(k);if(!c){c={key:k,tipo:x.tipo,letra:x.letra,pv:x.pv,num:x.num,fecha:x.fecha,cliente:x.cliente,lineas:[]};G.set(k,c)}c.lineas.push(x)});
+  /* duplicados exactos de renglones */
+  G.forEach(c=>{const seen=new Map();c.lineas.forEach(x=>{const s=[x.art,x.totalC,x.cant].join('|');if(seen.has(s))R.obs.push({est:'duplicado',key:c.key,msg:`Renglón repetido en ${c.tipo} ${c.letra}-${c.pv}-${c.num}: ${x.desc} (${iibbMoney(x.totalC)}).`});seen.set(s,1)})});
+  L.dup.forEach(k=>R.obs.push({est:'duplicado',key:k,msg:`El comprobante ${k.split('|').slice(1).join('-')} figura repetido (idéntico) en el Libro IVA.`}));
+  const idx=new Map();ed.forEach(e=>idx.set(e.id,e));
+  let nlin=0;
+  G.forEach(c=>{
+    const lc=L.M.get(c.key)||null;
+    const cc={key:c.key,tipo:c.tipo,letra:c.letra,pv:c.pv,num:c.num,fecha:c.fecha,cliente:c.cliente,grossC:c.lineas.reduce((a,x)=>a+x.totalC,0),estado:'conciliado',libro:lc?{netoC:lc.netoC,ivaC:lc.ivaC,totC:lc.totC,pag:lc.pag}:null,acts:{}};
+    R.comps[c.key]=cc;
+    let asg=null;
+    if(lc){
+      asg=iibbAsignar(c.lineas.map(x=>x.totalC),lc.grupos,c.lineas.map(x=>/PERCEPCION/.test(iibbNorm(x.desc))));
+      if(asg.ambiguo||!asg.ok){cc.revision=true;R.obs.push({est:'revision',key:c.key,msg:asg.ok?`No se puede determinar sin dudas qué renglones del ${c.tipo} ${c.letra}-${c.pv}-${c.num} corresponden a cada alícuota de IVA: revisar.`:`Los renglones del ${c.tipo} ${c.letra}-${c.pv}-${c.num} no se pueden repartir entre las alícuotas del Libro IVA: revisar.`})}
+    }else{
+      cc.estado='faltante';R.obs.push({est:'faltante',key:c.key,msg:`${c.tipo} ${c.letra}-${c.pv}-${c.num} (${c.cliente}) está en el listado pero NO figura en el Libro IVA: no se calculó su neto ni su IVA.`});
+    }
+    c.lineas.forEach((x,i)=>{
+      const cls=iibbClasif(x.desc,reglas),id=c.key+'#'+i,e=idx.get(id);
+      const cod=e?e.a:cls.cod,perc=/PERCEPCION/.test(iibbNorm(x.desc));
+      let ab=null,neto=null,iva=null;
+      if(lc){const g=lc.grupos[asg.asig[i]];ab=g.ab;neto=iibbDiv(x.totalC,ab);iva=x.totalC-neto}
+      R.lineas.push({id,key:c.key,tipo:c.tipo,nd:!!x.nd,letra:c.letra,pv:c.pv,num:c.num,fecha:c.fecha,cliente:c.cliente,art:x.art,desc:x.desc,cant:x.cant,precio:x.precio,brutoC:x.totalC,ab,netoC:neto,ivaC:iva,cod,codAuto:cls.cod,regla:cls.regla,edit:e?{motivo:e.motivo,por:e.por,en:e.en,de:cls.cod}:null,perc,pag:x.pag});
+      nlin++;
+    });
+    /* diferencias contra el libro, comprobante por comprobante */
+    if(lc){
+      const ls=R.lineas.filter(z=>z.key===c.key),sn=ls.reduce((a,z)=>a+z.netoC,0),si=ls.reduce((a,z)=>a+z.ivaC,0);
+      cc.difNeto=sn-lc.netoC;cc.difIva=si-lc.ivaC;cc.difTot=cc.grossC-lc.totC;
+      if(cc.difNeto||cc.difIva||cc.difTot){cc.estado='diferencia';R.obs.push({est:'diferencia',key:c.key,msg:`${c.tipo} ${c.letra}-${c.pv}-${c.num}: diferencia contra el Libro IVA — neto ${iibbMoney(cc.difNeto)}, IVA ${iibbMoney(cc.difIva)}, total ${iibbMoney(cc.difTot)}.`,mat:Math.abs(cc.difTot)>100||Math.abs(cc.difNeto)>100||Math.abs(cc.difIva)>100})}
+    }
+  });
+  /* comprobantes del libro que no están en los listados */
+  L.M.forEach((lc,k)=>{if(!G.has(k)){R.obs.push({est:'faltante',key:k,msg:`${lc.tipo} ${lc.letra}-${lc.pv}-${lc.num} (${lc.cliente}) figura en el Libro IVA pero no en los listados de artículos.`});R.comps[k]={key:k,tipo:lc.tipo,letra:lc.letra,pv:lc.pv,num:lc.num,fecha:lc.fecha,cliente:lc.cliente,grossC:0,estado:'solo_libro',libro:{netoC:lc.netoC,ivaC:lc.ivaC,totC:lc.totC},acts:{}}}});
+  /* alerta: NC de un solo concepto que coincide con una factura de varias actividades */
+  Object.values(R.comps).filter(c=>c.tipo==='NC').forEach(nc=>{
+    const ls=R.lineas.filter(z=>z.key===nc.key),as=new Set(ls.map(z=>z.cod));if(as.size!==1)return;
+    const cand=Object.values(R.comps).filter(f=>f.tipo==='FC'&&f.cliente===nc.cliente&&Math.abs(f.grossC)===Math.abs(nc.grossC)),sets=cand.map(f=>new Set(R.lineas.filter(z=>z.key===f.key).map(z=>z.cod)));
+    if(sets.some(fa=>fa.size===1&&fa.has([...as][0])))return;
+    cand.forEach((f,fi)=>{const fa=sets[fi];
+      if(fa.size>1)R.obs.push({est:'revision',key:nc.key,msg:`NC ${nc.letra}-${nc.pv}-${nc.num} (${nc.cliente}, ${iibbMoney(nc.grossC)}) coincide en monto con la FC ${f.letra}-${f.pv}-${f.num}, que tiene conceptos de varias actividades; la NC se clasificó sólo por la descripción de su artículo. Revisar a mano.`})});
+  });
+  /* percepciones */
+  R.lineas.filter(z=>z.perc).forEach(z=>R.obs.push({est:'revision',key:z.key,msg:`Concepto "${z.desc}" (${iibbMoney(z.brutoC)}) en ${z.tipo} ${z.letra}-${z.pv}-${z.num}: se clasificó en ${(acts.find(a=>a.cod===z.cod)||{}).nombre||z.cod}; se informa aparte el neto sin percepciones.`,perc:true}));
+  /* resumen por actividad y letra */
+  const S={};acts.forEach(a=>{S[a.cod]={cod:a.cod,nombre:a.nombre,corto:a.corto||a.nombre.toUpperCase(),L:{A:Z(),B:Z()},tot:Z()}});
+  function Z(){return {fcNeto:0,fcIva:0,fcTot:0,ncNeto:0,ncIva:0,ncTot:0,percNeto:0}}
+  R.lineas.forEach(z=>{
+    if(z.netoC===null)return;const s=S[z.cod]||(S[z.cod]={cod:z.cod,nombre:z.cod,corto:z.cod,L:{A:Z(),B:Z()},tot:Z()}),lt=z.letra==='B'?'B':'A',o=s.L[lt];
+    if(z.tipo==='NC'){o.ncNeto+=-z.netoC;o.ncIva+=-z.ivaC;o.ncTot+=-z.brutoC}else{o.fcNeto+=z.netoC;o.fcIva+=z.ivaC;o.fcTot+=z.brutoC}
+    if(z.perc)o.percNeto+=z.tipo==='NC'?-z.netoC:z.netoC;
+  });
+  Object.values(S).forEach(s=>{['A','B'].forEach(l=>{Object.keys(s.tot).forEach(k=>s.tot[k]+=s.L[l][k])});const t=s.tot;t.netoFinal=t.fcNeto-t.ncNeto;t.ivaFinal=t.fcIva-t.ncIva;t.totFinal=t.fcTot-t.ncTot;t.netoSinPerc=t.netoFinal-t.percNeto});
+  R.S=S;R.acts=acts;
+  const T={fcTot:0,ncTot:0,netoFinal:0,ivaFinal:0,totFinal:0,percNeto:0};
+  Object.values(S).forEach(s=>{T.fcTot+=s.tot.fcTot;T.ncTot+=s.tot.ncTot;T.netoFinal+=s.tot.netoFinal;T.ivaFinal+=s.tot.ivaFinal;T.totFinal+=s.tot.totFinal;T.percNeto+=s.tot.percNeto});
+  const cs=Object.values(R.comps);
+  T.nFc=cs.filter(c=>c.tipo==='FC'&&c.estado!=='solo_libro').length;T.nNc=cs.filter(c=>c.tipo==='NC'&&c.estado!=='solo_libro').length;T.nLin=nlin;
+  T.libroTot=inp.libro?cs.reduce((a,c)=>a+(c.libro?c.libro.totC:0),0):null;
+  T.libroTotImp=inp.libro&&inp.libro.totalImpreso?inp.libro.totalImpreso.total:null;
+  T.difLibro=T.libroTot===null?null:T.totFinal-T.libroTot;
+  T.impFc=inp.fac?inp.fac.totalImpreso:null;T.impNc=inp.nc?inp.nc.totalImpreso:null;
+  T.difImpFc=T.impFc===null||!inp.fac?null:inp.fac.suma-T.impFc;T.difImpNc=T.impNc===null||!inp.nc?null:inp.nc.suma-T.impNc;
+  R.T=T;
+  /* distribución provincial sobre el neto final de Fletes reparto */
+  const coef=inp.coef||IIBB_COEF0,fl=S['492299']?S['492299'].tot.netoFinal:0,dist={};let acum=0;const ks=Object.keys(coef);
+  ks.forEach(k=>{dist[k]=Math.round(fl*coef[k]);acum+=dist[k]});R.dist={base:fl,coef,partes:dist,suma:acum,difC:acum-fl,sumaCoef:ks.reduce((a,k)=>a+Number(coef[k]),0)};
+  R.obs.sort((a,b)=>({diferencia:0,faltante:1,duplicado:2,revision:3,pendiente:4}[a.est]??9)-({diferencia:0,faltante:1,duplicado:2,revision:3,pendiente:4}[b.est]??9));
+  return R;
+}
+const IIBB_EST={conciliado:'Conciliado',diferencia:'Diferencia de importe',faltante:'Comprobante faltante',duplicado:'Posible duplicado',pendiente:'Pendiente de clasificación',revision:'Pendiente de revisión',solo_libro:'Sólo en el libro'};
+if(typeof module!=='undefined')module.exports={iibbC,iibbParseListado,iibbParseLibro,iibbProcesar,iibbMoney,iibbLibroComps,IIBB_ACT0,IIBB_REG0,iibbClasif,iibbNorm};
+
+/* ===== Liquidación IIBB COFRATER: pantalla, guardado, exportaciones ===== */
+const IB={cfg:null,per:null,liq:null,hist:[],files:{fac:null,nc:null,libro:null},res:null,inp:null,ed:[],open:{},F:{q:'',act:'',tipo:'',est:''},busy:false,prog:'',vista:'liq',editId:null,sinCargar:true,coef:null,obsF:''};
+const IB_SLOTS=[['fac','Listado de artículos vendidos · Facturas','Listado de artículos vendidos (facturas y notas de débito)'],['nc','Listado de artículos vendidos · Notas de crédito','Listado de artículos vendidos (notas de crédito)'],['libro','Libro IVA Ventas','Libro I.V.A. Ventas del período']];
+const IB_ESTADOS=[['borrador','Borrador'],['procesada','Procesada'],['en_revision','En revisión'],['conciliada','Conciliada'],['finalizada','Finalizada']];
+const IB_COL={conciliado:'#1f9d55',diferencia:'#d64545',faltante:'#d64545',duplicado:'#c77d00',pendiente:'#7a5af8',revision:'#c77d00',solo_libro:'#c77d00'};
+const ibCli=()=>ui.clients.find(c=>c.id===IIBB_CLIENTE);
+const ibQuien=()=>PR.yo||'Estudio';
+const ibMes=p=>MESES[+p.slice(5)-1]+' '+p.slice(0,4);
+function ibPerDef(){const d=new Date();d.setMonth(d.getMonth()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+async function ibCargar(){
+  if(!ibCli())return;
+  if(!IB.per)IB.per=ibPerDef();
+  if(!IB.cfg){
+    const {data}=await sb.from('iibb_config').select('*').eq('client_id',IIBB_CLIENTE).maybeSingle();
+    IB.cfg=data?{reglas:data.reglas,actividades:data.actividades,coef:data.coef}:{reglas:IIBB_REG0.map(x=>({...x})),actividades:IIBB_ACT0.map(x=>({...x})),coef:{...IIBB_COEF0}};
+  }
+  const {data:H,error}=await sb.from('iibb_liquidaciones').select('id,periodo,estado,revision,procesada_en,updated_at,archivos').eq('client_id',IIBB_CLIENTE).order('periodo',{ascending:false});if(error)throw error;IB.hist=H||[];
+  await ibAbrirPer(IB.per,true);
+}
+async function ibAbrirPer(per,silencio){
+  IB.per=per;IB.files={fac:null,nc:null,libro:null};IB.res=null;IB.inp=null;IB.ed=[];IB.liq=null;IB.coef=null;IB.editId=null;
+  const {data,error}=await sb.from('iibb_liquidaciones').select('*').eq('client_id',IIBB_CLIENTE).eq('periodo',per+'-01').maybeSingle();if(error)throw error;
+  if(data){IB.liq=data;IB.ed=data.ediciones||[];IB.coef=data.coef||null;
+    if(data.resultado&&data.resultado.inp){IB.inp=data.resultado.inp;ibRecalc(true)}}
+  IB.sinCargar=false;if(!silencio)draw();
+}
+function ibRecalc(noGuardar){
+  if(!IB.inp)return;
+  IB.res=iibbProcesar({...IB.inp,reglas:(IB.liq&&IB.liq.reglas)||IB.cfg.reglas,actividades:IB.cfg.actividades,ediciones:IB.ed.filter(e=>e.tipo!=='obs'),coef:IB.coef||IB.cfg.coef,periodo:IB.per});
+}
+/* ---- lectura de archivos ---- */
+async function ibLeerPaginas(f){
+  await suePdfjs();const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise,P=[];
+  for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i);P.push((await ptLineas(pg)).map(l=>l.texto))}
+  return P;
+}
+const ibHash=async f=>{try{return [...new Uint8Array(await crypto.subtle.digest('SHA-256',await f.arrayBuffer()))].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return null}};
+async function ibRecibir(fs,forzado){
+  fs=[...fs].filter(f=>f&&f.name);if(!fs.length)return;
+  if(IB.liq&&IB.liq.estado==='finalizada'){flash('La liquidación está finalizada. Reabrila para cargar archivos.','err');return draw()}
+  IB.busy=true;draw();const msgs=[];
+  for(const f of fs){
+    IB.prog='Leyendo '+f.name+'…';const el=document.getElementById('ibprog');if(el)el.textContent=IB.prog;
+    try{
+      if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf')throw new Error('Solo se aceptan PDF.');
+      if(f.size>20*1048576)throw new Error('Supera los 20 MB.');
+      const P=await ibLeerPaginas(f),txt=P.slice(0,2).flat().join('\n');
+      if(!txt.trim())throw new Error('El PDF no tiene texto (¿es un escaneo?). Este módulo necesita el PDF original del sistema.');
+      const esLib=/LIBRO\s+I\.?V\.?A\.?\s+VENTAS/i.test(txt),esLis=/LISTADO DE ARTICULOS VENDIDOS/i.test(iibbNorm(txt));
+      if(!esLib&&!esLis)throw new Error('No parece ni un Listado de artículos vendidos ni un Libro IVA Ventas.');
+      let slot=esLib?'libro':null,parsed;
+      if(esLib){parsed=iibbParseLibro(P);if(!parsed.rows.length)throw new Error('No se encontraron comprobantes en el Libro IVA.')}
+      else{parsed=iibbParseListado(P);if(!parsed.lineas.length)throw new Error('No se encontraron renglones en el listado.');slot=parsed.tipo==='NC'?'nc':'fac';
+        if(parsed.tipo==='MIXTO')msgs.push(f.name+': mezcla facturas y notas de crédito; se cargó como facturas.')}
+      if(forzado&&forzado!==slot){msgs.push(`${f.name}: es ${slot==='libro'?'un Libro IVA':slot==='nc'?'un listado de notas de crédito':'un listado de facturas'}; se puso en el lugar que corresponde.`)}
+      const h=await ibHash(f);const dup=Object.entries(IB.files).find(([k,v])=>v&&v.hash&&v.hash===h&&k!==slot);
+      if(dup){msgs.push(f.name+': es el mismo archivo que ya cargaste en "'+IB_SLOTS.find(s=>s[0]===dup[0])[1]+'". Se omitió.');continue}
+      if(IB.files[slot]&&IB.files[slot].name)msgs.push(`Se reemplazó el archivo de "${IB_SLOTS.find(s=>s[0]===slot)[1]}".`);
+      IB.files[slot]={name:f.name,file:f,hash:h,parsed,tam:f.size};
+    }catch(e){msgs.push(f.name+': '+(e.message||e))}
+  }
+  IB.busy=false;if(msgs.length)flash(msgs.join(' '),'warn');draw();
+}
+function ibQuitar(slot){if(IB.liq&&IB.liq.estado==='finalizada')return;IB.files[slot]=null;draw()}
+function ibVerArchivo(slot){const x=IB.files[slot];if(x&&x.file){window.open(URL.createObjectURL(x.file),'_blank');return}ibVerGuardado(slot)}
+async function ibVerGuardado(slot){const a=IB.liq&&IB.liq.archivos&&IB.liq.archivos[slot];if(!a)return;try{const {data,error}=await sb.storage.from('clientes').createSignedUrl(a.path,300);if(error)throw error;window.open(data.signedUrl,'_blank')}catch(e){flash(errTxt(e),'err')}}
+/* ---- procesar ---- */
+async function ibProcesar(){
+  const F=IB.files,vig={};IB_SLOTS.forEach(([k])=>{vig[k]=F[k]?F[k].parsed:(IB.inp&&!F[k]?IB.inp[k]:null)});
+  if(!vig.fac&&!vig.nc){flash('Cargá al menos el listado de facturas.','err');return draw()}
+  if(!vig.libro){flash('Falta el Libro IVA Ventas: sin él no se puede calcular el neto ni el IVA.','err');return draw()}
+  if(IB.liq&&IB.liq.estado==='finalizada'){flash('La liquidación está finalizada.','err');return draw()}
+  if(IB.liq&&IB.liq.resultado&&!confirm('Ya hay una liquidación de '+ibMes(IB.per)+'. ¿Procesar de nuevo con los archivos cargados? Se conservan las reclasificaciones manuales y queda registrada la nueva revisión.'))return;
+  IB.busy=true;IB.prog='Procesando…';draw();
+  try{
+    const inp={fac:vig.fac,nc:vig.nc,libro:vig.libro};
+    const reglas=(IB.liq&&IB.liq.reglas)||IB.cfg.reglas;
+    const prev=IB.liq,res=iibbProcesar({...inp,reglas,actividades:IB.cfg.actividades,ediciones:IB.ed.filter(e=>e.tipo!=='obs'),coef:IB.coef||IB.cfg.coef,periodo:IB.per});
+    /* archivos originales en almacenamiento privado */
+    const arch={...(prev&&prev.archivos||{})};
+    for(const [k] of IB_SLOTS){const x=F[k];if(!x||!x.file)continue;
+      const safe=x.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9._-]+/g,'_').slice(-70),path=`${IIBB_CLIENTE}/iibb/${IB.per}/${k}-${Date.now()}-${safe}`;
+      const up=await sb.storage.from('clientes').upload(path,x.file,{contentType:'application/pdf',upsert:false});if(up.error)throw up.error;
+      arch[k]={nombre:x.name,path,tam:x.tam,hash:x.hash,cargado:new Date().toISOString(),por:ibQuien()};
+    }
+    const mat=res.obs.some(o=>o.est==='diferencia'&&o.mat)||res.obs.some(o=>o.est==='faltante');
+    const estado=prev&&['conciliada','en_revision'].includes(prev.estado)?prev.estado:'procesada';
+    const rev=prev?prev.revision+(prev.resultado?1:0):1;
+    const hist=[...(prev&&prev.historial||[]),{en:new Date().toISOString(),por:ibQuien(),accion:prev&&prev.resultado?'Reprocesada (revisión '+rev+')':'Procesada',detalle:`${res.T.nFc} facturas, ${res.T.nNc} NC, ${res.T.nLin} renglones. Reglas: ${reglas.length}.`}];
+    const row={client_id:IIBB_CLIENTE,periodo:IB.per+'-01',estado,revision:rev,archivos:arch,resultado:{R:ibLiviano(res),inp},reglas,coef:IB.coef||IB.cfg.coef,ediciones:IB.ed,historial:hist,procesada_en:new Date().toISOString(),procesada_por:me.id,updated_at:new Date().toISOString()};
+    const {data,error}=await sb.from('iibb_liquidaciones').upsert(row,{onConflict:'client_id,periodo'}).select('*').single();if(error)throw error;
+    IB.liq=data;IB.inp=inp;IB.files={fac:null,nc:null,libro:null};ibRecalc();
+    const {data:H}=await sb.from('iibb_liquidaciones').select('id,periodo,estado,revision,procesada_en,updated_at,archivos').eq('client_id',IIBB_CLIENTE).order('periodo',{ascending:false});IB.hist=H||[];
+    flash(`Liquidación de ${ibMes(IB.per)} procesada y guardada.${mat?' Hay diferencias o faltantes para revisar.':''}`,mat?'warn':'ok');
+  }catch(e){flash('No se pudo procesar: '+errTxt(e),'err')}
+  IB.busy=false;draw();
+}
+const ibLiviano=r=>({T:r.T,nObs:r.obs.length});
+async function ibGuardar(extra,hist){
+  if(!IB.liq)return;
+  const h=[...(IB.liq.historial||[])];if(hist)h.push({en:new Date().toISOString(),por:ibQuien(),...hist});
+  const upd={ediciones:IB.ed,coef:IB.coef||IB.cfg.coef,historial:h,updated_at:new Date().toISOString(),...(extra||{})};
+  if(IB.res)upd.resultado={R:ibLiviano(IB.res),inp:IB.inp};
+  const {data,error}=await sb.from('iibb_liquidaciones').update(upd).eq('id',IB.liq.id).select('*').single();if(error)throw error;IB.liq=data;
+}
+/* ---- reclasificación manual de un renglón ---- */
+function ibEditar(id){if(IB.liq&&IB.liq.estado==='finalizada')return flash('Finalizada: reabrila para modificar.','err');IB.editId=id;draw()}
+async function ibEditOk(){
+  const id=IB.editId,z=IB.res.lineas.find(x=>x.id===id),a=document.getElementById('ibea').value,m=document.getElementById('ibem').value.trim();
+  if(!m)return flash('Escribí el motivo del cambio.','err');
+  if(a===z.cod){IB.editId=null;return draw()}
+  const old=z.cod,nuevo={id,a,motivo:m,por:ibQuien(),en:new Date().toISOString(),de:old,desc:z.desc,comp:`${z.letra}-${z.pv}-${z.num}`};
+  const quitar=a===z.codAuto;IB.ed=IB.ed.filter(e=>e.id!==id);if(!quitar)IB.ed.push(nuevo);
+  try{ibRecalc();await ibGuardar({},{accion:'Reclasificó un renglón',detalle:`${nuevo.comp} · ${z.desc}: ${old} → ${a}. Motivo: ${m}`});IB.editId=null;flash('Renglón reclasificado; se recalcularon los totales.')}catch(e){flash(errTxt(e),'err')}
+  draw();
+}
+async function ibResolver(i){
+  const o=IB.res.obs[i];if(!o)return;const k=ibObsK(o);const m=prompt('Motivo por el que se da por resuelta esta observación:');if(!m||!m.trim())return;
+  IB.ed=IB.ed.filter(e=>!(e.tipo==='obs'&&e.k===k));IB.ed.push({tipo:'obs',k,motivo:m.trim(),por:ibQuien(),en:new Date().toISOString(),msg:o?o.msg:''});
+  try{await ibGuardar({},{accion:'Resolvió una observación',detalle:(o?o.msg:k)+' Motivo: '+m.trim()});flash('Observación marcada como resuelta.')}catch(e){flash(errTxt(e),'err')}draw();
+}
+const ibObsK=o=>o.est+'|'+o.key+(o.perc?'|'+o.msg.slice(0,30):'');
+const ibResuelta=o=>IB.ed.find(e=>e.tipo==='obs'&&e.k===ibObsK(o));
+/* ---- coeficientes provinciales ---- */
+function ibCoefSet(k,v){const c={...(IB.coef||IB.cfg.coef)};c[k]=Number(String(v).replace(',','.'))||0;IB.coef=c;ibRecalc();draw()}
+async function ibCoefGuardar(){
+  const s=Object.values(IB.coef||IB.cfg.coef).reduce((a,x)=>a+Number(x),0);if(Math.abs(s-1)>0.00005)return flash('Los coeficientes deben sumar 1 (ahora suman '+s.toFixed(4)+').','err');
+  try{await ibGuardar({},{accion:'Actualizó los coeficientes provinciales',detalle:JSON.stringify(IB.coef||IB.cfg.coef)});flash('Coeficientes guardados para '+ibMes(IB.per)+'.')}catch(e){flash(errTxt(e),'err')}draw();
+}
+/* ---- estados ---- */
+function ibBloqueos(){
+  if(!IB.res)return ['Todavía no hay liquidación procesada.'];
+  const b=[],O=IB.res.obs.filter(o=>!ibResuelta(o));
+  const dm=O.filter(o=>o.est==='diferencia'&&o.mat).length,fa=O.filter(o=>o.est==='faltante').length,du=O.filter(o=>o.est==='duplicado').length;
+  if(dm)b.push(dm+' diferencia(s) de importe material(es) sin resolver');if(fa)b.push(fa+' comprobante(s) faltante(s) sin resolver');if(du)b.push(du+' posible(s) duplicado(s) sin resolver');
+  const s=IB.res.dist.sumaCoef;if(Math.abs(s-1)>0.00005)b.push('los coeficientes provinciales no suman 1');
+  if(IB.res.T.difLibro)b.push('diferencia contra el Libro IVA de '+iibbMoney(IB.res.T.difLibro));
+  return b;
+}
+async function ibEstado(e){
+  if(!IB.liq)return;
+  if(e==='finalizada'){const b=ibBloqueos();if(b.length)return flash('No se puede finalizar: '+b.join('; ')+'.','err');if(!confirm('¿Finalizar la liquidación de '+ibMes(IB.per)+'? Después sólo se puede reabrir dejando constancia.'))return}
+  try{await ibGuardar({estado:e},{accion:'Estado: '+(IB_ESTADOS.find(x=>x[0]===e)||[0,e])[1]});flash('Estado actualizado.')}catch(x){flash(errTxt(x),'err')}draw();
+}
+async function ibReabrir(){
+  const m=prompt('Motivo de la reapertura (queda registrado):');if(!m||!m.trim())return;
+  try{await ibGuardar({estado:'en_revision',revision:IB.liq.revision+1},{accion:'Reabierta (revisión '+(IB.liq.revision+1)+')',detalle:m.trim()});flash('Liquidación reabierta: revisión '+IB.liq.revision+'.')}catch(e){flash(errTxt(e),'err')}draw();
+}
+async function ibEliminar(){
+  if(!IB.liq||!confirm('¿Eliminar la liquidación de '+ibMes(IB.per)+' y sus archivos? No se puede deshacer.'))return;
+  try{const ps=Object.values(IB.liq.archivos||{}).map(a=>a.path);if(ps.length)try{await sb.storage.from('clientes').remove(ps)}catch(e){}
+    const {error}=await sb.from('iibb_liquidaciones').delete().eq('id',IB.liq.id);if(error)throw error;
+    IB.hist=IB.hist.filter(h=>h.id!==IB.liq.id);IB.liq=null;IB.res=null;IB.inp=null;IB.ed=[];flash('Liquidación eliminada.')}catch(e){flash(errTxt(e),'err')}draw();
+}
+/* ---- reglas ---- */
+async function ibReglasGuardar(){
+  const rs=[...document.querySelectorAll('.ibrg')].map(r=>({txt:r.querySelector('input').value.trim().toUpperCase(),cod:r.querySelector('select').value})).filter(r=>r.txt);
+  IB.cfg.reglas=rs;
+  try{const {error}=await sb.from('iibb_config').upsert({client_id:IIBB_CLIENTE,reglas:IB.cfg.reglas,actividades:IB.cfg.actividades,coef:IB.cfg.coef,updated_at:new Date().toISOString()},{onConflict:'client_id'});if(error)throw error;flash('Reglas guardadas. Se aplican a las próximas liquidaciones; las ya procesadas conservan las suyas.')}catch(e){flash(errTxt(e),'err')}draw();
+}
+function ibReglaAdd(){IB.cfg.reglas=[...document.querySelectorAll('.ibrg')].map(r=>({txt:r.querySelector('input').value,cod:r.querySelector('select').value})).concat([{txt:'',cod:IIBB_DEF}]);draw()}
+function ibReglaDel(i){IB.cfg.reglas=[...document.querySelectorAll('.ibrg')].map(r=>({txt:r.querySelector('input').value,cod:r.querySelector('select').value})).filter((_,j)=>j!==i);draw()}
+function ibCoefBase(k,v){IB.cfg.coef={...IB.cfg.coef,[k]:Number(String(v).replace(',','.'))||0}}
+/* ---- pantalla ---- */
+function vIibb(){
+  const c=ibCli();if(!c)return '<h2>Liquidación IIBB</h2><div class="card">Esta herramienta es exclusiva de COFRATER S.A. y ese cliente no está cargado.</div>';
+  if(IB.sinCargar)return skel('Cargando la liquidación…');
+  if(IB.vista==='reglas')return ibVistaReglas();
+  const L=IB.liq,fin=L&&L.estado==='finalizada';
+  return `<h2>Liquidación IIBB · COFRATER S.A.</h2>
+  <div class="card row" style="gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:12px"><label>Período<br>${mesPick(IB.per,"ibAbrirPerUI(this.value)",'ibper')}</label>
+   ${L?`<span class="tag" style="background:rgba(60,100,200,.14)">${(IB_ESTADOS.find(e=>e[0]===L.estado)||[0,L.estado])[1]} · revisión ${L.revision}</span>`:'<span class="tag" style="background:rgba(120,120,120,.15)">Sin liquidar</span>'}
+   <span style="flex:1"></span><button class="g sm" onclick="IB.vista='reglas';draw()">Reglas de clasificación</button></div>
+  ${ibHistorial()}${ibSlots(fin)}${IB.res?ibResultado():(L?'<div class="card s">Esta liquidación no tiene datos procesados.</div>':'')}${ibEditModal()}`;
+}
+function ibHistorial(){
+  if(!IB.hist.length)return '';
+  return `<div class="card" style="margin-bottom:12px"><b>Liquidaciones anteriores</b><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${IB.hist.map(h=>`<button class="${h.periodo.slice(0,7)===IB.per?'b':'g'} sm" onclick="ibAbrirPerUI('${h.periodo.slice(0,7)}')">${ibMes(h.periodo.slice(0,7))} · ${(IB_ESTADOS.find(e=>e[0]===h.estado)||[0,h.estado])[1]}${h.revision>1?' (rev. '+h.revision+')':''}</button>`).join('')}</div></div>`;
+}
+function ibSlots(fin){
+  const hay=Object.values(IB.files).some(Boolean);
+  const card=([k,t,sub])=>{
+    const x=IB.files[k],g=IB.liq&&IB.liq.archivos&&IB.liq.archivos[k],P=x&&x.parsed;let info='';
+    if(P&&k==='libro'){const cs=iibbLibroComps(P);info=`<div class="s">${esc(P.razon||'')} ${P.cuit?'· CUIT '+cuitF(P.cuit):''}<br>Período ${P.periodo?ibMes(P.periodo):'—'} · ${P.rows.length} renglones · ${cs.M.size} comprobantes${P.totalImpreso&&P.totalImpreso.total!=null?' · total '+iibbMoney(P.totalImpreso.total):''}</div>`;
+      if(P.cuit&&ibCli()&&String(ibCli().cuit).replace(/\D/g,'')!==P.cuit)info+=`<div class="s" style="color:#d64545">El CUIT del libro no es el de COFRATER.</div>`}
+    else if(P){const cs=new Set(P.lineas.map(z=>z.tipo+z.letra+z.pv+z.num));info=`<div class="s">${P.desde?fAR(P.desde)+' al '+fAR(P.hasta):'Período no detectado'} · ${cs.size} comprobantes · ${P.lineas.length} renglones · suma ${iibbMoney(P.suma)}${P.totalImpreso!==null?' (impreso '+iibbMoney(P.totalImpreso)+')':''}</div>`}
+    const av=P?(P.avisos||[]):[];
+    return `<div class="card" style="flex:1;min-width:260px"><b>${t}</b><div class="s" style="margin:2px 0 8px">${sub}</div>
+     ${x?`<div><b>${esc(x.name)}</b></div>${info}${av.length?`<div class="s" style="color:#c77d00;margin-top:4px">${av.slice(0,3).map(esc).join('<br>')}${av.length>3?'<br>… y '+(av.length-3)+' aviso(s) más':''}</div>`:''}
+       <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button class="g sm" onclick="ibVerArchivo('${k}')">Ver</button>${fin?'':`<label class="g sm" style="cursor:pointer">Reemplazar<input type="file" accept=".pdf,application/pdf" hidden onchange="ibRecibir([...this.files],'${k}');this.value=''"></label><button class="dng sm" onclick="ibQuitar('${k}')">Quitar</button>`}</div>`
+     :g?`<div><b>${esc(g.nombre)}</b></div><div class="s">Guardado el ${new Date(g.cargado).toLocaleDateString('es-AR')} por ${esc(g.por||'')}</div><div style="display:flex;gap:6px;margin-top:8px"><button class="g sm" onclick="ibVerArchivo('${k}')">Ver</button>${fin?'':`<label class="g sm" style="cursor:pointer">Reemplazar<input type="file" accept=".pdf,application/pdf" hidden onchange="ibRecibir([...this.files],'${k}');this.value=''"></label>`}</div>`
+     :`<div class="s">Todavía no cargaste este archivo.</div>${fin?'':`<label class="b sm" style="cursor:pointer;display:inline-block;margin-top:8px">Elegir PDF<input type="file" accept=".pdf,application/pdf" hidden onchange="ibRecibir([...this.files],'${k}');this.value=''"></label>`}`}</div>`};
+  return `<div ondragover="event.preventDefault();this.classList.add('dz')" ondragleave="this.classList.remove('dz')" ondrop="event.preventDefault();this.classList.remove('dz');ibRecibir([...event.dataTransfer.files])" class="bmu" style="margin-bottom:12px;text-align:left">
+   <div style="display:flex;gap:12px;flex-wrap:wrap">${IB_SLOTS.map(card).join('')}</div>
+   <div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">${IB.busy?`<b id="ibprog">${esc(IB.prog||'Trabajando…')}</b>`:`<button class="b" onclick="ibProcesar()" ${fin?'disabled':''}>Procesar liquidación</button><span class="s">Podés soltar los tres PDF juntos acá: el sistema reconoce cuál es cuál.</span>`}</div></div>`;
+}
+function ibResultado(){
+  const R=IB.res,T=R.T,L=IB.liq,fin=L&&L.estado==='finalizada';
+  const K=(t,v,s)=>`<div class="kpi card"><b style="font-size:21px">${v}</b><span>${t}</span>${s?`<span style="display:block;font-size:11px;margin-top:2px">${s}</span>`:''}</div>`;
+  const dif=T.difLibro===null?'—':iibbMoney(T.difLibro);
+  let h=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:12px">
+   ${K('Total facturado (FC + ND)',iibbMoney(T.fcTot),T.impFc!==null&&T.difImpFc?`Impreso en el listado: ${iibbMoney(T.impFc)} (dif. ${iibbMoney(T.difImpFc)})`:'')}${K('Total notas de crédito',iibbMoney(T.ncTot))}${K('Neto final',iibbMoney(T.netoFinal))}${K('IVA final',iibbMoney(T.ivaFinal))}${K('Total final',iibbMoney(T.totFinal))}
+   ${K('Comprobantes procesados',T.nFc+T.nNc,`${T.nFc} facturas · ${T.nNc} NC · ${T.nLin} renglones`)}${K('Diferencia contra Libro IVA',`<span style="color:${T.difLibro?'#d64545':'#1f9d55'}">${dif}</span>`)}</div>`;
+  if(R.avisos.length)h+=`<div class="card" style="margin-bottom:12px;border-left:4px solid #c77d00"><b>Avisos</b><ul style="margin:6px 0 0 18px">${R.avisos.map(a=>`<li>${esc(a)}</li>`).join('')}</ul></div>`;
+  /* tabla por actividad */
+  const th=['Actividad','Neto facturado','IVA facturado','Neto NC','IVA NC','Neto final','IVA final','Total final'];
+  const filas=R.acts.map(a=>R.S[a.cod]).filter(s=>s&&(s.tot.fcTot||s.tot.ncTot||R.acts.find(a=>a.cod===s.cod)));
+  const mx=(c)=>iibbF2(c);
+  h+=`<div class="card" style="margin-bottom:12px"><b>Liquidación por actividad</b><div class="tw" style="margin-top:8px"><table><thead><tr>${th.map((t,i)=>`<th ${i?'style="text-align:right"':''}>${t}</th>`).join('')}</tr></thead><tbody>`;
+  filas.forEach(s=>{const o=!!IB.open[s.cod],t=s.tot;
+    h+=`<tr style="cursor:pointer" onclick="IB.open['${s.cod}']=!IB.open['${s.cod}'];draw()"><td>${o?'▾':'▸'} <b>${esc(s.nombre)}</b> <span class="s">${s.cod}</span></td><td class="r">${mx(t.fcNeto)}</td><td class="r">${mx(t.fcIva)}</td><td class="r">${mx(t.ncNeto)}</td><td class="r">${mx(t.ncIva)}</td><td class="r"><b>${mx(t.netoFinal)}</b></td><td class="r">${mx(t.ivaFinal)}</td><td class="r"><b>${mx(t.totFinal)}</b></td></tr>`;
+    });
+  h+=`<tr style="font-weight:700"><td>TOTAL</td><td class="r">${mx(filas.reduce((a,s)=>a+s.tot.fcNeto,0))}</td><td class="r">${mx(filas.reduce((a,s)=>a+s.tot.fcIva,0))}</td><td class="r">${mx(filas.reduce((a,s)=>a+s.tot.ncNeto,0))}</td><td class="r">${mx(filas.reduce((a,s)=>a+s.tot.ncIva,0))}</td><td class="r">${mx(T.netoFinal)}</td><td class="r">${mx(T.ivaFinal)}</td><td class="r">${mx(T.totFinal)}</td></tr></tbody></table></div>
+   <div class="s" style="margin-top:6px">Tocá una actividad para ver sus comprobantes y artículos.${IB.open.__q===undefined?'':''}</div>
+   <div style="margin:8px 0"><input placeholder="Buscar cliente, artículo o número en el detalle…" value="${esc(IB.F.q)}" style="width:100%;max-width:420px" oninput="IB.F.q=this.value;clearTimeout(IB._t);IB._t=setTimeout(draw,300)"></div>
+   ${filas.filter(s=>IB.open[s.cod]).map(s=>`<div style="margin:10px 0;border:1px solid rgba(100,130,210,.25);border-radius:14px;padding:10px"><b>${esc(s.nombre)}</b> <span class="s">${s.cod}</span>${s.tot.percNeto?`<div class="s" style="margin:4px 0">Incluye ${iibbMoney(s.tot.percNeto)} de conceptos de percepción. Neto según Libro IVA: ${iibbMoney(s.tot.netoFinal)} · Neto excluyendo percepciones (referencia, no definitivo): ${iibbMoney(s.tot.netoSinPerc)}</div>`:''}${ibDetalleAct(s.cod)}</div>`).join('')}
+   <details style="margin-top:8px"><summary class="s" style="cursor:pointer">Ver por letra (A y B) y por tipo de comprobante</summary><div class="tw"><table><thead><tr><th>Actividad</th><th>Letra</th><th class="r">Neto FC</th><th class="r">IVA FC</th><th class="r">Neto NC</th><th class="r">IVA NC</th><th class="r">Total FC</th><th class="r">Total NC</th></tr></thead><tbody>${filas.map(s=>['A','B'].map(l=>{const o=s.L[l];return `<tr><td>${esc(s.nombre)}</td><td>${l}</td><td class="r">${mx(o.fcNeto)}</td><td class="r">${mx(o.fcIva)}</td><td class="r">${mx(o.ncNeto)}</td><td class="r">${mx(o.ncIva)}</td><td class="r">${mx(o.fcTot)}</td><td class="r">${mx(o.ncTot)}</td></tr>`}).join('')).join('')}</tbody></table></div></details></div>`;
+  h+=ibProvincias()+ibObservaciones()+ibAcciones(fin);
+  return h;
+}
+function ibDetalleAct(cod){
+  const q=IB.F.q.trim().toLowerCase(),ls=IB.res.lineas.filter(z=>z.cod===cod&&(!q||(z.cliente+' '+z.desc+' '+z.pv+z.num).toLowerCase().includes(q)));
+  return `<div class="tw" style="max-height:340px;overflow:auto;background:rgba(120,150,230,.07)"><table style="min-width:1100px"><thead><tr><th>Fecha</th><th>Comprobante</th><th>Cliente</th><th>Artículo</th><th class="r">Neto</th><th class="r">IVA</th><th class="r">Total</th><th>Estado</th><th></th></tr></thead><tbody>${ls.map(z=>{const c=IB.res.comps[z.key];return `<tr><td>${fAR(z.fecha)}</td><td>${z.tipo==='NC'?'NC':'FC'} ${z.letra}-${z.pv}-${z.num}</td><td>${esc(z.cliente)}</td><td>${esc(z.art)} ${esc(z.desc)}${z.edit?` <span class="tag" style="background:rgba(199,125,0,.18)" title="${esc(z.edit.motivo)} · ${esc(z.edit.por)}">reclasificado</span>`:''}${z.perc?' <span class="tag" style="background:rgba(124,90,248,.16)">percepción</span>':''}</td><td class="r">${z.netoC===null?'—':iibbF2(z.netoC)}</td><td class="r">${z.ivaC===null?'—':iibbF2(z.ivaC)}</td><td class="r">${iibbF2(z.brutoC)}</td><td><span class="s" style="color:${IB_COL[c.estado]||'inherit'}">${IIBB_EST[c.estado]||c.estado}</span></td><td>${(IB.liq&&IB.liq.estado==='finalizada')?'':`<button class="g sm" onclick="event.stopPropagation();ibEditar('${esc(z.id)}')">Cambiar actividad</button>`}</td></tr>`}).join('')||'<tr><td colspan="9" class="s">Sin renglones.</td></tr>'}</tbody></table></div>`;
+}
+function ibProvincias(){
+  const D=IB.res.dist,coef=IB.coef||IB.cfg.coef,fin=IB.liq&&IB.liq.estado==='finalizada',ok=Math.abs(D.sumaCoef-1)<=0.00005;
+  return `<div class="card" style="margin-bottom:12px"><b>Distribución provincial · Fletes reparto</b><div class="s">Base: neto final de la actividad, descontadas las notas de crédito: ${iibbMoney(D.base)}. Los coeficientes se pueden cambiar en cada período y deben sumar 1.</div>
+   <div class="tw" style="margin-top:8px"><table><thead><tr><th>Jurisdicción</th><th class="r">Coeficiente</th><th class="r">Neto distribuido</th></tr></thead><tbody>${Object.keys(coef).map(k=>`<tr><td>${esc(k)}</td><td class="r"><input style="width:90px;text-align:right" value="${String(coef[k]).replace('.',',')}" ${fin?'disabled':''} onchange="ibCoefSet('${esc(k)}',this.value)"></td><td class="r">${iibbF2(D.partes[k])}</td></tr>`).join('')}<tr style="font-weight:700"><td>Suma</td><td class="r" style="color:${ok?'#1f9d55':'#d64545'}">${D.sumaCoef.toFixed(4).replace('.',',')}</td><td class="r">${iibbF2(D.suma)}${D.difC?` <span class="s" style="color:#d64545">(dif. ${iibbMoney(D.difC)} por redondeo)</span>`:''}</td></tr></tbody></table></div>${fin?'':`<button class="g sm" style="margin-top:8px" onclick="ibCoefGuardar()">Guardar coeficientes</button>`}</div>`;
+}
+function ibObservaciones(){
+  const R=IB.res,O=R.obs,ft=IB.obsF;
+  const vis=O.filter(o=>!ft||o.est===ft),cnt={};O.forEach(o=>{if(!ibResuelta(o))cnt[o.est]=(cnt[o.est]||0)+1});
+  const nconc=Object.values(R.comps).filter(c=>c.estado==='conciliado').length;
+  return `<div class="card" style="margin-bottom:12px"><b>Control y observaciones</b>
+   <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0"><button class="${ft===''?'b':'g'} sm" onclick="IB.obsF='';draw()">Todas (${O.length})</button><span class="tag" style="background:rgba(31,157,85,.15)">${nconc} conciliados</span>${['diferencia','faltante','duplicado','revision','pendiente'].map(e=>`<button class="${ft===e?'b':'g'} sm" onclick="IB.obsF='${e}';draw()">${IIBB_EST[e]} (${O.filter(o=>o.est===e).length})</button>`).join('')}</div>
+   ${vis.length?`<div class="tw" style="max-height:360px;overflow:auto"><table><thead><tr><th>Estado</th><th>Observación</th><th></th></tr></thead><tbody>${vis.map(o=>{const rs=ibResuelta(o);return `<tr><td style="white-space:nowrap"><span class="tag" style="background:${IB_COL[o.est]}22;color:${IB_COL[o.est]}">${IIBB_EST[o.est]}</span></td><td>${esc(o.msg)}${rs?`<div class="s" style="color:#1f9d55">Resuelta por ${esc(rs.por)}: ${esc(rs.motivo)}</div>`:''}</td><td>${rs||(IB.liq&&IB.liq.estado==='finalizada')?'':`<button class="g sm" onclick="ibResolver(${R.obs.indexOf(o)})">Dar por resuelta</button>`}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="s">Sin observaciones en esta categoría.</div>'}
+   <div class="s" style="margin-top:8px">Las diferencias de centavos se muestran siempre; no se ocultan con ajustes.</div></div>`;
+}
+function ibAcciones(fin){
+  const L=IB.liq;if(!L)return '';
+  const bl=ibBloqueos(),ed=IB.ed.filter(e=>e.tipo!=='obs');
+  return `<div class="card" style="margin-bottom:12px"><b>Estado de la liquidación</b>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center">${IB_ESTADOS.map(([k,t])=>`<button class="${L.estado===k?'b':'g'} sm" ${fin&&k!=='finalizada'?'disabled':''} onclick="ibEstado('${k}')">${t}</button>`).join('')}${fin?`<button class="dng sm" onclick="ibReabrir()">Reabrir</button>`:`<button class="g sm" onclick="ibEliminar()">Eliminar liquidación</button>`}</div>
+   ${bl.length&&!fin?`<div class="s" style="color:#c77d00">Para finalizar falta resolver: ${bl.map(esc).join('; ')}.</div>`:''}
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="b" onclick="ibExcel()">Exportar liquidación Excel</button><button class="g" onclick="ibPdf('fac')">PDF facturas por actividad</button><button class="g" onclick="ibPdf('nc')">PDF notas de crédito por actividad</button><button class="g" onclick="ibPdf('con')">PDF liquidación consolidada</button></div>
+   <details style="margin-top:10px"><summary class="s" style="cursor:pointer">Historial de cambios (${(L.historial||[]).length}) y reclasificaciones manuales (${ed.length})</summary>
+    ${ed.length?`<div class="tw"><table><thead><tr><th>Cuándo</th><th>Quién</th><th>Renglón</th><th>Cambio</th><th>Motivo</th></tr></thead><tbody>${ed.map(e=>`<tr><td>${new Date(e.en).toLocaleString('es-AR')}</td><td>${esc(e.por)}</td><td>${esc(e.comp||'')} ${esc(e.desc||'')}</td><td>${esc(e.de||'')} → ${esc(e.a)}</td><td>${esc(e.motivo)}</td></tr>`).join('')}</tbody></table></div>`:''}
+    <ul style="margin:8px 0 0 18px">${(L.historial||[]).slice().reverse().map(h=>`<li class="s">${new Date(h.en).toLocaleString('es-AR')} · ${esc(h.por)} · <b>${esc(h.accion)}</b> ${esc(h.detalle||'')}</li>`).join('')}</ul></details></div>`;
+}
+function ibEditModal(){
+  if(!IB.editId||!IB.res)return '';const z=IB.res.lineas.find(x=>x.id===IB.editId);if(!z)return '';
+  return `<div class="bkv" onclick="if(event.target===this){IB.editId=null;draw()}"><div class="card" style="max-width:520px;width:100%;background:var(--card,#fff)"><b>Cambiar actividad de un renglón</b>
+   <p class="s">${z.tipo==='NC'?'NC':'FC'} ${z.letra}-${z.pv}-${z.num} · ${esc(z.cliente)}<br>${esc(z.art)} ${esc(z.desc)} · ${iibbMoney(z.brutoC)}<br>El importe original del documento no se modifica.</p>
+   <label>Actividad<br><select id="ibea">${IB.cfg.actividades.map(a=>`<option value="${a.cod}" ${a.cod===z.cod?'selected':''}>${esc(a.nombre)} (${a.cod})${a.cod===z.codAuto?' · según reglas':''}</option>`).join('')}</select></label>
+   <label style="display:block;margin-top:8px">Motivo (obligatorio)<br><input id="ibem" style="width:100%" placeholder="Ej.: corresponde a flete según remito"></label>
+   <div style="display:flex;gap:8px;margin-top:12px"><button class="b" onclick="ibEditOk()">Guardar cambio</button><button class="g" onclick="IB.editId=null;draw()">Cancelar</button></div></div></div>`;
+}
+function ibVistaReglas(){
+  const A=IB.cfg.actividades;
+  return `<h2>Reglas de clasificación · COFRATER S.A.</h2><div class="card" style="margin-bottom:12px"><p class="s" style="margin:0 0 8px">Se evalúan en orden, sobre la descripción del artículo normalizada (sin acentos, mayúsculas y espacios simples). Lo que no coincide con ninguna regla va a <b>${esc((A.find(a=>a.cod===IIBB_DEF)||{}).nombre||IIBB_DEF)}</b>. Los cambios valen para las próximas liquidaciones: las ya procesadas conservan las reglas con que se calcularon.</p>
+   ${IB.cfg.reglas.map((r,i)=>`<div class="row ibrg" style="gap:8px;align-items:center;margin-bottom:6px"><span class="s" style="width:90px">Comienza con</span><input value="${esc(r.txt)}" style="flex:1;min-width:200px"><select>${A.map(a=>`<option value="${a.cod}" ${a.cod===r.cod?'selected':''}>${esc(a.nombre)} (${a.cod})</option>`).join('')}</select><button class="g sm" onclick="ibReglaDel(${i})">Quitar</button></div>`).join('')}
+   <div style="display:flex;gap:8px;margin-top:8px"><button class="g sm" onclick="ibReglaAdd()">Agregar regla</button><button class="b sm" onclick="ibReglasGuardar()">Guardar reglas</button><button class="g sm" onclick="IB.vista='liq';draw()">Volver</button></div></div>
+   <div class="card"><b>Actividades disponibles</b><ul style="margin:6px 0 0 18px">${A.map(a=>`<li>${esc(a.nombre)} · ${a.cod}${a.cod==='492221'?' <span class="s">(disponible, sin reglas automáticas)</span>':''}</li>`).join('')}</ul></div>`;
+}
+/* ---- Excel ---- */
+function ibExcel(){
+  if(!IB.res)return;const R=IB.res,T=R.T,per=IB.per,n=c=>c/100;
+  if(typeof XLSX==='undefined')return flash('No se pudo cargar el generador de Excel.','err');
+  const wb=XLSX.utils.book_new();
+  /* Detalle */
+  const D=[['Detalle de artículos vendidos por actividad · COFRATER S.A. · '+ibMes(per)],['Importes de notas de crédito con signo negativo, como en el documento original.'],[],['Actividad','Código','Fecha','Tipo','Letra','Comprobante','Cliente','Artículo','Descripción','Importe listado','Alíc. IVA %','Neto','IVA','Concepto percepción','Pág. origen','Regla / modificación']];
+  const d0=D.length+1;
+  const acts=Object.fromEntries(R.acts.map(a=>[a.cod,a]));
+  R.lineas.slice().sort((a,b)=>R.acts.findIndex(x=>x.cod===a.cod)-R.acts.findIndex(x=>x.cod===b.cod)||a.fecha.localeCompare(b.fecha)||a.num.localeCompare(b.num)).forEach((z,i)=>{
+    const r=d0+i;D.push([(acts[z.cod]||{}).corto||z.cod,z.cod,ibFecha(z.fecha),z.tipo,z.letra,`${z.letra}-${z.pv}-${z.num}`,z.cliente,z.art,z.desc,n(z.brutoC),z.ab===null?null:z.ab/100,z.netoC===null?null:{t:'n',f:`ROUND(J${r}/(1+K${r}/100),2)`,v:n(z.netoC)},z.ivaC===null?null:{t:'n',f:`ROUND(J${r}-L${r},2)`,v:n(z.ivaC)},z.perc?n(z.brutoC):0,z.pag,z.edit?`Modificado por ${z.edit.por}: ${z.edit.motivo}`:(z.regla?'Regla: '+z.regla:'Otros → Materiales')])});
+  const d1=D.length;D.push([]);D.push(['TOTAL',null,null,null,null,null,null,null,null,{t:'n',f:`SUM(J${d0}:J${d1})`,v:n(T.fcTot-T.ncTot)},null,{t:'n',f:`SUM(L${d0}:L${d1})`,v:n(T.netoFinal)},{t:'n',f:`SUM(M${d0}:M${d1})`,v:n(T.ivaFinal)},{t:'n',f:`SUM(N${d0}:N${d1})`,v:n(T.percNeto)}]);
+  /* Resumen */
+  const S=[['COFRATER S.A. · Cálculo mensual IIBB · '+ibMes(per).toUpperCase()],['Estado: '+((IB.liq&&(IB_ESTADOS.find(e=>e[0]===IB.liq.estado)||[])[1])||'—')+' · Revisión '+(IB.liq?IB.liq.revision:1)],[]];
+  const rg=(col)=>`Detalle!$${col}$${d0}:$${col}$${d1}`;
+  S.push(['Actividad','Código','Letra','Neto FC + ND','IVA FC + ND','Neto NC (ded.)','IVA NC (ded.)','Total FC + ND','Total NC (ded.)','Neto final','IVA final','Total final','Concepto percepción']);
+  let r=S.length+1;const ini=r;
+  R.acts.forEach(a=>{const s=R.S[a.cod];['A','B'].forEach(l=>{const o=s.L[l],rr=r++;
+    const sf=(col,tipo,sg)=>({t:'n',f:`${sg}ROUND(SUMIFS(${rg(col)},${rg('B')},$B${rr},${rg('E')},$C${rr},${rg('D')},"${tipo}"),2)`,v:0});
+    const ff=(col,tipo,sg,v)=>({...sf(col,tipo,sg),v:n(v)});
+    S.push([a.corto||a.nombre.toUpperCase(),a.cod,l,ff('L','FC','',o.fcNeto),ff('M','FC','',o.fcIva),ff('L','NC','-',o.ncNeto),ff('M','NC','-',o.ncIva),ff('J','FC','',o.fcTot),ff('J','NC','-',o.ncTot),{t:'n',f:`D${rr}-F${rr}`,v:n(o.fcNeto-o.ncNeto)},{t:'n',f:`E${rr}-G${rr}`,v:n(o.fcIva-o.ncIva)},{t:'n',f:`H${rr}-I${rr}`,v:n(o.fcTot-o.ncTot)},{t:'n',f:`ROUND(SUMIFS(${rg('N')},${rg('B')},$B${rr},${rg('E')},$C${rr}),2)`,v:n(o.percNeto)}])})});
+  const fin=r-1;
+  S.push(['TOTAL GENERAL',null,null,...['D','E','F','G','H','I','J','K','L','M'].map((c,i)=>({t:'n',f:`SUM(${c}${ini}:${c}${fin})`,v:n([R.acts.reduce((a,x)=>a+R.S[x.cod].tot.fcNeto,0),R.acts.reduce((a,x)=>a+R.S[x.cod].tot.fcIva,0),R.acts.reduce((a,x)=>a+R.S[x.cod].tot.ncNeto,0),R.acts.reduce((a,x)=>a+R.S[x.cod].tot.ncIva,0),T.fcTot,T.ncTot,T.netoFinal,T.ivaFinal,T.totFinal,T.percNeto][i])}))]);
+  const rt=S.length;S.push([]);
+  S.push(['Neto sin concepto de percepción (referencia de revisión, no definitivo)',null,null,null,null,null,null,null,null,{t:'n',f:`J${rt}-M${rt}`,v:n(T.netoFinal-T.percNeto)}]);
+  S.push([]);S.push(['Distribución provincial · Fletes reparto (base: neto final de la actividad)',null,null,'Base',n(R.dist.base)]);S.push(['Jurisdicción','Coeficiente','Neto distribuido']);
+  const p0=S.length+1,flRow=R.acts.findIndex(a=>a.cod==='492299');
+  Object.keys(R.dist.coef).forEach((k,i)=>{const rr=p0+i;S.push([k,R.dist.coef[k],{t:'n',f:`ROUND($E$${p0-2}*B${rr},2)`,v:n(R.dist.partes[k])}])});
+  S.push(['Suma',{t:'n',f:`SUM(B${p0}:B${p0+Object.keys(R.dist.coef).length-1})`,v:R.dist.sumaCoef},{t:'n',f:`SUM(C${p0}:C${p0+Object.keys(R.dist.coef).length-1})`,v:n(R.dist.suma)}]);
+  S.push([]);S.push(['Controles de conciliación']);
+  S.push(['Comprobantes procesados',T.nFc+T.nNc,'Facturas',T.nFc,'Notas de crédito',T.nNc,'Renglones',T.nLin]);
+  S.push(['Total FC impreso en listado',T.impFc===null?null:n(T.impFc),'Dif. vs. renglones',T.impFc===null?null:n(R.T.difImpFc||0)]);
+  S.push(['Total NC impreso en listado',T.impNc===null?null:n(T.impNc),'Dif. vs. renglones',T.impNc===null?null:n(R.T.difImpNc||0)]);
+  S.push(['Total según Libro IVA',T.libroTot===null?null:n(T.libroTot),'Diferencia total final',T.difLibro===null?null:{t:'n',f:`ROUND(L${rt}-B${S.length+1},2)`,v:n(T.difLibro)}]);
+  S.push([]);S.push(['Observaciones']);
+  R.obs.forEach(o=>{const rs=ibResuelta(o);S.push([IIBB_EST[o.est],o.msg,rs?'Resuelta: '+rs.motivo+' ('+rs.por+')':''])});
+  /* Libro IVA */
+  const Lb=[['Libro IVA Ventas · COFRATER S.A. · '+ibMes(per)],['Comparación contra los listados de artículos. Diferencia = detalle menos libro.'],[],['Tipo','Letra','Fecha','Comprobante','Cliente','CUIT','Neto libro','IVA libro','Total libro','Neto detalle','IVA detalle','Total detalle','Dif. neto','Dif. IVA','Dif. total','Estado']];
+  const l0=Lb.length+1;let i=0;
+  Object.values(R.comps).sort((a,b)=>a.fecha.localeCompare(b.fecha)||a.num.localeCompare(b.num)).forEach(c=>{const rr=l0+i++,lc=IB.inp.libro?iibbLibroComps(IB.inp.libro).M.get(c.key):null;
+    const sm=col=>({t:'n',f:`ROUND(SUMIFS(${rg(col)},${rg('F')},$D${rr}),2)`});
+    const ls=R.lineas.filter(z=>z.key===c.key);
+    Lb.push([c.tipo,c.letra,ibFecha(c.fecha),`${c.letra}-${c.pv}-${c.num}`,c.cliente,lc?lc.cuit:'',lc?n(lc.netoC):null,lc?n(lc.ivaC):null,lc?n(lc.totC):null,{...sm('L'),v:n(ls.reduce((a,z)=>a+(z.netoC||0),0))},{...sm('M'),v:n(ls.reduce((a,z)=>a+(z.ivaC||0),0))},{...sm('J'),v:n(c.grossC)},{t:'n',f:`ROUND(J${rr}-G${rr},2)`,v:n((ls.reduce((a,z)=>a+(z.netoC||0),0))-(lc?lc.netoC:0))},{t:'n',f:`ROUND(K${rr}-H${rr},2)`,v:n((ls.reduce((a,z)=>a+(z.ivaC||0),0))-(lc?lc.ivaC:0))},{t:'n',f:`ROUND(L${rr}-I${rr},2)`,v:n(c.grossC-(lc?lc.totC:0))},IIBB_EST[c.estado]||c.estado])});
+  const l1=Lb.length;Lb.push([]);
+  Lb.push(['TOTAL',null,null,null,null,null,...['G','H','I','J','K','L','M','N','O'].map((c,i)=>({t:'n',f:`SUM(${c}${l0}:${c}${l1})`,v:Math.round(Lb.slice(l0-1,l1).reduce((a,r)=>a+(Number((r[6+i]&&r[6+i].v!==undefined)?r[6+i].v:r[6+i])||0)*100,0))/100}))]);
+  const wsS=XLSX.utils.aoa_to_sheet(S),wsD=XLSX.utils.aoa_to_sheet(D,{cellDates:true}),wsL=XLSX.utils.aoa_to_sheet(Lb,{cellDates:true});[[wsD,'C',d0,d1],[wsL,'C',l0,l1]].forEach(([w,c,a,b])=>{for(let r=a;r<=b;r++){const x=w[c+r];if(x&&x.t==='d')x.z='dd/mm/yyyy'}});
+  wsS['!cols']=[{wch:34},{wch:12},{wch:8},...Array(10).fill({wch:17})];wsD['!cols']=[{wch:26},{wch:9},{wch:11},{wch:6},{wch:6},{wch:18},{wch:34},{wch:9},{wch:40},...Array(6).fill({wch:15}),{wch:36}];wsL['!cols']=[{wch:6},{wch:6},{wch:11},{wch:18},{wch:36},{wch:13},...Array(9).fill({wch:15}),{wch:20}];
+  wb.Workbook={CalcPr:{fullCalcOnLoad:true}};XLSX.utils.book_append_sheet(wb,wsS,'Liquidación mensual');XLSX.utils.book_append_sheet(wb,wsD,'Detalle');XLSX.utils.book_append_sheet(wb,wsL,'Libro IVA');
+  XLSX.writeFile(wb,`COFRATER_Liquidacion_IIBB_${per}.xlsx`,{cellStyles:true});flash('Excel de la liquidación generado.');
+}
+/* ---- PDF ---- */
+function ibPdf(kind){
+  if(!IB.res)return;if(!window.jspdf||!window.jspdf.jsPDF)return flash('No se pudo cargar el generador de PDF.','err');
+  const R=IB.res,per=IB.per,acts=R.acts,M=8;
+  const doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'}),W=297;
+  const titulo={fac:'Detalle de facturas por actividad',nc:'Detalle de notas de crédito por actividad',con:'Liquidación consolidada mensual'}[kind];
+  const cab=()=>{doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(20);doc.text('COFRATER S.A. · Liquidación IIBB',M,10);doc.setFontSize(9);doc.setFont('helvetica','normal');doc.text(`${titulo} · ${ibMes(per)}`,M,15);doc.text('Página '+doc.internal.getNumberOfPages(),W-M,10,{align:'right'})};
+  const f=iibbF2,hdr={fontStyle:'bold',fillColor:[225,225,225]};
+  const opt={margin:{top:20,left:M,right:M,bottom:10},theme:'plain',styles:{fontSize:7,cellPadding:.9},headStyles:hdr,didDrawPage:cab};
+  const tbl=(o)=>doc.autoTable({...opt,startY:doc.lastAutoTable?doc.lastAutoTable.finalY+4:20,...o});
+  if(kind==='fac'||kind==='nc'){
+    const tp=kind==='nc'?'NC':'FC',sg=kind==='nc'?-1:1;let hay=false;
+    acts.forEach(a=>{
+      const ls=R.lineas.filter(z=>z.cod===a.cod&&z.tipo===tp).sort((x,y)=>x.fecha.localeCompare(y.fecha)||x.num.localeCompare(y.num));if(!ls.length)return;hay=true;
+      const sn=ls.reduce((s,z)=>s+(z.netoC||0),0)*sg,si=ls.reduce((s,z)=>s+(z.ivaC||0),0)*sg,st=ls.reduce((s,z)=>s+z.brutoC,0)*sg;
+      tbl({head:[[{content:`${a.nombre.toUpperCase()} · ${a.cod}`,colSpan:8,styles:{fillColor:[200,215,245],fontStyle:'bold',fontSize:8}}],['Fecha','Comprobante','Cliente','Artículo','Neto','IVA','Total','Pág.']],
+        body:[...ls.map(z=>[fAR(z.fecha),`${z.letra}-${z.pv}-${z.num}`,z.cliente,`${z.art} ${z.desc}${z.perc?' (percepción)':''}`,z.netoC===null?'—':f(z.netoC*sg),z.ivaC===null?'—':f(z.ivaC*sg),f(z.brutoC*sg),z.pag]),[{content:`Subtotal ${a.nombre} (${ls.length} renglones)`,colSpan:4,styles:{fontStyle:'bold',halign:'right'}},{content:f(sn),styles:{fontStyle:'bold'}},{content:f(si),styles:{fontStyle:'bold'}},{content:f(st),styles:{fontStyle:'bold'}},'']],
+        columnStyles:{4:{halign:'right'},5:{halign:'right'},6:{halign:'right'}}});
+    });
+    if(!hay){doc.setFontSize(10);doc.text('No hay comprobantes de este tipo en el período.',M,30)}
+    else{const tn=R.lineas.filter(z=>z.tipo===tp).reduce((s,z)=>s+(z.netoC||0),0)*sg,ti=R.lineas.filter(z=>z.tipo===tp).reduce((s,z)=>s+(z.ivaC||0),0)*sg,tt=R.lineas.filter(z=>z.tipo===tp).reduce((s,z)=>s+z.brutoC,0)*sg;
+      tbl({body:[[{content:'TOTAL GENERAL',colSpan:4,styles:{halign:'right',fontStyle:'bold'}},{content:f(tn),styles:{fontStyle:'bold'}},{content:f(ti),styles:{fontStyle:'bold'}},{content:f(tt),styles:{fontStyle:'bold'}},'']],columnStyles:{4:{halign:'right'},5:{halign:'right'},6:{halign:'right'}}})}
+    const ob=R.obs.filter(o=>o.est!=='revision'||!o.perc);if(ob.length)tbl({head:[['Observaciones y diferencias detectadas']],body:ob.map(o=>[`${IIBB_EST[o.est]}: ${o.msg}`]),styles:{fontSize:7,cellPadding:.8}});
+  }else{
+    const T=R.T;cab();
+    tbl({startY:20,head:[['Actividad','Código','Neto facturado','IVA facturado','Neto NC','IVA NC','Neto final','IVA final','Total final']],body:[...acts.map(a=>{const t=R.S[a.cod].tot;return [a.nombre,a.cod,f(t.fcNeto),f(t.fcIva),f(t.ncNeto),f(t.ncIva),f(t.netoFinal),f(t.ivaFinal),f(t.totFinal)]}),[{content:'TOTAL',colSpan:2,styles:{fontStyle:'bold'}},...[acts.reduce((s,a)=>s+R.S[a.cod].tot.fcNeto,0),acts.reduce((s,a)=>s+R.S[a.cod].tot.fcIva,0),acts.reduce((s,a)=>s+R.S[a.cod].tot.ncNeto,0),acts.reduce((s,a)=>s+R.S[a.cod].tot.ncIva,0),T.netoFinal,T.ivaFinal,T.totFinal].map(v=>({content:f(v),styles:{fontStyle:'bold'}}))]],columnStyles:{2:{halign:'right'},3:{halign:'right'},4:{halign:'right'},5:{halign:'right'},6:{halign:'right'},7:{halign:'right'},8:{halign:'right'}}});
+    tbl({head:[['Facturas y notas de crédito por letra','Neto FC','IVA FC','Neto NC (ded.)','IVA NC (ded.)']],body:acts.flatMap(a=>['A','B'].map(l=>{const o=R.S[a.cod].L[l];return [`${a.nombre} · letra ${l}`,f(o.fcNeto),f(o.fcIva),f(o.ncNeto),f(o.ncIva)]})),columnStyles:{1:{halign:'right'},2:{halign:'right'},3:{halign:'right'},4:{halign:'right'}}});
+    const D=R.dist;tbl({head:[['Distribución provincial · Fletes reparto','Coeficiente','Neto distribuido']],body:[...Object.keys(D.coef).map(k=>[k,String(D.coef[k]).replace('.',','),f(D.partes[k])]),[{content:'Base (neto final de la actividad)',styles:{fontStyle:'bold'}},D.sumaCoef.toFixed(4).replace('.',','),{content:f(D.base),styles:{fontStyle:'bold'}}]],columnStyles:{1:{halign:'right'},2:{halign:'right'}}});
+    tbl({head:[['Controles']],body:[[`Facturas: ${T.nFc} · Notas de crédito: ${T.nNc} · Renglones: ${T.nLin}`],[`Total facturado ${iibbMoney(T.fcTot)} menos notas de crédito ${iibbMoney(T.ncTot)} = ${iibbMoney(T.totFinal)}`],[`Total según Libro IVA: ${T.libroTot===null?'—':iibbMoney(T.libroTot)} · Diferencia: ${T.difLibro===null?'—':iibbMoney(T.difLibro)}`],...(T.percNeto?[[`Concepto percepción IIBB incluido en Materiales: ${iibbMoney(T.percNeto)}. Neto excluyendo percepciones (referencia, no definitivo): ${iibbMoney(T.netoFinal-T.percNeto)}`]]:[])]});
+    if(R.avisos.length)tbl({head:[['Avisos']],body:R.avisos.map(a=>[a])});
+    tbl({head:[['Observaciones y diferencias detectadas']],body:R.obs.length?R.obs.map(o=>{const rs=ibResuelta(o);return [`${IIBB_EST[o.est]}: ${o.msg}${rs?' — Resuelta: '+rs.motivo+' ('+rs.por+')':''}`]}):[['Sin observaciones.']]});
+  }
+  bkDescargar(doc.output('blob'),`COFRATER_${{fac:'Facturas_por_actividad',nc:'Notas_de_credito_por_actividad',con:'Liquidacion_consolidada'}[kind]}_${per}.pdf`);flash('PDF generado.');
+}
+const ibFecha=iso=>{const m=String(iso||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?new Date(Date.UTC(+m[1],+m[2]-1,+m[3],12)):''};
+async function ibAbrirPerUI(p){IB.sinCargar=true;draw();try{await ibAbrirPer(p,true)}catch(e){flash(errTxt(e),'err')}IB.sinCargar=false;draw()}
+
 /* ===== Libro IVA Compras / Ventas en PDF (formato del listado del sistema del estudio) ===== */
 function libroIvaPdf(kind){
   const comp=kind==='compras',cid=comp?ui.cid:ui.vta.cid,per=comp?ui.periodo:ui.vta.periodo,c=ui.clients.find(x=>x.id===cid);
@@ -976,11 +1548,10 @@ function libroIvaPdf(kind){
 }
 
 /* ===== Biblioteca manual: facturas y tickets que sube el estudio (PDF o foto) ===== */
-const BM={L:null,F:{cid:'',tipo:'',q:''},U:{},sub:{cid:'',tipo:'factura',nota:''},busy:false};
+const BM={L:null,F:{cid:'',tipo:'',q:''},U:{},sub:{cid:'',tipo:'factura',nota:''},busy:false,pend:[],prog:''};
 const BM_TIPOS=[['factura','Factura'],['ticket','Ticket'],['otro','Otro comprobante']];
 async function bmCargar(){
   const {data,error}=await sb.from('biblioteca_manual').select('*').order('created_at',{ascending:false}).limit(600);if(error)throw error;BM.L=data||[];
-  if(!BM.sub.cid)BM.sub.cid=(ui.clients.find(c=>c.id===ui.cid&&c.active!==false)||ui.clients.find(c=>c.active!==false)||{}).id||'';
   const im=BM.L.filter(x=>/^image\//i.test(x.mime||'')&&!BM.U[x.path]).slice(0,80);
   if(im.length)try{const {data:u}=await sb.storage.from('clientes').createSignedUrls(im.map(x=>x.path),900);(u||[]).forEach(r=>{if(r.signedUrl)BM.U[r.path]=r.signedUrl})}catch(e){}
 }
@@ -990,16 +1561,17 @@ function vBibMan(){
   const act=ui.clients.filter(c=>c.active!==false).sort((a,b)=>String(a.razon_social).localeCompare(b.razon_social)),L=bmFiltrado();
   const nom=id=>{const c=ui.clients.find(x=>x.id===id);return c?c.razon_social:'—'};
   const tarj=x=>{const img=/^image\//i.test(x.mime||''),u=BM.U[x.path],tp=(BM_TIPOS.find(t=>t[0]===x.tipo)||[0,'Otro'])[1];
-    return `<div class="bk"><div class="th" onclick="bmVer('${x.id}')">${img&&u?`<img src="${esc(u)}" loading="lazy" alt="">`:`<span class="pdfi">${/pdf/i.test(x.mime||'')?'PDF':'ARCH'}</span>`}</div><div class="bi" onclick="bmVer('${x.id}')"><b title="${esc(x.nombre)}">${esc(x.nombre)}</b><span class="s">${esc(nom(x.client_id))}</span><span class="s">${esc(fAR(String(x.created_at).slice(0,10)))} · ${tp}</span>${x.nota?`<span class="s">${esc(x.nota)}</span>`:''}</div><div class="bka"><button class="g sm" onclick="bmDescargar('${x.id}')">Descargar</button><button class="g sm" onclick="bmImprimir('${x.id}')">Imprimir</button></div></div>`};
+    return `<div class="bk"><div class="th" onclick="bmVer('${x.id}')">${img&&u?`<img src="${esc(u)}" loading="lazy" alt="">`:`<span class="pdfi">${/pdf/i.test(x.mime||'')?'PDF':'ARCH'}</span>`}</div><div class="bi" onclick="bmVer('${x.id}')"><b title="${esc(x.nombre)}">${esc(x.nombre)}</b><span class="s">${esc(nom(x.client_id))}</span><span class="s">${esc(fAR(String(x.created_at).slice(0,10)))} · ${tp}${x.origen==='importar'?' · Importar compras':''}</span>${x.nota?`<span class="s">${esc(x.nota)}</span>`:''}</div><div class="bka"><button class="g sm" onclick="bmDescargar('${x.id}')">Descargar</button><button class="g sm" onclick="bmImprimir('${x.id}')">Imprimir</button></div></div>`};
   return `<h2>Biblioteca manual</h2>
-  <p class="s" style="margin:0 0 12px">Facturas y tickets que cargás vos a mano (PDF o foto). Quedan guardados por cliente: podés verlos, descargarlos o imprimirlos cuando quieras.</p>
+  <p class="s" style="margin:0 0 12px">Facturas y tickets que cargás vos (PDF o foto), más los que subís en "Importar compras". Quedan guardados por cliente: podés verlos, descargarlos o imprimirlos cuando quieras.</p>
   <div class="card" style="margin-bottom:12px"><b>Subir archivos</b>
    <div class="row" style="margin:10px 0;gap:10px;align-items:end;flex-wrap:wrap">
-    <label>Cliente<br><select onchange="BM.sub.cid=this.value"><option value="">Elegir cliente…</option>${act.map(c=>`<option value="${c.id}" ${c.id===BM.sub.cid?'selected':''}>${esc(c.razon_social)}</option>`).join('')}</select></label>
+    <label>Cliente<br><select onchange="BM.sub.cid=this.value"><option value="">Detectar automáticamente (lee la factura)</option>${act.map(c=>`<option value="${c.id}" ${c.id===BM.sub.cid?'selected':''}>${esc(c.razon_social)}</option>`).join('')}</select></label>
     <label>Tipo<br><select onchange="BM.sub.tipo=this.value">${BM_TIPOS.map(([k,t])=>`<option value="${k}" ${BM.sub.tipo===k?'selected':''}>${t}</option>`).join('')}</select></label>
     <label style="flex:1;min-width:200px">Nota (opcional)<br><input value="${esc(BM.sub.nota)}" placeholder="Ej.: ticket de combustible" oninput="BM.sub.nota=this.value"></label></div>
    <div class="bmu" ondragover="event.preventDefault();this.classList.add('dz')" ondragleave="this.classList.remove('dz')" ondrop="event.preventDefault();this.classList.remove('dz');bmSubir([...event.dataTransfer.files])">
-    ${BM.busy?'<b>Subiendo…</b>':`Arrastrá los archivos acá o <label class="b" style="cursor:pointer;display:inline-block;margin-left:6px">Elegir archivos<input type="file" multiple accept=".pdf,image/*" hidden onchange="bmSubir([...this.files]);this.value=''"></label><div class="s" style="margin-top:6px">PDF, JPG, PNG o foto del celular. Hasta 20 MB cada uno.</div>`}</div></div>
+    ${BM.busy?`<b id="bmprog">${esc(BM.prog||'Subiendo…')}</b>`:`Arrastrá los archivos acá o <label class="b" style="cursor:pointer;display:inline-block;margin-left:6px">Elegir archivos<input type="file" multiple accept=".pdf,image/*" hidden onchange="bmSubir([...this.files]);this.value=''"></label><div class="s" style="margin-top:6px">PDF, JPG, PNG o foto del celular. Hasta 20 MB cada uno.${BM.sub.cid?'':'<br>Con "Detectar automáticamente" el lector busca el CUIT del comprador y guarda cada factura en el cliente que corresponde.'}</div>`}</div></div>
+  ${bmPendHtml(act)}
   <div class="card row" style="margin-bottom:12px;gap:10px;align-items:end;flex-wrap:wrap">
    <label>Cliente<br><select onchange="BM.F.cid=this.value;draw()"><option value="">Todos</option>${act.map(c=>`<option value="${c.id}" ${c.id===BM.F.cid?'selected':''}>${esc(c.razon_social)}</option>`).join('')}</select></label>
    <label>Tipo<br><select onchange="BM.F.tipo=this.value;draw()"><option value="">Todos</option>${BM_TIPOS.map(([k,t])=>`<option value="${k}" ${BM.F.tipo===k?'selected':''}>${t}</option>`).join('')}</select></label>
@@ -1007,24 +1579,67 @@ function vBibMan(){
    <span class="s">${L.length} archivo${L.length===1?'':'s'}</span></div>
   ${L.length?`<div class="bkg">${L.map(tarj).join('')}</div>`:'<div class="card"><p class="s" style="margin:0">Todavía no hay archivos con estos filtros.</p></div>'}`;
 }
+/** Lo que se carga desde "Importar compras" (facturas sueltas y tickets) queda también en la biblioteca, sin subir el archivo dos veces. */
+async function bmDesdeImportar(it,cli,pathNuevo){
+  try{
+    const d=it.d||{},path=pathNuevo||(it.existe&&it.existe.raw&&it.existe.raw.archivo_path)||null;if(!path||!it.cid)return;
+    const ext=(String(it.nombre||'').match(/\.(\w{2,5})$/)||[0,''])[1].toLowerCase(),mime=it.blob?'image/jpeg':(it.file&&it.file.type&&it.file.type!=='application/octet-stream'?it.file.type:EXT_MIME[ext]||'application/octet-stream');
+    const {data:ya}=await sb.from('biblioteca_manual').select('id').eq('client_id',it.cid).eq('path',path).limit(1);if(ya&&ya.length)return;
+    await sb.from('biblioteca_manual').insert({client_id:it.cid,nombre:it.nombre||'comprobante',path,mime,tamano:(it.blob||it.file||{}).size||null,tipo:d.tipo===83?'ticket':'factura',nota:bmNota(d),fecha:d.fecha||hoyISO(),created_by:me.id,vinculado:true,origen:'importar'});
+  }catch(e){}
+}
+const bmNota=d=>[d.nombre||(d.cuit?cuitF(d.cuit):''),d.pv!=null&&d.num!=null?nroF(d.pv,d.num):'',d.total!=null?money(d.total):''].filter(Boolean).join(' · ')||null;
+/** Lee el archivo (QR de ARCA + texto/OCR) y deduce a qué cliente pertenece por el CUIT del comprador. */
+async function bmDetectar(f){
+  try{
+    const mg=await cmpMagia(f),esImg=/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name)||mg==='img',esP=/\.pdf$/i.test(f.name)||f.type==='application/pdf'||mg==='pdf';
+    if(!esImg&&!esP)return null;
+    const L=esP?await cmpLeerPdf(f):await cmpLeerFoto(f);if(!L.texto.trim()&&!L.qr)return {motivo:'No se pudo leer el archivo (¿escaneo o foto borrosa?).'};
+    const X=cmpExtraer(L.texto,L.qr,ui.clients),cli=cmpCliPorCuit(X.cuitCli),d=X.d;
+    if(!d.nombre&&d.cuit){try{d.nombre=await cmpNombreProv(d.cuit)||cmpNombreTexto(L.texto)||''}catch(e){}}
+    return {cid:cli?cli.id:null,d,motivo:cli?'':(X.cuitCli?`El comprador (CUIT ${cuitF(X.cuitCli)}) no es cliente del estudio.`:'No se encontró el CUIT del comprador.')};
+  }catch(e){return {motivo:'No se pudo leer: '+(e.message||e)}}
+}
+async function bmGuardar(f,cid,tipo,nota,det){
+  const ext=(f.name.split('.').pop()||'').toLowerCase(),mime=f.type||EXT_MIME[ext]||'';
+  if(!/^image\//.test(mime)&&mime!=='application/pdf')throw new Error('solo PDF o imagen');
+  if(f.size>20*1048576)throw new Error('supera 20 MB');
+  const {data:ya}=await sb.from('biblioteca_manual').select('id').eq('client_id',cid).eq('nombre',f.name).eq('tamano',f.size).limit(1);if(ya&&ya.length)throw new Error('ya estaba guardado para ese cliente');
+  const safe=f.name.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9._-]+/g,'_').slice(-80),path=`${cid}/manual/${Date.now()}-${Math.random().toString(36).slice(2,7)}-${safe}`;
+  const up=await sb.storage.from('clientes').upload(path,f,{contentType:mime,upsert:false});if(up.error)throw up.error;
+  const {error}=await sb.from('biblioteca_manual').insert({client_id:cid,nombre:f.name,path,mime,tamano:f.size,tipo,nota:nota||null,fecha:(det&&det.fecha)||hoyISO(),created_by:me.id});
+  if(error){try{await sb.storage.from('clientes').remove([path])}catch(x){}throw error}
+}
 async function bmSubir(files){
-  if(BM.busy)return;if(!BM.sub.cid){flash('Elegí primero el cliente al que pertenecen.','err');return draw()}
-  const ok=[],mal=[];BM.busy=true;draw();
+  if(BM.busy)return;files=[...files];if(!files.length)return;
+  const auto=!BM.sub.cid,ok=[],mal=[],rep=[];BM.busy=true;BM.prog='';draw();
+  let n=0;
   for(const f of files){
-    const ext=(f.name.split('.').pop()||'').toLowerCase(),mime=f.type||EXT_MIME[ext]||'';
-    if(!/^image\//.test(mime)&&mime!=='application/pdf'){mal.push(f.name+': solo PDF o imagen');continue}
-    if(f.size>20*1048576){mal.push(f.name+': supera 20 MB');continue}
-    const safe=f.name.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9._-]+/g,'_').slice(-80),path=`${BM.sub.cid}/manual/${Date.now()}-${Math.random().toString(36).slice(2,7)}-${safe}`;
+    n++;BM.prog=`${auto?'Leyendo':'Guardando'} ${n} de ${files.length}: ${f.name}`;const el=document.getElementById('bmprog');if(el)el.textContent=BM.prog;
     try{
-      const up=await sb.storage.from('clientes').upload(path,f,{contentType:mime,upsert:false});if(up.error)throw up.error;
-      const {error}=await sb.from('biblioteca_manual').insert({client_id:BM.sub.cid,nombre:f.name,path,mime,tamano:f.size,tipo:BM.sub.tipo,nota:BM.sub.nota.trim()||null,fecha:hoyISO(),created_by:me.id});
-      if(error){try{await sb.storage.from('clientes').remove([path])}catch(x){}throw error}
-      ok.push(f.name);
+      let cid=BM.sub.cid,tipo=BM.sub.tipo,nota=BM.sub.nota.trim(),det=null;
+      if(auto||!nota){det=await bmDetectar(f);if(det&&det.d){if(!nota)nota=bmNota(det.d)||'';if(det.d.tipo===83)tipo='ticket'}}
+      if(auto){
+        if(det&&det.cid)cid=det.cid;
+        else{BM.pend.push({id:Math.random().toString(36).slice(2),file:f,tipo,nota,det:det&&det.d,motivo:(det&&det.motivo)||'No se pudo saber a qué cliente pertenece.',cid:''});continue}
+      }
+      await bmGuardar(f,cid,tipo,nota,det&&det.d);
+      const c=ui.clients.find(x=>x.id===cid);ok.push(`${f.name}${auto&&c?' → '+c.razon_social:''}`);
     }catch(e){mal.push(f.name+': '+errTxt(e))}
   }
   BM.busy=false;if(ok.length)BM.sub.nota='';
   try{await bmCargar()}catch(e){}
-  flash((ok.length?`Se guardaron ${ok.length} archivo${ok.length===1?'':'s'}.`:'')+(mal.length?' No se pudo: '+mal.join(' · '):''),mal.length?(ok.length?'warn':'err'):'ok');draw();
+  flash((ok.length?`Se guardaron ${ok.length} archivo${ok.length===1?'':'s'}: ${ok.slice(0,6).join('; ')}${ok.length>6?'…':''}. `:'')+(BM.pend.length?`${BM.pend.length} quedó${BM.pend.length===1?'':'aron'} sin cliente: elegilo abajo. `:'')+(mal.length?'No se pudo: '+mal.join(' · '):''),mal.length?(ok.length?'warn':'err'):'ok');draw();
+}
+async function bmPendGuardar(id){
+  const p=BM.pend.find(x=>x.id===id);if(!p)return;if(!p.cid){flash('Elegí el cliente.','err');return draw()}
+  try{await bmGuardar(p.file,p.cid,p.tipo,p.nota,p.det);BM.pend=BM.pend.filter(x=>x.id!==id);await bmCargar();flash('Guardado.')}catch(e){flash(errTxt(e),'err')}
+  draw();
+}
+function bmPendQuitar(id){BM.pend=BM.pend.filter(x=>x.id!==id);draw()}
+function bmPendHtml(act){
+  if(!BM.pend.length)return '';
+  return `<div class="card" style="margin-bottom:12px;border:1px solid var(--ambt,#d4a017)"><b>Sin cliente asignado (${BM.pend.length})</b><p class="s" style="margin:4px 0 8px">El lector no pudo saber de quién es. Elegí el cliente y guardalos.</p>${BM.pend.map(p=>`<div class="row" style="gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><div style="flex:1;min-width:220px"><b>${esc(p.file.name)}</b><div class="s">${esc(p.motivo)}${p.nota?' · '+esc(p.nota):''}</div></div><select onchange="(BM.pend.find(x=>x.id==='${p.id}')||{}).cid=this.value"><option value="">Elegir cliente…</option>${act.map(c=>`<option value="${c.id}">${esc(c.razon_social)}</option>`).join('')}</select><button class="b sm" onclick="bmPendGuardar('${p.id}')">Guardar</button><button class="g sm" onclick="bmPendQuitar('${p.id}')">Descartar</button></div>`).join('')}</div>`;
 }
 async function bmUrl(x,seg){const {data,error}=await sb.storage.from('clientes').createSignedUrl(x.path,seg||600);if(error||!data)throw error||new Error('No se pudo abrir el archivo.');return data.signedUrl}
 async function bmVer(id){
@@ -1052,8 +1667,8 @@ async function bmImprimir(id){
   }catch(e){flash(errTxt(e),'err')}
 }
 async function bmBorrar(id){
-  const x=(BM.L||[]).find(e=>e.id===id);if(!x||!confirm('¿Eliminar "'+x.nombre+'"? No se puede deshacer.'))return;
-  try{const {error}=await sb.from('biblioteca_manual').delete().eq('id',id);if(error)throw error;try{await sb.storage.from('clientes').remove([x.path])}catch(e){}
+  const x=(BM.L||[]).find(e=>e.id===id);if(!x||!confirm(x.vinculado?'¿Sacar "'+x.nombre+'" de la biblioteca? El archivo sigue guardado en el comprobante cargado.':'¿Eliminar "'+x.nombre+'"? No se puede deshacer.'))return;
+  try{const {error}=await sb.from('biblioteca_manual').delete().eq('id',id);if(error)throw error;if(!x.vinculado)try{await sb.storage.from('clientes').remove([x.path])}catch(e){}
     BM.L=BM.L.filter(e=>e.id!==id);bibCerrar();flash('Archivo eliminado.');draw()}catch(e){flash(errTxt(e),'err')}
 }
 
@@ -1600,7 +2215,7 @@ function vContab(){
   if(['diario','mayor','sys','saldos','esp','er','integral','busca','subc','ejer'].includes(CT.sub))return top+err+ctInformes();
   return top+err+`<div class="card">${esc((CT_SUBS.find(x=>x[0]===CT.sub)||[])[1])}: se arma sobre el plan de cuentas y los asientos. Todavía no está disponible.</div>`;
 }
-const NAV_ICO={bibman:'M5 3h14v18H5zM9 7h6M9 11h6M9 15h4',portalbib:'M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z',portalacc:'M21 2l-2 2m-7.6 7.6a5.5 5.5 0 11-7.8 7.8 5.5 5.5 0 017.8-7.8zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3',portal:'M12 3a4 4 0 100 8 4 4 0 000-8zM4 21v-1a6 6 0 016-6h4a6 6 0 016 6v1',inicio:'M3 11l9-8 9 8M5 10v10h14V10',avisos:'M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 004 0',cumplimiento:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4',vencimientos:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',clientes:'M16 20v-1a4 4 0 00-4-4H8a4 4 0 00-4 4v1M10 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7M20 20v-1a3 3 0 00-2-2.8M16 4.2a3.5 3.5 0 010 6.6',balances:'M4 20V10M10 20V4M16 20v-7M22 20H2',contab:'M4 4h12a3 3 0 013 3v13H7a3 3 0 01-3-3zM4 17a3 3 0 013-3h12',bancos:'M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18',importar:'M12 3v12M7 10l5 5 5-5M4 20h16',escanear:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 20h2',comprobantes:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7',ventas:'M3 17l6-6 4 4 8-8M15 7h6v6',iva:'M19 5L5 19M7 9a2 2 0 100-4 2 2 0 000 4M17 19a2 2 0 100-4 2 2 0 000 4',reclamos:'M4 5h16v11H9l-5 4z',anticipos:'M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0',sueldos:'M3 7h16a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2zM3 7V6a2 2 0 012-2h11M16 14h2',carga:'M12 16V4M7 9l5-5 5 5M4 20h16',pdf:'M6 3h9l4 4v14H6zM14 3v5h5',admin:'M12 15a3 3 0 100-6 3 3 0 000 6M4 12h2M18 12h2M12 4v2M12 18v2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M17.7 6.3l-1.4 1.4M7.7 16.3l-1.4 1.4'};
+const NAV_ICO={iibb:'M4 20V9M10 20V4M16 20v-8M21 20H3',bibman:'M5 3h14v18H5zM9 7h6M9 11h6M9 15h4',portalbib:'M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z',portalacc:'M21 2l-2 2m-7.6 7.6a5.5 5.5 0 11-7.8 7.8 5.5 5.5 0 017.8-7.8zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3',portal:'M12 3a4 4 0 100 8 4 4 0 000-8zM4 21v-1a6 6 0 016-6h4a6 6 0 016 6v1',inicio:'M3 11l9-8 9 8M5 10v10h14V10',avisos:'M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 004 0',cumplimiento:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4',vencimientos:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',clientes:'M16 20v-1a4 4 0 00-4-4H8a4 4 0 00-4 4v1M10 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7M20 20v-1a3 3 0 00-2-2.8M16 4.2a3.5 3.5 0 010 6.6',balances:'M4 20V10M10 20V4M16 20v-7M22 20H2',contab:'M4 4h12a3 3 0 013 3v13H7a3 3 0 01-3-3zM4 17a3 3 0 013-3h12',bancos:'M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18',importar:'M12 3v12M7 10l5 5 5-5M4 20h16',escanear:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 20h2',comprobantes:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7',ventas:'M3 17l6-6 4 4 8-8M15 7h6v6',iva:'M19 5L5 19M7 9a2 2 0 100-4 2 2 0 000 4M17 19a2 2 0 100-4 2 2 0 000 4',reclamos:'M4 5h16v11H9l-5 4z',anticipos:'M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0',sueldos:'M3 7h16a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2zM3 7V6a2 2 0 012-2h11M16 14h2',carga:'M12 16V4M7 9l5-5 5 5M4 20h16',pdf:'M6 3h9l4 4v14H6zM14 3v5h5',admin:'M12 15a3 3 0 100-6 3 3 0 000 6M4 12h2M18 12h2M12 4v2M12 18v2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M17.7 6.3l-1.4 1.4M7.7 16.3l-1.4 1.4'};
 const NAV_POCOS=['balances','contab','bancos','escanear'],NAV_PORTAL=['portalacc','portalbib'];
 function navPoToggle(){ui.navPo=!ui.navPo;draw()}
 function navLista(){
@@ -1608,7 +2223,7 @@ function navLista(){
   if(isLiq())return TABS.filter(x=>x[0]==='carga').map(([k,t])=>B(k,t)).join('');
   const abierto=ui.navPo||NAV_PORTAL.includes(ui.tab)||ui.tab==='portal';
   let h='';
-  TABS.filter(x=>!NAV_POCOS.includes(x[0])&&!NAV_PORTAL.includes(x[0])).forEach(([k,t])=>{
+  TABS.filter(x=>!NAV_POCOS.includes(x[0])&&!NAV_PORTAL.includes(x[0])&&(x[0]!=='iibb'||ibCli())).forEach(([k,t])=>{
     if(k==='portal'){
       h+=`<div class="ngrp ${abierto?'open':''}"><button class="ngh ${ui.tab==='portal'?'on':''}" onclick="show('portal')">${navIco(k)}${t}${navBadge(k)}<span class="chev" title="${abierto?'Cerrar':'Abrir'}" onclick="event.stopPropagation();navPoToggle()"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></button>`;
       if(abierto)h+=NAV_PORTAL.map(q=>B(q,(TABS.find(z=>z[0]===q)||[0,q])[1],'sub')).join('');
@@ -1663,7 +2278,7 @@ function draw(){
   $('nav').innerHTML='<div class="brandn"><span class="logo"></span><h1>Estudio Theiler</h1></div>'+(isLiq()?'':'<button class="g" style="margin:0 0 10px;width:100%" onclick="busqAbrir()">Buscar (Ctrl+K)</button>')+navLista()+
    `<div class="me"><b class="who">${esc(PR.yo||prof.username||prof.full_name||me.email)}</b>${esc(prof.role)}${prCompartido()?' · <a href="#" onclick="prCambiar();return false" style="color:#ffd45a">cambiar</a>':''}<div class="prpill">${prPill()}</div><button class="g" onclick="temaToggle()">${document.documentElement.dataset.theme==='light'?'Modo oscuro':'Modo claro'}</button> <button class="g" onclick="logout()">Cerrar sesión</button><br><span style="display:block;margin-top:10px;font-size:11px;opacity:.7">Versión: ${APP_VERSION}</span></div>`;
   const m=ui.msg?`<div class="msg ${ui.msg.k}">${esc(ui.msg.t)}</div>`:'';ui.msg=null;window._fm=m;
-  $('main').innerHTML=(ui.ficha?'':m)+({inicio:vInicio,clientes:vClientes,importar:vImportar,escanear:vEscanear,comprobantes:vComp,vencimientos:vVenc,anticipos:vAnticipos,sueldos:vSueldosPage,carga:vCarga,ventas:vVentas,iva:vIva,admin:vAdmin,balances:vBalances,portal:vPortal,portalacc:vPortalAcc,portalbib:vPortalBib,bibman:vBibMan,contab:vContab,bancos:vBancos,cumplimiento:vCumplimiento,avisos:vAvisos,reclamos:vReclamos,pdf:vPdf})[ui.tab]()+vFicha();
+  $('main').innerHTML=(ui.ficha?'':m)+({inicio:vInicio,clientes:vClientes,importar:vImportar,escanear:vEscanear,comprobantes:vComp,vencimientos:vVenc,anticipos:vAnticipos,sueldos:vSueldosPage,carga:vCarga,ventas:vVentas,iva:vIva,admin:vAdmin,balances:vBalances,portal:vPortal,portalacc:vPortalAcc,portalbib:vPortalBib,bibman:vBibMan,iibb:vIibb,contab:vContab,bancos:vBancos,cumplimiento:vCumplimiento,avisos:vAvisos,reclamos:vReclamos,pdf:vPdf})[ui.tab]()+vFicha();
   document.body.style.overflow=ui.ficha?'hidden':'';
   {const mn=$('main'),key=ui.tab+'|'+(ui.tab==='contab'?CT.sub:'');const chg=window._lt!==key;mn.classList.toggle('enter',chg);{const nv=document.querySelector('nav');if(nv)nv.classList.toggle('navchg',chg)}window._lt=key;if(mn.classList.contains('enter'))uiCountUp(mn)}wgIniciar();wgRender();
 }
@@ -6229,6 +6844,7 @@ async function cmpConfirmar(){
         ok.push(`${cli?cli.razon_social+': ':''}${rotulo}, ${hizo.join(' y ')}`);
       }
       QRS.list.unshift(`${new Date().toLocaleTimeString('es-AR')}, ${cli?cli.razon_social+', ':''}${d.nombre||''}, ${nroF(d.pv,d.num)} (archivo)`);
+      await bmDesdeImportar(it,cli,path);
       it.hecho=true;
     }catch(e){
       if(vid)await sb.from('vouchers').delete().eq('id',vid);if(batchId)await sb.from('import_batches').delete().eq('id',batchId);if(path)try{await sb.storage.from('clientes').remove([path])}catch(x){}
