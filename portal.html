@@ -253,6 +253,22 @@ body::before{display:none}
  .lg-form{margin-top:-52px;padding:0 16px 34px;position:relative;z-index:2}
  .lgbox h1,.lgbox>.s{display:none}
 }
+.asi-fab{position:fixed;right:18px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 86px);z-index:60;display:flex;align-items:center;gap:8px;padding:13px 18px 13px 15px;border-radius:999px;background:linear-gradient(160deg,#2a4cc8,#1a2f8f);color:#fff;font-weight:700;font-size:14.5px;box-shadow:0 12px 30px rgba(26,47,143,.38);transition:transform .22s,box-shadow .22s}.asi-fab:hover{transform:translateY(-2px);box-shadow:0 16px 36px rgba(26,47,143,.45)}.asi-fab:active{transform:scale(.96)}
+@media(min-width:701px){.asi-fab{bottom:24px;right:24px}}
+body.asi-open .asi-fab{display:none}
+.asi-panel{position:fixed;z-index:80;right:20px;bottom:20px;width:410px;max-width:calc(100vw - 24px);height:640px;max-height:calc(100dvh - 40px);display:flex;flex-direction:column;background:#fff;border-radius:22px;box-shadow:0 30px 80px rgba(15,28,80,.35);overflow:hidden;animation:asiIn .26s cubic-bezier(.2,.8,.2,1)}.asi-panel[hidden]{display:none}
+@keyframes asiIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+.asi-panel header{display:flex;align-items:center;gap:12px;padding:15px 16px;background:linear-gradient(160deg,#1f3aa8,#142a7a);color:#fff}.asi-panel header b{display:block;font-size:16px}.asi-panel header small{opacity:.8;font-size:12.5px}
+.asi-av{width:40px;height:40px;border-radius:13px;background:rgba(255,255,255,.16);display:grid;place-items:center}.asi-x{margin-left:auto;font-size:28px;line-height:1;color:#fff;opacity:.85;padding:0 6px}
+.asi-msgs{flex:1;overflow:auto;padding:16px 14px;display:flex;flex-direction:column;gap:10px;background:#f3f5fc;scroll-behavior:smooth}
+.asi-m{max-width:88%;padding:11px 14px;border-radius:16px;font-size:14.8px;line-height:1.45;animation:asiM .22s ease-out;word-wrap:break-word}@keyframes asiM{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.asi-m.b{align-self:flex-start;background:#fff;color:var(--tx);border-bottom-left-radius:5px;box-shadow:0 2px 8px rgba(30,50,120,.08)}.asi-m.u{align-self:flex-end;background:linear-gradient(160deg,#2a4cc8,#1a2f8f);color:#fff;border-bottom-right-radius:5px}
+.asi-chips,.asi-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.asi-chips button{padding:7px 12px;border-radius:999px;border:1.5px solid rgba(42,76,200,.28);color:#1f3aa8;background:#f4f6ff;font-size:13.5px;font-weight:600;transition:background .2s,transform .15s}.asi-chips button:hover{background:#e6ebff}.asi-chips button:active{transform:scale(.96)}
+.asi-typing{display:flex;gap:5px;padding:14px 16px}.asi-typing i{width:7px;height:7px;border-radius:50%;background:#7a8bd0;animation:asiT 1s infinite ease-in-out}.asi-typing i:nth-child(2){animation-delay:.15s}.asi-typing i:nth-child(3){animation-delay:.3s}@keyframes asiT{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-5px);opacity:1}}
+.asi-in{display:flex;gap:8px;padding:10px 12px;border-top:1px solid rgba(30,50,120,.1);background:#fff}.asi-in input{flex:1;padding:12px 14px;border-radius:14px;border:1.5px solid rgba(30,50,120,.18);font-size:16px;min-width:0;width:auto}.asi-in button{width:46px;border-radius:14px;background:linear-gradient(160deg,#2a4cc8,#1a2f8f);color:#fff;font-size:18px}
+.asi-note{padding:0 14px 10px;font-size:11.5px;color:var(--mut);background:#fff;text-align:center}
+@media(max-width:700px){.asi-panel{right:0;left:0;bottom:0;width:100%;max-width:100%;height:100dvh;max-height:100dvh;border-radius:0}body.asi-open{overflow:hidden}}
+@media print{.asi-fab,.asi-panel{display:none!important}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}.bgfx i{animation:none!important}}
 </style>
 </head>
@@ -321,7 +337,7 @@ async function ingresar(e){
   }catch(er){pantallaLogin(msgErr(er))}
   return false;
 }
-async function salir(){clearInterval(S.PT);await sb.auth.signOut();S.me=null;S.envios=[];S.falt=null;S.iva=null;S.staged=[];pantallaLogin()}
+async function salir(){clearInterval(S.PT);await sb.auth.signOut();S.me=null;S.envios=[];S.falt=null;S.iva=null;S.staged=[];asistQuitar();pantallaLogin()}
 async function iniciar(user){
   S.user=user;
   const {data,error}=await sb.rpc('portal_yo');
@@ -343,7 +359,7 @@ function armar(){
   <div class="sact"><button class="out" onclick="miClave()">${I.key}<span>Clave</span></button><button class="out" onclick="salir()">${I.out}<span>Salir</span></button></div></aside>
   <main class="wrap"><section class="hello"><div class="hi"><small>${esc(f.charAt(0).toUpperCase()+f.slice(1))}</small><h2>${saludo()}${nm.length<=22?', '+esc(nm):''}</h2><p>Acá podés mandarnos tus facturas, ver cuáles nos faltan y seguir cómo viene tu IVA.</p><div id="live" class="live off" style="display:none"></div></div><div class="stats" id="stats"></div></section>
   <div id="view" class="view"></div><div class="foot"><span class="logo"></span>Estudio Theiler · Portal de clientes</div></main></div>`;
-  pintarTabs();ver();
+  pintarTabs();ver();asistInit();
 }
 async function hayLatir(){try{const {data,error}=await sb.rpc('presencia_hay');if(!error){S.hay=data===true;pintarLive()}}catch(e){}}
 function pintarLive(){const e=$('live');if(!e||S.hay===null)return;e.style.display='';e.className='live '+(S.hay?'':'off');e.innerHTML=S.hay?'<i></i><span>El estudio está en línea: hay alguien para recibir tus facturas</span>':'<i></i><span>El estudio no está conectado ahora. Podés enviar igual: lo vemos apenas entremos.</span>'}
@@ -653,6 +669,467 @@ async function bibAbrir(id,modo,b){
   }catch(e){toast(msgErr(e),'err')}
   b.disabled=false;b.innerHTML=h;
 }
+
+/* ---------- Asistente Theiler ---------- */
+/* ===== Asistente Theiler: motor de consultas por reglas (sin IA externa, sin costo por consulta) ===== */
+const ASI={};
+ASI.norm=s=>String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[¿¡]/g,' ').replace(/[^a-z0-9ñ/\-\s$.,%]/g,' ').replace(/(\d)[.,](?=\d{3}\b)/g,'$1').replace(/[.,;:!?]/g,' ').replace(/\s+/g,' ').trim();
+/* abreviaturas y modismos → forma normal */
+ASI.ABR={q:'que',k:'que',d:'de',x:'por',xq:'porque',pq:'porque',porq:'porque',tmb:'tambien',tb:'tambien',cuanto:'cuanto',cuanta:'cuanto',cuantos:'cuanto',cuantas:'cuanto',cnto:'cuanto',cto:'cuanto',cta:'cuenta',fc:'factura',fcs:'factura',fact:'factura',facts:'factura',vto:'vencimiento',vtos:'vencimientos',vcto:'vencimiento',vencto:'vencimiento',dj:'ddjj',ddjj:'ddjj',djj:'ddjj',ret:'retencion',rets:'retenciones',perc:'percepcion',percs:'percepciones',imp:'impuesto',impuestos:'impuesto',impto:'impuesto',iibb:'iibb',ib:'iibb',ingbrutos:'iibb',afip:'arca',mes:'mes',mez:'mes',nc:'notacredito',ndc:'notacredito',cbte:'comprobante',cbtes:'comprobantes',comp:'comprobante',doc:'documento',docs:'documentos',info:'informacion',pls:'por favor',pf:'por favor',xfa:'por favor',xfavor:'por favor',gracias:'gracias',grax:'gracias',gcias:'gracias',tmbn:'tambien',bn:'bien',dsp:'despues',ahr:'ahora',ahora:'ahora',hoy:'hoy',vep:'vep',iba:'iva',ibaa:'iva',ivaa:'iva',ivva:'iva',iv:'iva',resu:'resumen',ctas:'cuentas'};
+/* vocabulario: concepto → palabras (se reconocen exactas, con errores de tipeo y cortadas) */
+ASI.V={
+ iva:['iva','ivas'],
+ iibb:['iibb','brutos','rentas','multilateral','cm05','cm03'],
+ ganancias:['ganancias','ganancia','anticipo','anticipos'],
+ monotributo:['monotributo','monotributista','monotributos'],
+ pagar:['pagar','pago','pagos','pagarle','pagarles','pagando','abonar','abono','abonarle','debo','debemos','debes','deber','cancelar','depositar','transferir','pagaria','tengo que','toca'],
+ monto:['cuanto','importe','monto','total','cantidad','plata','pesos','guita','valor'],
+ resultado:['salio','salir','sale','salen','dio','da','dan','dara','quedo','queda','quedan','resulto','resulta','dieron','posicion','estimado','estimacion','aproximado','aprox','calculo','liquidacion'],
+ deuda:['deuda','deudas','adeudo','adeudado','adeudar','atrasado','atrasados','impago','impagos','vencido','vencidos','mora','moroso','pendientes'],
+ vencimiento:['vence','vencen','vencio','vencieron','vencimiento','vencimientos','vencer','plazo','calendario','limite','agenda','proximos'],
+ faltante:['falta','faltan','faltante','faltantes','faltando','reclamo','reclamos','reclaman','piden','pidieron','pidiendo'],
+ factura:['factura','facturas','comprobante','comprobantes','ticket','tickets','boleta','boletas','recibo','recibos','notacredito'],
+ venta:['facture','facturaste','facturamos','facturado','facturando','facturacion','vendi','vendimos','ventas','venta','vendido','facturar','facturo','factura-do'],
+ compra:['compre','compramos','compras','compra','comprado','gaste','gastamos','gastos','gasto','gastado','proveedores','consumos'],
+ saldo:['saldo','saldos','favor','acumulado','arrastro','arrastrado','credito','creditos'],
+ tecnico:['tecnico','tecnica'],
+ libre:['libre','disponibilidad','disponible'],
+ retencion:['retencion','retenciones','retuvieron','retienen','retenido','retenidas','retenida'],
+ percepcion:['percepcion','percepciones','percibieron','percibido','percepciona'],
+ devolucion:['devolucion','devoluciones','devolvieron','reintegro','reintegros','reintegrar','devuelven','devolver','recupero','recuperar'],
+ detalle:['detalle','desglose','desglosa','desglosame','detallame','detallado','compone','componen','incluye','incluido'],
+ calculo:['calculan','calcula','calcular','calculas','calculaste','calculado'],
+ documento:['documento','documentos','informe','informes','declaracion','ddjj','boleta','descargar','descarga','archivo','archivos','balance','balances','presentacion','presentaciones','presentado','presentaron','constancia'],
+ vep:['vep','veps','boleta de pago'],
+ enviar:['enviar','envie','envio','envie','mande','mando','mandar','subi','subir','subo','subia','cargar','cargue','cargo','adjuntar','adjunte','mandaste','mandaron','enviado','enviados','enviaron','enviaste','subido','subidos','cargado','cargados','manda','mandame','pasar','pase','pasarte'],
+ estado:['estado','recibieron','recibio','recibiste','recibida','recibidas','recibido','procesada','procesadas','procesaron','aprobaron','aprobada','revision','revisaron','llego','llegaron','lleguen','figuran','figura','cargaron','vieron'],
+ resumen:['resumen','resumenes','extracto','extractos','bancario','bancarios','banco','bancos','cuenta','cuentas','tarjeta','billetera'],
+ comparar:['comparar','comparame','comparalos','comparalas','comparacion','compara','comparativo','diferencia','diferencias','versus','vs','variacion','aumento','aumentó','crecio','crecimiento','baje','bajo','subio','subieron','evolucion','contra','respecto'],
+ ayuda:['ayuda','ayudame','ayudar','opciones','menu','podes','puedes','hacer','sirve','funciones','comandos'],
+ saludo:['hola','holis','buenas','buen','buenos','dia','dias','tardes','noches','hey','che','ey'],
+ gracias:['gracias','genial','perfecto','joya','listo','buenisimo','excelente','barbaro','dale','ok','oka','okey','entendido','claro','mil gracias','de una'],
+ chau:['chau','chao','adios','hasta','saludos','nos vemos'],
+ contacto:['contacto','hablar','llamar','llamo','telefono','whatsapp','wsp','contador','contadora','estudio','persona','humano','alguien','atencion','mail','correo','email','direccion','horario','horarios'],
+ define:['significa','explicame','explicar','explica','entiendo','defini','definicion','concepto','sirve','quiere decir','esto','eso'],
+ todo:['todo','todos','todas','toda','cada','general','global','completo','completa','conjunto'],
+ obligacion:['obligacion','obligaciones','impuesto','impuestos','deberes','compromisos','tributos'],
+ mes:['mes','meses'],
+ cuando:['cuando','fecha','dia','que dia','hasta cuando'],
+ como:['como','donde','manera','forma','pasos','paso','quiero','necesito','puedo','podria','deseo']
+};
+/* conceptos que son "impuesto" */
+ASI.IMPS={iva:'IVA',iibb:'Ingresos Brutos',ganancias:'Ganancias',monotributo:'Monotributo'};
+ASI.lev=(a,b,max)=>{if(Math.abs(a.length-b.length)>max)return max+1;let p=[];for(let j=0;j<=b.length;j++)p[j]=j;for(let i=1;i<=a.length;i++){let c=[i],mn=i;for(let j=1;j<=b.length;j++){const v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));c[j]=v;if(v<mn)mn=v}if(mn>max)return max+1;p=c}return p[b.length]};
+ASI.IDX=null;
+ASI.indice=()=>{if(ASI.IDX)return ASI.IDX;const ex=new Map(),all=[];for(const k in ASI.V)ASI.V[k].forEach(w=>{const n=ASI.norm(w);if(!ex.has(n))ex.set(n,[]);ex.get(n).push(k);if(!n.includes(' '))all.push([n,k])});return ASI.IDX={ex,all}};
+/* token → conceptos (exacto, abreviatura, tipeo, palabra cortada) */
+ASI.conceptosDe=tok=>{
+  const {ex,all}=ASI.indice();tok=ASI.ABR[tok]||tok;
+  if(ex.has(tok))return {c:ex.get(tok),q:1};
+  if(tok.length<4)return null;
+  let best=null,bd=9;
+  const mx=tok.length<=5?1:tok.length<=8?2:3;
+  for(const [w,k] of all){if(w.length<4)continue;const d=ASI.lev(tok,w,Math.min(mx,Math.floor(w.length/3)));if(d<=Math.min(mx,Math.floor(w.length/3))&&d<bd){bd=d;best=[w,k]}}
+  if(best){const out=new Set();for(const [w,k] of all)if(w===best[0])out.add(k);return {c:[...out],q:1-bd*.2}}
+  if(tok.length>=4){const out=new Set();let n=0;for(const [w,k] of all){if(w.length>tok.length&&w.startsWith(tok)){out.add(k);n++}}if(out.size&&out.size<=2)return {c:[...out],q:.7}}
+  return null;
+};
+ASI.MESN=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+ASI.MESA={ene:1,feb:2,mar:3,abr:4,may:5,jun:6,jul:7,ago:8,sep:9,sept:9,set:9,oct:10,nov:11,dic:12};
+ASI.ym=(y,m)=>{while(m>12){m-=12;y++}while(m<1){m+=12;y--}return y+'-'+String(m).padStart(2,'0')};
+ASI.perTxt=p=>{const [y,m]=p.split('-');return ASI.MESN[+m-1]+' de '+y};
+ASI.perCorto=p=>{const [y,m]=p.split('-');return ASI.MESN[+m-1]};
+/* referencias temporales → períodos */
+ASI.periodos=(n,hoy)=>{
+  const y=hoy.getFullYear(),m=hoy.getMonth()+1,res=[];let anio=null,rango=null;
+  const add=(p,i)=>res.push({p,i});
+  let mm;
+  const reU=/\bultim[oa]s\s+(\d{1,2})\s+mes/;if((mm=n.match(reU))){const k=Math.min(24,+mm[1]);rango=[];for(let i=k-1;i>=0;i--)rango.push(ASI.ym(y,m-i))}
+  const R=[[/\b(antepasado|hace dos meses)\b/g,()=>ASI.ym(y,m-2)],[/\b(mes pasado|mes anterior|ultimo mes|el anterior|pasado mes|mes previo)\b/g,()=>ASI.ym(y,m-1)],[/\b(este mes|mes actual|mes en curso|del mes|de este mes|ahora)\b/g,()=>ASI.ym(y,m)],[/\b(mes que viene|proximo mes|mes proximo|mes siguiente|el que viene)\b/g,()=>ASI.ym(y,m+1)]];
+  for(const [re,f] of R){let x;while((x=re.exec(n)))add(f(),x.index)}
+  /* nombres de mes (con año opcional) */
+  const reM=/\b(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre|ene|feb|mar|abr|may|jun|jul|ago|sept|sep|set|oct|nov|dic)\b(?:\s+(?:de|del)?\s*(20\d\d|\d\d)\b)?/g;let x;
+  while((x=reM.exec(n))){let nm=x[1]==='setiembre'?9:ASI.MESN.indexOf(x[1])+1||ASI.MESA[x[1]];if(!nm)continue;let yy;if(x[2])yy=x[2].length===2?2000+ +x[2]:+x[2];else yy=nm>m?y-1:y;add(ASI.ym(yy,nm),x.index)}
+  const reN=/\b(\d{1,2})[\/-](20\d\d|\d\d)\b/g;while((x=reN.exec(n))){const nm=+x[1];if(nm<1||nm>12)continue;const yy=x[2].length===2?2000+ +x[2]:+x[2];add(ASI.ym(yy,nm),x.index)}
+  const reI=/\b(20\d\d)-(\d{2})\b/g;while((x=reI.exec(n))){if(+x[2]>=1&&+x[2]<=12)add(ASI.ym(+x[1],+x[2]),x.index)}
+  if(/\b(este ano|en el ano|lo que va del ano|acumulado|en lo que va|del ano|todo el ano|anual)\b/.test(n))anio=y;
+  else if((x=n.match(/\b(?:en|del|de|durante)\s+(20\d\d)\b/))&&!res.length)anio=+x[1];
+  res.sort((a,b)=>a.i-b.i);const seen=new Set(),out=[];res.forEach(r=>{if(!seen.has(r.p)){seen.add(r.p);out.push(r.p)}});
+  return {lista:out,anio,rango};
+};
+/* análisis: conceptos presentes + períodos + impuesto + intención(es) */
+ASI.analizar=(texto,hoy)=>{
+  const n0=ASI.norm(texto),toks=n0.split(' ').filter(Boolean),n=toks.map(t=>ASI.ABR[t]||t).join(' '),C={},pr=ASI.periodos(n0,hoy);
+  const sumar=(k,q)=>{C[k]=Math.max(C[k]||0,q)};
+  /* frases */
+  const FR=[['saldo a favor',{saldo:1,tecnico:.3}],['a favor',{saldo:1}],['libre disponibilidad',{libre:1,saldo:.6}],['saldo tecnico',{tecnico:1,saldo:1}],['ingresos brutos',{iibb:1.2}],['ing brutos',{iibb:1.2}],['convenio multilateral',{iibb:1.2}],['que es',{define:1.5}],['que significa',{define:1.5}],['a que se refiere',{define:1.5}],['que quiere decir',{define:1.5}],['para que sirve',{define:1.5}],['mes pasado',{}],['posicion de iva',{iva:1,resultado:1}],['como se calcula',{calculo:1.5}],['como se calculo',{calculo:1.5}],['como te dio',{}],['cuando vence',{vencimiento:1,cuando:1}],['hasta cuando',{vencimiento:1,cuando:1}],['que me falta',{faltante:1.2}],['que debo',{pagar:1}],['todas mis obligaciones',{todo:1,obligacion:1.5}],['resumen bancario',{resumen:1.5}],['resumenes bancarios',{resumen:1.5}],['extracto bancario',{resumen:1.5}],['boleta de pago',{vep:1}],['declaracion jurada',{documento:1.2}],['declaraciones juradas',{documento:1.2}],['nota de credito',{factura:.5}],['en lo que va',{}],['tengo que pagar',{pagar:1.3}],['tengo q pagar',{pagar:1.3}],['hablar con',{contacto:1.5}],['quiero hablar',{contacto:1.5}],['con alguien',{contacto:1.2}],['de una persona',{contacto:1.2}]];
+  FR.forEach(([f,o])=>{if(n.includes(f))for(const k in o)sumar(k,o[k])});
+  const ent=[];
+  toks.forEach(t=>{const r=ASI.conceptosDe(t);if(!r)return;r.c.forEach(k=>sumar(k,r.q))});
+  /* 'dia/dias' solo cuenta como saludo si acompaña "buen" */
+  if(C.saludo&&!/\b(hola|holis|buenas|buen dia|buenos dias|buenas tardes|buenas noches|hey|che|ey)\b/.test(n))delete C.saludo;
+  if(C.saludo&&toks.length>4)C.saludo=.3;
+  if(!/\b(chau|chao|adios|hasta luego|nos vemos|hasta manana)\b/.test(n))delete C.chau;
+  if(C.chau&&toks.length>4)C.chau=.3;
+  if(C.gracias&&toks.length>5)C.gracias=Math.min(C.gracias,.4);
+  /* 'cuenta' por sí sola no es resumen; 'banco' sí */
+  if(C.resumen&&!/(resumen|extracto|bancari|banco|tarjeta|billetera)/.test(n))delete C.resumen;
+  /* 'contra' aparece mucho: solo comparar con dos períodos o palabras claras */
+  if(C.comparar&&/\bcontra\b/.test(n)&&!/compar|diferenc|versus|\bvs\b|variacion|aument|crec|baj|subi|evoluc|respecto/.test(n))delete C.comparar;
+  /* 'cuenta/cta' en 'cuenta corriente' → resumen */
+  /* 'esto/eso' no define por sí solo */
+  if(C.define&&!/(significa|explic|defin|concepto|que es|que quiere decir|para que sirve|a que se refiere|entiendo)/.test(n))delete C.define;
+  /* 'dia' de 'que dia vence' → cuando */
+  if(/\b(sacar|hacer)\b/.test(n))delete C.ayuda;
+  if(C.ayuda&&!/(ayuda|ayudame|ayudar|opciones|menu|que podes|que puedes|funciones|comandos)/.test(n))delete C.ayuda;
+  let imp=null;for(const k in ASI.IMPS)if(C[k]&&(!imp||C[k]>C[imp]))imp=k;
+  return {n,toks,C,pr,imp};
+};
+/* Intenciones: puntaje por conceptos (con peso) */
+ASI.INT={
+ iva_vence:{w:{iva:1.5,vencimiento:4,cuando:1},req:['iva','vencimiento'],tax:'iva'},
+ venc:{w:{vencimiento:4.5,cuando:1.2,obligacion:.5,iibb:.7,iva:.5,ganancias:.7,monotributo:.7}},
+ iva_saldos:{w:{saldo:3,tecnico:3,libre:3,iva:1.2,favor:1,devolucion:.5}},
+ iva_detalle:{w:{retencion:3.2,percepcion:3.2,devolucion:3,detalle:3.4,calculo:3.2,iva:1.4}},
+ iva_deuda:{w:{deuda:3.6,iva:1.8,pagar:.4,vencimiento:.6}},
+ iva_monto:{w:{iva:3.4,pagar:1.8,monto:1.4,resultado:2}},
+ pagar_gen:{w:{pagar:2.8,monto:1.4,resultado:.6,deuda:.6,obligacion:1}},
+ obligaciones:{w:{obligacion:3,todo:2,pagar:.8,deuda:1.2}},
+ impuesto_info:{w:{iibb:3.2,ganancias:3.2,monotributo:3.2,pagar:.6,monto:.6,resultado:.4}},
+ faltantes:{w:{faltante:3.8,factura:1.4,deuda:.6}},
+ ventas:{w:{venta:4,monto:1,factura:.4}},
+ compras:{w:{compra:4,monto:1,factura:.4}},
+ comparar:{w:{comparar:4.2}},
+ docs:{w:{documento:3,vep:3,descarga:.5,enviar:-1,factura:-1}},
+ envios:{w:{estado:2.4,enviar:2.6,factura:1.3,resumen:-1}},
+ resumen_banc:{w:{resumen:3.6,enviar:.6}},
+ como_enviar:{w:{enviar:2.6,como:2,factura:1,resumen:.2}},
+ define:{w:{define:4.5}},
+ contacto:{w:{contacto:4}},
+ ayuda:{w:{ayuda:4}},
+ saludo:{w:{saludo:4}},
+ gracias:{w:{gracias:4}},
+ chau:{w:{chau:4}}
+};
+ASI.puntuar=(A)=>{
+  const out=[];
+  for(const id in ASI.INT){const d=ASI.INT[id];if(d.req&&!d.req.every(k=>A.C[k]))continue;let s=0;for(const k in d.w){if(A.C[k])s+=d.w[k]*Math.min(1,A.C[k])}
+    /* penalizaciones por contexto */
+    if(id==='pagar_gen'&&A.imp)s-=2.6;
+    if(id==='obligaciones'&&!(A.C.obligacion||A.C.todo))s=0;
+    if(id==='impuesto_info'&&A.imp==='iva')s=0;
+    if(id==='iva_monto'&&!A.C.iva)s=0;
+    if(id==='iva_deuda'&&!A.C.deuda)s=0;
+    if(id==='iva_saldos'&&!(A.C.saldo||A.C.tecnico||A.C.libre))s=0;
+    if(id==='iva_detalle'&&!(A.C.retencion||A.C.percepcion||A.C.devolucion||A.C.detalle||A.C.calculo))s=0;
+    if(id==='faltantes'&&!A.C.faltante)s=0;
+    if(id==='comparar'&&!A.C.comparar)s=0;
+    if(id==='como_enviar'&&!(A.C.enviar&&A.C.como))s=0;
+    if(id==='envios'&&!(A.C.estado||(A.C.enviar&&!A.C.como)))s=0;
+    if(id==='iva_vence'&&A.imp&&A.imp!=='iva')s=0;
+    if(id==='venc'&&A.imp==='iva'&&A.C.vencimiento)s-=3;
+    if(s>0)out.push({id,s});
+  }
+  out.sort((a,b)=>b.s-a.s);return out;
+};
+/* Respuestas a conceptos (glosario) */
+ASI.GLOS=[
+ {k:['saldo tecnico','tecnico'],t:'Saldo técnico',d:'Es el IVA que te queda a favor cuando lo que pagaste en tus compras (crédito) es mayor que el IVA de tus ventas (débito). No se devuelve en efectivo: se va usando para descontar IVA de los meses siguientes.'},
+ {k:['libre disponibilidad','libre'],t:'Saldo de libre disponibilidad',d:'Son retenciones, percepciones y pagos a cuenta de IVA que ya tenés a tu favor. Se usan para bajar el IVA a pagar del mes y, si sobran, quedan para los meses siguientes (o se puede pedir su devolución en algunos casos).'},
+ {k:['retencion','retenciones'],t:'Retenciones',d:'Es plata que un cliente o un organismo te descuenta cuando te paga, y la deposita en ARCA a tu nombre. Después se usa como pago a cuenta de tus impuestos.'},
+ {k:['percepcion','percepciones'],t:'Percepciones',d:'Es un importe extra que te suman en algunas facturas de compra y que va a ARCA como adelanto de tus impuestos. En el IVA se descuentan del monto a pagar.'},
+ {k:['iva','impuesto al valor agregado'],t:'IVA',d:'Es el Impuesto al Valor Agregado. Cobrás IVA en tus ventas (débito fiscal) y pagaste IVA en tus compras (crédito fiscal). Cada mes se compensan y la diferencia es lo que pagás a ARCA, o lo que te queda a favor.'},
+ {k:['debito fiscal','debito'],t:'Débito fiscal',d:'Es el IVA que incluiste en tus facturas de venta.'},
+ {k:['credito fiscal','credito'],t:'Crédito fiscal',d:'Es el IVA que te cobraron tus proveedores en tus compras. Lo podés descontar del IVA de tus ventas.'},
+ {k:['iibb','ingresos brutos'],t:'Ingresos Brutos',d:'Es un impuesto provincial que se calcula sobre tus ventas. Si vendés en varias provincias se presenta por Convenio Multilateral.'},
+ {k:['convenio multilateral','cm05','cm'],t:'Convenio Multilateral',d:'Es el régimen para pagar Ingresos Brutos cuando tenés actividad en más de una provincia: el impuesto se reparte entre las provincias según un coeficiente.'},
+ {k:['arca','afip'],t:'ARCA',d:'Es la Agencia de Recaudación y Control Aduanero (antes AFIP). Es el organismo donde se presentan y pagan los impuestos nacionales.'},
+ {k:['vep'],t:'VEP',d:'Es el Volante Electrónico de Pago: la boleta con la que pagás un impuesto desde el home banking o la red de pagos.'},
+ {k:['ddjj','declaracion jurada'],t:'Declaración jurada',d:'Es el formulario donde informás a ARCA o a la provincia lo que corresponde pagar de un impuesto. Después de presentarla se genera el pago.'},
+ {k:['monotributo'],t:'Monotributo',d:'Es un régimen simplificado que unifica impuestos y aportes en una cuota mensual fija, según tu categoría.'},
+ {k:['ganancias'],t:'Ganancias',d:'Es el impuesto sobre el resultado de tu actividad. Durante el año se pagan anticipos y después se presenta la declaración jurada anual.'},
+ {k:['anticipo','anticipos'],t:'Anticipos de Ganancias',d:'Son pagos adelantados a cuenta del impuesto a las Ganancias del año, que luego se descuentan al presentar la declaración jurada.'},
+ {k:['nota de credito','notacredito','nc'],t:'Nota de crédito',d:'Es un comprobante que anula o reduce total o parcialmente una factura (por una devolución o un descuento). Resta de tus ventas o compras.'},
+ {k:['resumen bancario','extracto','resumenes'],t:'Resumen bancario',d:'Es el extracto de movimientos de tus cuentas. Lo usamos para controlar ingresos, gastos y armar tu contabilidad, y no figura en ARCA, por eso te lo pedimos.'},
+ {k:['factura a','factura b','factura c'],t:'Tipos de factura',d:'La A se emite entre responsables inscriptos y discrimina el IVA. La B se emite a consumidores finales o exentos, con el IVA incluido. La C la emiten monotributistas.'}
+];
+ASI.glosario=A=>{
+  const n=A.n,hit=ASI.GLOS.filter(g=>g.k.some(k=>new RegExp('\\b'+k.replace(/ /g,'\\s+')+'\\b').test(n)));
+  if(hit.length)return hit.slice(0,2);
+  /* por conceptos fuzzy */
+  const m={tecnico:'saldo tecnico',libre:'libre disponibilidad',retencion:'retencion',percepcion:'percepcion',iva:'iva',iibb:'iibb',ganancias:'ganancias',monotributo:'monotributo',vep:'vep'};
+  const r=[];for(const c in m)if(A.C[c]){const g=ASI.GLOS.find(g=>g.k.includes(m[c]));if(g&&!r.includes(g))r.push(g)}return r.slice(0,2);
+};
+
+/* ===== Asistente Theiler: contexto, resolución y respuestas ===== */
+ASI.nuevoCtx=()=>({lastIntent:null,imp:null,metric:null,pers:[],hist:[],pend:null,ult:null,ent:{}});
+const _ae=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ASI.B=(html,chips,acts)=>({html,chips:chips||[],acts:acts||[]});
+ASI.pct=(a,b)=>a===0?null:((b-a)/Math.abs(a))*100;
+ASI.fp=x=>new Intl.NumberFormat('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(x)+'%';
+ASI.hoyIso=h=>h.getFullYear()+'-'+String(h.getMonth()+1).padStart(2,'0')+'-'+String(h.getDate()).padStart(2,'0');
+ASI.lista=a=>a.length<=1?a.join(''):a.slice(0,-1).join(', ')+' y '+a[a.length-1];
+ASI.perDe=(A,ctx,hoy,def)=>{
+  if(A.pr.rango)return {lista:A.pr.rango,rango:true};
+  if(A.pr.anio)return {anio:A.pr.anio,lista:[]};
+  if(A.pr.lista.length)return {lista:A.pr.lista};
+  return {lista:def===null?[]:[def||ASI.ym(hoy.getFullYear(),hoy.getMonth()+1)],implicito:true};
+};
+/* Función principal. st = {hoy:Date, ctx}. api = acceso a datos del cliente (siempre con su propia sesión: RLS). */
+ASI.responder=async(texto,st,api)=>{
+  const ctx=st.ctx,hoy=st.hoy,A0=ASI.analizar(texto,hoy),res={bloques:[],intencion:null,conf:0,resuelta:true};
+  const out=b=>res.bloques.push(b);
+  /* 1) respuesta a una pregunta aclaratoria pendiente */
+  const P0=ASI.puntuar(A0);
+  if(ctx.pend&&P0[0]&&P0[0].s>=4.8&&!ctx.pend.ops.some(o=>o.intent===P0[0].id))ctx.pend=null;
+  if(ctx.pend){
+    const pend=ctx.pend;ctx.pend=null;
+    const n=A0.n;let pick=null;
+    for(const o of pend.ops){if(o.etq&&ASI.norm(o.etq)===n)pick=o}
+    if(!pick)for(const o of pend.ops){if(o.claves.some(k=>new RegExp('\\b'+k+'\\b').test(n)))pick=o}
+    if(!pick&&/\b(todas|todo|ambas|ambos|las dos|los dos)\b/.test(n))pick=pend.ops.find(o=>o.todas);
+    if(pick){await ASI.ejecutar(pick.intent,{...pick.params,A:A0},st,api,out);res.intencion=pick.intent;res.conf=1;return res}
+  }
+  /* 2) dividir en cláusulas si hay varias preguntas ("¿cuánto IVA pago y cuándo vence?") */
+  let partes=[texto];
+  const sp=String(texto).split(/\?\s*|\s+y tambien\s+|\s+ademas\s+|\s+y\s+(?=(?:cuando|cuanto|que|cual|donde|como|tengo|me|mis)\b)/i).map(s=>s.trim()).filter(s=>ASI.norm(s).split(' ').length>=2);
+  if(sp.length>1&&sp.length<=3&&sp.every(s=>ASI.puntuar(ASI.analizar(s,hoy)).length&&ASI.puntuar(ASI.analizar(s,hoy))[0].s>=2.4))partes=sp;
+  let cualquiera=false,impPrev=null;
+  for(const p of partes){
+    const A=partes.length>1?ASI.analizar(p,hoy):A0;
+    if(partes.length>1){if(!A.imp&&impPrev){A.imp=impPrev;A.C[impPrev]=1}if(A.imp)impPrev=A.imp}
+    const r=await ASI.una(A,st,api,out,partes.length>1);if(r&&r.ok)cualquiera=true;res.intencion=res.intencion||(r&&r.intent);res.conf=Math.max(res.conf,(r&&r.conf)||0);
+  }
+  if(!cualquiera)res.resuelta=false;
+  return res;
+};
+ASI.una=async(A,st,api,out,multi)=>{
+  const ctx=st.ctx,hoy=st.hoy;
+  if(A.C.define&&ASI.glosario(A).length){await ASI.ejecutar('define',{A},st,api,out);return {ok:true,intent:'define',conf:.9}}
+  let P=ASI.puntuar(A);
+  const hayPer=A.pr.lista.length||A.pr.anio||A.pr.rango;
+  const top=P[0],seg=P[1];
+  /* seguimiento sin intención clara: "¿y en septiembre?", "¿y de compras?", "comparame los dos" */
+  const sinIntent=!top||top.s<2.4;
+  if(sinIntent&&ctx.lastIntent&&(hayPer||A.C.venta||A.C.compra||A.C.iva||A.imp)&&!A.C.saludo){
+    let it=ctx.lastIntent;
+    if(A.C.venta)it='ventas';else if(A.C.compra)it='compras';else if(A.C.iva&&['ventas','compras','comparar'].includes(it)&&!hayPer)it='iva_monto';
+    await ASI.ejecutar(it,{A,seguimiento:true,imp:A.imp},st,api,out);return {ok:true,intent:it,conf:.6};
+  }
+  if(!top||top.s<2.4){
+    out(ASI.B(`No estoy seguro de haber entendido tu consulta. Puedo ayudarte con tu <b>IVA</b>, tus <b>vencimientos</b>, las <b>facturas que faltan</b>, cuánto <b>facturaste o compraste</b>, tus <b>documentos</b> y los <b>resúmenes bancarios</b>. ¿Qué querés saber?`,['¿Cuánto IVA tengo que pagar?','¿Cuándo vencen mis impuestos?','¿Qué facturas me faltan?','¿Cuánto facturé este mes?'],[]));
+    return {ok:false,intent:'fallback',conf:top?top.s/8:0};
+  }
+  /* ambigüedad real: dos intenciones muy parejas de temas distintos */
+  const pares=[['pagar_gen']];
+  if(top.id==='pagar_gen'&&!A.imp){
+    ctx.pend={ops:[{claves:['iva'],intent:'iva_monto',params:{}},{claves:['iibb','ingresos','brutos'],intent:'impuesto_info',params:{imp:'iibb'}},{claves:['todas','todo','obligaciones','pendientes'],intent:'obligaciones',params:{},todas:true}]};
+    out(ASI.B('¿Querés consultar el <b>IVA</b>, <b>Ingresos Brutos</b> o <b>todas tus obligaciones</b> pendientes de pago?',['IVA','Ingresos Brutos','Todas mis obligaciones'],[]));
+    return {ok:true,intent:'aclaracion',conf:top.s/8};
+  }
+  if(seg&&(top.id==='comparar'||seg.id==='comparar')&&['ventas','compras','iva_monto','comparar'].includes(top.id)&&['ventas','compras','iva_monto','comparar'].includes(seg.id)){await ASI.ejecutar('comparar',{A},st,api,out);return {ok:true,intent:'comparar',conf:.8}}
+  if(seg&&seg.s>=top.s*.82&&seg.s>=3&&!multi&&!['saludo','gracias','chau'].includes(top.id)){
+    const ya=new Set([top.id,seg.id]);
+    /* iva_monto + iva_vence se responden juntas */
+    if(ya.has('iva_monto')&&ya.has('iva_vence')){await ASI.ejecutar('iva_monto',{A},st,api,out);await ASI.ejecutar('venc',{A,imp:'iva'},st,api,out);return {ok:true,intent:'iva_monto',conf:.8}}
+    const L={iva_monto:'Tu posición de IVA del mes',iva_saldos:'Tus saldos a favor de IVA',iva_detalle:'El detalle de cómo se calcula tu IVA',iva_deuda:'Si tenés IVA pendiente de pago',venc:'Tus próximos vencimientos',faltantes:'Las facturas que faltan',ventas:'Cuánto facturaste',compras:'Cuánto compraste',docs:'Tus documentos',envios:'El estado de lo que enviaste',como_enviar:'Cómo enviar facturas',resumen_banc:'Resúmenes bancarios',impuesto_info:'Información de un impuesto',obligaciones:'Todas tus obligaciones',comparar:'Una comparación',iva_vence:'Cuándo vence el IVA'};
+    if(L[top.id]&&L[seg.id]){
+      ctx.pend={ops:[top,seg].map((o,i)=>({claves:ASI.clavesDe(o.id),intent:o.id,params:{},etq:L[o.id]}))};
+      out(ASI.B('Puedo interpretarlo de dos maneras. ¿Qué querés ver?',[L[top.id],L[seg.id]],[]));
+      return {ok:true,intent:'aclaracion',conf:top.s/8};
+    }
+  }
+  await ASI.ejecutar(top.id,{A,imp:A.imp},st,api,out);
+  return {ok:true,intent:top.id,conf:Math.min(1,top.s/6)};
+};
+ASI.clavesDe=id=>({iva_monto:['iva','posicion'],iva_saldos:['saldos','saldo'],iva_detalle:['detalle','calcula'],venc:['vencimientos','vencen'],faltantes:['faltan','faltantes'],ventas:['facturaste','facturado','ventas'],compras:['compraste','compras'],docs:['documentos'],envios:['enviaste','estado']}[id]||[id]);
+/* ejecución de cada intención */
+ASI.ejecutar=async(id,p,st,api,out)=>{
+  const ctx=st.ctx,hoy=st.hoy,A=p.A||ASI.analizar('',hoy),curP=ASI.ym(hoy.getFullYear(),hoy.getMonth()+1);
+  const money=api.money,mes=ASI.perTxt;
+  ctx.lastIntent=id;if(p.imp||A.imp)ctx.imp=p.imp||A.imp;
+  const err=e=>out(ASI.B('Hubo un problema al consultar tus datos. Probá de nuevo en un momento.',[],[]));
+  try{
+  switch(id){
+  case 'saludo':out(ASI.B(`¡Hola! ¿En qué puedo ayudarte? Podés preguntarme por tu IVA, tus vencimientos, facturas faltantes, ventas y compras, o tus documentos.`,['¿Cuánto IVA tengo que pagar?','¿Qué facturas me faltan?','¿Cuándo vencen mis impuestos?'],[]));break;
+  case 'gracias':out(ASI.B('¡De nada! Si necesitás algo más, acá estoy.',[],[]));break;
+  case 'chau':out(ASI.B('¡Hasta luego! Cuando quieras volvés a consultarme.',[],[]));break;
+  case 'ayuda':out(ASI.B(`Te puedo ayudar con:<ul style="margin:6px 0 0 18px;padding:0"><li>Tu <b>posición de IVA</b> y cómo se calcula (saldos, retenciones, percepciones)</li><li>Tus <b>vencimientos</b> de impuestos</li><li>Las <b>facturas que faltan</b> enviar</li><li>Cuánto <b>facturaste</b> o <b>compraste</b> en un mes, y comparaciones entre meses</li><li>Tus <b>documentos</b> e informes del estudio</li><li>El estado de lo que <b>enviaste</b> y los <b>resúmenes bancarios</b></li><li>Qué significan términos como <i>saldo técnico</i> o <i>percepción</i></li></ul>`,['¿Cuánto facturé este mes?','¿Qué es el saldo técnico?','Mostrame mis documentos'],[]));break;
+  case 'contacto':out(ASI.B('Para hablar con una persona del estudio, escribinos por el canal habitual (WhatsApp o teléfono). Si me dejás el detalle de tu consulta acá, el equipo lo ve en el próximo contacto.',[],[]));break;
+  case 'define':{const G=ASI.glosario(A);if(!G.length){out(ASI.B('¿Qué término querés que te explique? Por ejemplo: saldo técnico, libre disponibilidad, retención, percepción, VEP o Ingresos Brutos.',['¿Qué es el saldo técnico?','¿Qué es una percepción?','¿Qué es un VEP?'],[]));break}
+    out(ASI.B(G.map(g=>`<b>${_ae(g.t)}</b><br>${_ae(g.d)}`).join('<br><br>'),G.length===1&&G[0].t.includes('técnico')?['¿Cuál es mi saldo técnico?']:[],[]));break}
+  case 'iva_vence':return ASI.ejecutar('venc',{...p,imp:'iva'},st,api,out);
+  case 'iva_monto':case 'iva_saldos':case 'iva_detalle':case 'iva_deuda':{
+    if(api.me.exento){out(ASI.B('Tu condición frente al IVA es <b>exento</b>: la declaración se presenta en cero, así que no tenés IVA para calcular.',[],[]));break}
+    if(id==='iva_deuda'){
+      const V=await api.venc();const hoyI=ASI.hoyIso(hoy);
+      const vencidos=V.filter(v=>v.impuesto==='IVA'&&!v.presentado&&v.fecha<hoyI);
+      if(!vencidos.length)out(ASI.B('Con lo que tengo registrado, <b>no figura ninguna presentación de IVA vencida sin presentar</b>. Igual te recomiendo confirmarlo con el estudio, porque yo solo veo lo que está cargado en el sistema.',['¿Cuándo vence el IVA?','¿Cuánto IVA tengo que pagar?'],[]));
+      else out(ASI.B(`Figuran <b>${vencidos.length}</b> vencimiento${vencidos.length===1?'':'s'} de IVA ya vencido${vencidos.length===1?'':'s'} sin marcar como presentado${vencidos.length===1?'':'s'}: ${ASI.lista(vencidos.map(v=>`${_ae(api.fAR(v.fecha))}${v.periodo?' (período '+_ae(v.periodo.slice(5)+'/'+v.periodo.slice(0,4))+')':''}`))}. Consultalo con el estudio para confirmar si ya se presentó.`,[],[]));
+      break}
+    const pe=ASI.perDe(A,ctx,hoy);const per=pe.lista[pe.lista.length-1]||curP;ctx.pers=[per];
+    const {data,r}=await api.iva(per);
+    if(!data||!data.cargado){out(ASI.B(`Todavía no hay compras ni ventas cargadas de <b>${mes(per)}</b>, así que no puedo estimar el IVA de ese mes.`,['¿Qué facturas me faltan?'],[]));break}
+    const ctxm=ASI.B('',[],[]);
+    if(id==='iva_monto'){
+      ctx.metric='iva';ctx.hist=ctx.hist.filter(h=>h.metric!=='iva');ctx.hist.push({metric:'iva',per,valor:r.aPagar});
+      const falt=data&&api.faltMes?await api.faltMes(per):0;
+      let t=r.aPagar>0?`Para <b>${mes(per)}</b>, tu IVA estimado a pagar es de <b>${money(r.aPagar)}</b>.`:`Para <b>${mes(per)}</b> no tenés IVA a pagar: es <b>$ 0,00</b>.`;
+      t+=`<br><span class="s">IVA de ventas ${money(data.deb)} − IVA de compras ${money(data.cred)}${r.usadoST>0?' − saldo técnico anterior '+money(r.usadoST):''}${r.consumido>0?' − retenciones, percepciones, pagos y saldos aplicados '+money(r.consumido):''}.</span>`;
+      if(r.stNuevo>0||r.sldNuevo>0)t+=`<br>Te pasa al mes siguiente: saldo técnico ${money(r.stNuevo)} y saldo de libre disponibilidad ${money(r.sldNuevo)}.`;
+      if(pe.implicito&&per===curP)t+=`<br><span class="s">Es una estimación del mes en curso con lo cargado hasta hoy.</span>`;
+      if(falt)t+=`<br><span class="s">Ojo: hay ${falt} factura${falt===1?'':'s'} de ese mes que todavía no enviaste; cuando lleguen, el IVA puede cambiar.</span>`;
+      out(ASI.B(t,['Mostrame el desglose','¿Cuándo vence?','¿Cuál es mi saldo técnico?'],[{t:'Ver pantalla de IVA',js:`S.periodo='${per}';irA('iva')`}]));
+    }else if(id==='iva_saldos'){
+      const stA=Math.max(0,data.stAnt||0),slA=Math.max(0,data.sldAnt||0);
+      out(ASI.B(`Saldos de IVA en <b>${mes(per)}</b>:<ul style="margin:6px 0 0 18px;padding:0"><li>Saldo técnico a favor que traías: <b>${money(stA)}</b>${r.usadoST>0?` (usaste ${money(r.usadoST)} este mes)`:''}</li><li>Saldo de libre disponibilidad que traías: <b>${money(slA)}</b></li><li>Te pasa al mes siguiente: técnico <b>${money(r.stNuevo)}</b> y libre disponibilidad <b>${money(r.sldNuevo)}</b></li></ul>`,['¿Qué es el saldo técnico?','¿Qué es la libre disponibilidad?','Mostrame el desglose'],[]));
+    }else{
+      const L=[['IVA de tus ventas (débito)',data.deb],['IVA de tus compras (crédito)',-data.cred]];
+      const lines=[`IVA de tus ventas (débito): <b>${money(data.deb)}</b>`,`IVA de tus compras (crédito): <b>− ${money(data.cred)}</b>`];
+      if(r.usadoST>0)lines.push(`Saldo técnico de meses anteriores usado: <b>− ${money(r.usadoST)}</b>`);
+      if(data.retIva)lines.push(`Retenciones de IVA que te hicieron: <b>− ${money(data.retIva)}</b>`);
+      if(data.incl&&data.percLibro)lines.push(`Percepciones de IVA (de tus compras): <b>− ${money(data.percLibro)}</b>`);
+      if(data.extra)lines.push(`Otras retenciones y percepciones: <b>− ${money(data.extra)}</b>`);
+      if(data.pagos)lines.push(`Pagos a cuenta: <b>− ${money(data.pagos)}</b>`);
+      if(data.sldAnt>0)lines.push(`Saldo de libre disponibilidad anterior: <b>${money(data.sldAnt)}</b> disponible`);
+      lines.push(`<b>IVA a pagar: ${money(r.aPagar)}</b>`);
+      if(r.reint>0)lines.push(`Devolución / reintegro del período: <b>${money(r.reint)}</b>`);
+      out(ASI.B(`Así se calcula tu IVA de <b>${mes(per)}</b>:<ul style="margin:6px 0 0 18px;padding:0">${lines.map(l=>`<li>${l}</li>`).join('')}</ul>`,['¿Qué es una percepción?','¿Cuándo vence?'],[{t:'Ver pantalla de IVA',js:`S.periodo='${per}';irA('iva')`}]));
+    }
+    break}
+  case 'venc':{
+    const V=await api.venc(),imp=p.imp||A.imp||null,hoyI=ASI.hoyIso(hoy);
+    const MAP={iva:['IVA','IVA_EXENTO'],iibb:['IIBB','CM'],ganancias:['GANANCIAS','GAN_ANT','GAN_DDJJ','GANANCIAS_PH'],monotributo:['MONOTRIBUTO']};
+    let L=V.filter(v=>v.fecha>=hoyI||!v.presentado);
+    if(imp&&MAP[imp])L=L.filter(v=>MAP[imp].includes(v.impuesto)||(imp==='ganancias'&&/GAN/.test(v.impuesto)));
+    L=L.filter(v=>!(v.presentado&&v.fecha<hoyI));
+    if(!L.length){out(ASI.B(imp?`No tengo vencimientos de <b>${ASI.IMPS[imp]}</b> cargados para los próximos meses.`:'No tengo vencimientos próximos cargados para tu CUIT.',[],[{t:'Ver calendario',js:`irA('venc')`}]));break}
+    ctx.ent.vencs=L.length;
+    const show=L.slice(0,5).map(v=>{const d=api.diasA(v.fecha),cuando=d<0?`venció hace ${-d} día${d===-1?'':'s'}`:d===0?'<b>vence hoy</b>':d===1?'vence mañana':`vence en ${d} días`;
+      return `<li><b>${_ae(v.descripcion||v.impuesto)}</b>${v.periodo&&/^\d{4}-\d{2}$/.test(v.periodo)?' ('+_ae(v.periodo.slice(5)+'/'+v.periodo.slice(0,4))+')':''}: ${_ae(api.fAR(v.fecha))} · ${cuando}${v.presentado?' · ya presentado ✓':''}${v.verificado?'':' · <span class="s">fecha a confirmar</span>'}</li>`}).join('');
+    out(ASI.B(`${imp?`Próximos vencimientos de <b>${ASI.IMPS[imp]}</b>`:'Tus próximos vencimientos'}:<ul style="margin:6px 0 0 18px;padding:0">${show}</ul>${L.length>5?`<span class="s">Y ${L.length-5} más en el calendario.</span>`:''}`,imp==='iva'?['¿Cuánto IVA tengo que pagar?']:['¿Cuánto IVA tengo que pagar?','¿Qué facturas me faltan?'],[{t:'Ver calendario',js:`irA('venc')`}]));break}
+  case 'obligaciones':{
+    const V=await api.venc(),hoyI=ASI.hoyIso(hoy),L=V.filter(v=>!v.presentado&&v.fecha>=ASI.ym(hoy.getFullYear(),hoy.getMonth()+1-1)+'-01').slice(0,4);
+    let t='';
+    if(!api.me.exento){const {data,r}=await api.iva(curP);if(data&&data.cargado)t+=`<b>IVA ${mes(curP)}</b> (estimado): ${money(r.aPagar)}<br>`}
+    t+=L.length?`<b>Próximos vencimientos pendientes:</b><ul style="margin:4px 0 0 18px;padding:0">${L.map(v=>`<li>${_ae(v.descripcion||v.impuesto)}: ${_ae(api.fAR(v.fecha))}</li>`).join('')}</ul>`:'No tengo otros vencimientos pendientes cargados.';
+    t+='<br><span class="s">El importe de los demás impuestos (Ingresos Brutos, Ganancias, etc.) lo calcula el estudio al presentarlos: todavía no está disponible para consultar acá.</span>';
+    out(ASI.B(t,['¿Cuándo vencen mis impuestos?'],[{t:'Ver calendario',js:`irA('venc')`}]));break}
+  case 'impuesto_info':{
+    const imp=p.imp||A.imp||'iibb',V=await api.venc(),MAP={iibb:['IIBB','CM'],ganancias:['GANANCIAS','GAN_ANT','GAN_DDJJ','GANANCIAS_PH'],monotributo:['MONOTRIBUTO']};
+    const n=(V.filter(v=>!v.presentado&&(MAP[imp]||[]).includes(v.impuesto))[0]);
+    out(ASI.B(`El importe de <b>${ASI.IMPS[imp]}</b> lo calcula el estudio al preparar la presentación, por eso todavía no puedo darte un monto desde acá.${n?` Lo próximo que figura es: <b>${_ae(n.descripcion||n.impuesto)}</b>, con vencimiento el <b>${_ae(api.fAR(n.fecha))}</b>.`:''}`,['¿Cuándo vence?','¿Cuánto IVA tengo que pagar?'],[]));break}
+  case 'faltantes':{
+    const F=(await api.falt()).filter(x=>!x.enviado);
+    if(!F.length){out(ASI.B('¡Estás al día! No tenés facturas pendientes de enviar.',[],[]));break}
+    const tot=F.reduce((a,x)=>a+Number(x.importe_total||0),0);
+    out(ASI.B(`Nos faltan <b>${F.length} factura${F.length===1?'':'s'}</b> (por ${money(tot)}). Las más recientes:<ul style="margin:6px 0 0 18px;padding:0">${F.slice(0,5).map(x=>`<li>${_ae(api.fAR(x.fecha))} · ${_ae(x.emisor_nombre||'Proveedor')} · ${money(x.importe_total)}</li>`).join('')}</ul>`,['¿Cómo envío una factura?'],[{t:'Ver todas y subirlas',js:`irA('faltan')`}]));break}
+  case 'ventas':case 'compras':{
+    const es=id==='ventas',k=es?'ventasNeto':'comprasNeto',nm=es?'ventas netas':'compras netas',cm=es?'cantV':'cantC';
+    ctx.metric=id;const pe=ASI.perDe(A,ctx,hoy);
+    let R=await api.resumen();
+    if(pe.anio){const y=String(pe.anio),M=R.filter(x=>x.periodo.startsWith(y));if(!M.length){out(ASI.B(`No tengo ${es?'ventas':'compras'} cargadas en ${y}.`,[],[]));break}
+      const tot=M.reduce((a,x)=>a+Number(x[k]),0);ctx.pers=[];out(ASI.B(`En <b>${y}</b> ${es?'registraste ventas netas':'registraste compras netas'} por <b>${money(tot)}</b> (${M.length} mes${M.length===1?'':'es'} con datos).`,['Comparame mes contra mes'],[]));break}
+    if(pe.rango){const M=R.filter(x=>pe.lista.includes(x.periodo));if(!M.length){out(ASI.B('No tengo datos cargados en ese rango.',[],[]));break}
+      out(ASI.B(`${es?'Ventas':'Compras'} netas de los últimos ${pe.lista.length} meses:<ul style="margin:6px 0 0 18px;padding:0">${M.map(x=>`<li>${mes(x.periodo)}: <b>${money(x[k])}</b></li>`).join('')}</ul><b>Total: ${money(M.reduce((a,x)=>a+Number(x[k]),0))}</b>`,[],[]));break}
+    const out2=[];
+    for(const per of pe.lista){const f=R.find(x=>x.periodo===per);
+      if(!f||(Number(f[es?'ventasCant':'comprasCant'])===0)){out2.push(`En <b>${mes(per)}</b> todavía no tengo ${es?'ventas':'compras'} cargadas.`);continue}
+      const v=Number(f[k]);out2.push(`Durante <b>${mes(per)}</b> ${es?'registraste ventas netas':'registraste compras netas'} por <b>${money(v)}</b> (${f[es?'ventasCant':'comprasCant']} comprobante${f[es?'ventasCant':'comprasCant']==1?'':'s'}).`);
+      ctx.hist=ctx.hist.filter(h=>!(h.metric===id&&h.per===per));ctx.hist.push({metric:id,per,valor:v})}
+    ctx.pers=pe.lista;
+    const h2=ctx.hist.filter(h=>h.metric===id);
+    out(ASI.B(out2.join('<br>'),h2.length>=2?['Comparame los dos']:[es?'¿Y de compras?':'¿Y de ventas?'],[]));break}
+  case 'comparar':{
+    let metric=A.C.compra?'compras':A.C.venta?'ventas':A.C.iva?'iva':ctx.metric||'ventas';
+    let pers=A.pr.lista.slice(0,2);
+    if(pers.length<2){const h=ctx.hist.filter(h=>h.metric===metric);if(pers.length===1){const o=h.find(x=>x.per!==pers[0]);if(o)pers=[o.per,pers[0]]}else if(h.length>=2)pers=[h[h.length-2].per,h[h.length-1].per]}
+    if(pers.length<2){out(ASI.B('¿Qué meses querés comparar? Por ejemplo: “comparame septiembre y octubre”.',['Comparame el mes pasado con este mes'],[]));break}
+    pers.sort();ctx.metric=metric;
+    let vals;
+    if(metric==='iva'){vals=[];for(const per of pers){const {data,r}=await api.iva(per);vals.push(data&&data.cargado?r.aPagar:null)}}
+    else{const R=await api.resumen(),k=metric==='ventas'?'ventasNeto':'comprasNeto',c=metric==='ventas'?'ventasCant':'comprasCant';vals=pers.map(per=>{const f=R.find(x=>x.periodo===per);return f&&Number(f[c])>0?Number(f[k]):null})}
+    if(vals.some(v=>v===null)){out(ASI.B(`No tengo datos cargados de ${ASI.lista(pers.filter((_,i)=>vals[i]===null).map(mes))}, así que no puedo compararlos.`,[],[]));break}
+    const [a,b]=vals,d=b-a,pc=ASI.pct(a,b),nom=metric==='iva'?'IVA a pagar':metric==='ventas'?'facturación (ventas netas)':'compras netas';
+    let t=`<b>${ASI.perCorto(pers[0])}</b>: ${money(a)}<br><b>${ASI.perCorto(pers[1])}</b>: ${money(b)}<br>`;
+    if(d===0)t+=`Tu ${nom} fue igual en los dos meses.`;
+    else t+=`Tu ${nom} ${d>0?'aumentó':'disminuyó'}${pc===null?'':' un '+ASI.fp(Math.abs(pc))} entre ${ASI.perCorto(pers[0])} y ${ASI.perCorto(pers[1])}, lo que representa una diferencia de <b>${money(Math.abs(d))}</b>.`;
+    out(ASI.B(t,[],[]));break}
+  case 'docs':{
+    const D=await api.docs(),n=A.n;let L=D;
+    if(/\b(vep|boleta de pago)\b/.test(n))L=D.filter(d=>/vep|pago/i.test((d.tipo||'')+(d.titulo||'')));
+    else if(/(ddjj|declaracion)/.test(n))L=D.filter(d=>/ddjj|declar/i.test((d.tipo||'')+(d.titulo||'')));
+    else if(/informe/.test(n))L=D.filter(d=>/informe/i.test((d.tipo||'')+(d.titulo||'')));
+    if(!L.length){out(ASI.B(D.length?'No encontré documentos de ese tipo. Estos son los que tenés disponibles:':'Todavía el estudio no te compartió documentos.',[],D.length?[{t:'Ver mis documentos',js:`irA('docs')`}]:[]));break}
+    out(ASI.B(`Tenés <b>${L.length}</b> documento${L.length===1?'':'s'}. Los más recientes:<ul style="margin:6px 0 0 18px;padding:0">${L.slice(0,4).map(d=>`<li>${_ae(d.titulo||d.file_name)}${d.periodo?' · '+_ae(d.periodo):''} <button class="btn g sm" style="padding:4px 10px;margin-left:4px" onclick="bajarDoc('${d.id}',this)">Descargar</button></li>`).join('')}</ul>`,[],[{t:'Ver todos mis documentos',js:`irA('docs')`}]));break}
+  case 'envios':{
+    const E=await api.envios();if(!E.length){out(ASI.B('Todavía no enviaste ningún archivo.',['¿Cómo envío una factura?'],[]));break}
+    const c={};E.forEach(x=>c[x.estado]=(c[x.estado]||0)+1);const NM={recibida:'recibidas (esperando revisión)',en_revision:'en revisión',procesada:'procesadas',rechazada:'para reenviar'};
+    out(ASI.B(`De tus últimos ${E.length} envíos: ${ASI.lista(Object.keys(c).map(k=>`<b>${c[k]}</b> ${NM[k]||k}`))}.${c.rechazada?' Los que figuran <b>para reenviar</b> tienen un motivo en “Lo que enviaste”.':''}`,[],[{t:'Ver lo que enviaste',js:`S.modo='fac';irA('enviar')`}]));break}
+  case 'como_enviar':out(ASI.B('Es muy fácil: entrá a <b>Enviar</b>, elegí el mes, sacá una foto o elegí los PDF y tocá <b>Enviar</b>. Si una factura figura como faltante, también podés subirla directo desde la pestaña <b>Faltan</b>.',['¿Qué facturas me faltan?'],[{t:'Ir a Enviar',js:`S.modo='fac';irA('enviar')`}]));break;
+  case 'resumen_banc':{
+    const h=curP,L=[1,2,3].map(k=>ASI.ym(hoy.getFullYear(),hoy.getMonth()+1-k)),P=api.resP();
+    out(ASI.B(`Los resúmenes bancarios (de cualquier banco o cuenta: PDF, foto o Excel) no figuran en ARCA, por eso te los pedimos aparte. Estado de los últimos meses:<ul style="margin:6px 0 0 18px;padding:0">${L.map(m=>`<li>${mes(m)}: ${P&&P.has(m)?'ya lo recibimos ✓':'<b>falta enviarlo</b>'}</li>`).join('')}</ul>`,[],[{t:'Enviar un resumen',js:`enviarResumen('${(L.find(m=>!(P&&P.has(m)))||L[0])}')`}]));break}
+  default:out(ASI.B('No pude resolver esa consulta.',[],[]));
+  }
+  }catch(e){err(e)}
+};
+
+/* ===== Asistente Theiler: interfaz ===== */
+const AS={abierto:false,msgs:[],busy:false,st:null,cache:{}};
+const ASI_SVG='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg>';
+function asistInit(){
+  if(document.getElementById('asiFab'))return;
+  const f=document.createElement('button');f.id='asiFab';f.className='asi-fab';f.setAttribute('aria-label','Abrir el Asistente Theiler');f.innerHTML=ASI_SVG+'<span>Asistente</span>';f.onclick=asistToggle;document.body.appendChild(f);
+  const p=document.createElement('section');p.id='asiPanel';p.className='asi-panel';p.setAttribute('role','dialog');p.setAttribute('aria-label','Asistente Theiler');p.hidden=true;
+  p.innerHTML=`<header><div class="asi-av">${ASI_SVG}</div><div><b>Asistente Theiler</b><small>Tu asistente contable digital</small></div><button class="asi-x" onclick="asistToggle()" aria-label="Cerrar">&times;</button></header>
+  <div class="asi-msgs" id="asiMsgs" aria-live="polite"></div>
+  <form class="asi-in" onsubmit="asistEnviar();return false"><input id="asiInp" type="text" autocomplete="off" maxlength="300" placeholder="Escribí tu consulta…" aria-label="Tu consulta"><button type="submit" aria-label="Enviar">&#10148;</button></form>
+  <div class="asi-note">Sistema automatizado de consultas: responde con la información cargada en el sistema. No es un contador ni reemplaza su asesoramiento.</div>`;
+  document.body.appendChild(p);
+}
+function asistQuitar(){['asiFab','asiPanel'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove()});AS.msgs=[];AS.st=null;AS.cache={};AS.abierto=false;document.body.classList.remove('asi-open')}
+function asistToggle(){
+  AS.abierto=!AS.abierto;const p=$('asiPanel');p.hidden=!AS.abierto;document.body.classList.toggle('asi-open',AS.abierto);
+  if(AS.abierto){
+    if(!AS.st){AS.st={hoy:new Date(),ctx:ASI.nuevoCtx()};
+      const nom=String((S.me&&S.me.razon_social)||'').trim();
+      AS.msgs.push({r:'b',html:`¡Hola${nom?', '+_ae(nom):''}! Soy tu <b>Asistente Theiler</b>. Estoy para ayudarte a consultar tus impuestos, vencimientos, documentación y demás información disponible sobre tu situación contable. ¿En qué puedo ayudarte hoy?`,chips:['¿Cuánto IVA tengo que pagar?','¿Cuándo vencen mis impuestos?','¿Qué facturas me faltan?','¿Cuánto facturé este mes?'],acts:[]})}
+    asistPintar();setTimeout(()=>{const i=$('asiInp');if(i&&!matchMedia('(pointer:coarse)').matches)i.focus()},120);
+  }
+}
+function asistPintar(){
+  const b=$('asiMsgs');if(!b)return;
+  const ult=AS.msgs.length-1;
+  b.innerHTML=AS.msgs.map((m,i)=>m.r==='u'?`<div class="asi-m u">${_ae(m.t)}</div>`:`<div class="asi-m b">${m.html}${(m.acts||[]).length?`<div class="asi-acts">${m.acts.map((a,j)=>`<button class="btn g sm" onclick="asistAct(${i},${j})">${_ae(a.t)}</button>`).join('')}</div>`:''}${i===ult&&(m.chips||[]).length?`<div class="asi-chips">${m.chips.map(c=>`<button onclick="asistEnviar(this.dataset.q)" data-q="${_ae(c)}">${_ae(c)}</button>`).join('')}</div>`:''}</div>`).join('')+(AS.busy?'<div class="asi-m b asi-typing"><i></i><i></i><i></i></div>':'');
+  b.scrollTop=b.scrollHeight;
+}
+function asistAct(i,j){const a=AS.msgs[i]&&AS.msgs[i].acts[j];if(!a)return;asistToggle();try{new Function(a.js)()}catch(e){}}
+function asistApi(){
+  const memo=(k,f,ms)=>{const c=AS.cache[k];if(c&&Date.now()-c.t<(ms||45000))return Promise.resolve(c.v);return f().then(v=>{AS.cache[k]={t:Date.now(),v};return v})};
+  const api={
+    me:{exento:!!(S.me&&S.me.exento)},money,fAR,diasA,
+    iva:per=>memo('iva'+per,async()=>{const {data,error}=await sb.rpc('portal_iva',{per});if(error)throw error;if(!data)return {data:null,r:null};const ret=(data.retIva||0)+(data.incl?(data.percLibro||0):0)+(data.extra||0);return {data,r:ivaCalcular({deb:data.deb,cred:data.cred,stAnt:data.stAnt,sldAnt:data.sldAnt,retPerc:ret,pagos:data.pagos,reint:data.reint})}}),
+    resumen:()=>memo('res',async()=>{const {data,error}=await sb.rpc('portal_resumen',{});if(error)throw error;return data||[]}),
+    venc:()=>memo('venc',async()=>{const {data,error}=await sb.rpc('portal_vencimientos');if(error)throw error;return data||[]}),
+    falt:()=>memo('falt',async()=>{if(S.falt)return S.falt;const {data,error}=await sb.rpc('portal_faltantes');if(error)throw error;return data||[]},15000),
+    docs:()=>memo('docs',async()=>{if(S.docs)return S.docs;const {data,error}=await sb.from('portal_docs').select('id,titulo,tipo,periodo,file_name,created_at').order('created_at',{ascending:false}).limit(60);if(error)throw error;return data||[]}),
+    envios:()=>memo('env',async()=>{const {data,error}=await sb.from('portal_envios').select('estado,tipo,created_at').order('created_at',{ascending:false}).limit(40);if(error)throw error;return data||[]},15000),
+    resP:()=>S.resP
+  };
+  api.faltMes=async per=>{try{const F=await api.falt();return F.filter(x=>!x.enviado&&String(x.fecha).slice(0,7)===per).length}catch(e){return 0}};
+  return api;
+}
+async function asistEnviar(txt){
+  const i=$('asiInp');const t=String(txt!=null?txt:(i?i.value:'')).trim().slice(0,300);if(!t||AS.busy||!AS.st)return;if(i)i.value='';
+  AS.msgs.push({r:'u',t});AS.busy=true;asistPintar();
+  const t0=Date.now();let res;
+  try{res=await ASI.responder(t,AS.st,asistApi())}catch(e){res={bloques:[ASI.B('Tuve un problema para procesar tu consulta. Probá de nuevo en un momento.',[],[])],intencion:'error',conf:0,resuelta:false}}
+  await new Promise(r=>setTimeout(r,Math.max(0,380-(Date.now()-t0))));
+  AS.busy=false;res.bloques.forEach(b=>AS.msgs.push({r:'b',html:b.html,chips:b.chips,acts:b.acts}));if(AS.msgs.length>80)AS.msgs.splice(0,AS.msgs.length-80);asistPintar();
+  try{sb.from('asistente_log').insert({client_id:S.me.client_id,pregunta:t,intencion:res.intencion||null,confianza:Math.round((res.conf||0)*100)/100,resuelta:!!res.resuelta}).then(()=>{},()=>{})}catch(e){}
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&AS.abierto)asistToggle()});
 
 /* ---------- Arranque ---------- */
 document.addEventListener('DOMContentLoaded',async()=>{
