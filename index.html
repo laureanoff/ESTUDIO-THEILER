@@ -402,7 +402,7 @@ html[data-theme=light] .uxm{background:#fff}
 .uxtl .it.nw:before{box-shadow:0 0 0 4px rgba(45,212,191,.25)}
 .uxfil{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}.uxfil button{width:auto;margin:0;padding:4px 11px;border-radius:99px;font-size:12px}.uxfil button.on{background:var(--pri,#2dd4bf);color:var(--prit,#031c19)}
 .uxdot{display:inline-block;min-width:8px;height:8px;border-radius:50%;background:#f87171;margin-left:6px;vertical-align:middle}
-.uxnavb{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.uxnavb button{margin:0!important;flex:1;white-space:nowrap}
+.uxnavb{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.uxnavb button{margin:0!important;flex:1;white-space:nowrap}.uxnavb button.ic{flex:1 1 20%;padding-left:0;padding-right:0}
 .uxbd{margin-top:8px;font-size:12px;color:#ffd45a}
 .uxcard{border-radius:18px;padding:16px 18px;margin:0 0 14px;background:linear-gradient(135deg,rgba(236,72,153,.16),rgba(251,191,36,.12));border:1px solid rgba(251,191,36,.35);animation:uxPop .3s ease both}
 .uxcard h4{margin:0 0 8px;font-size:15px}.uxcard .li{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:5px 0}.uxcard .li .n{flex:1;min-width:120px}
@@ -457,6 +457,17 @@ html[data-theme=light] .uxm{background:#fff}
 #uxCtx button:hover,#uxCtx button:focus{background:rgba(255,255,255,.14);outline:0}#uxCtx button:disabled{opacity:.4;cursor:default}#uxCtx i{font-style:normal;width:16px}
 #uxCtx hr{border:0;border-top:1px solid rgba(255,255,255,.14);margin:4px 2px}
 @media print{#uxTabs,#uxNotas,#uxCtx{display:none!important}.ux-tabson main{padding-top:30px}}
+/* favoritos, calculadoras */
+.uxstar{cursor:pointer;color:#fbbf24;font-size:16px;margin-right:6px;user-select:none;opacity:.7}.uxstar.on,.uxstar:hover{opacity:1}
+.uxchips{display:flex;gap:6px;flex-wrap:wrap}.uxchipc{width:auto;margin:0;padding:4px 11px;border-radius:99px;font-size:12px}
+#uxCalc{position:fixed;left:252px;bottom:16px;width:330px;max-width:calc(100vw - 24px);z-index:9050;border-radius:18px;background:var(--bg,#0b1330);color:var(--tx);border:1px solid var(--bd);box-shadow:0 20px 60px rgba(0,0,0,.5);padding:12px 14px;animation:uxPop .2s ease both}
+html[data-theme=light] #uxCalc{background:#fff}
+.uxcal-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.uxcal-h button{width:auto;margin:0;background:transparent;border:0;color:inherit;cursor:pointer;font-size:16px}
+.uxcal-b label{display:block;margin:8px 0 0;font-size:12px}.uxcal-b input,.uxcal-b select,.uxcal-b textarea{width:100%;margin-top:3px}
+#uxCalc .uxtab button{padding:4px 2px;font-size:12px}
+.uxcp{width:auto;margin:0;padding:1px 6px;background:transparent;border:0;color:var(--mut);cursor:pointer}
+@media(max-width:700px){#uxCalc{left:12px}}
+@media print{#uxCalc{display:none!important}}
 </style></head>
 <body>
 <div class="bgfx" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -648,11 +659,11 @@ async function uxIniciar(){
   clearInterval(UX.cumT);UX.cumT=setInterval(()=>{uxCumCargar().then(uxPintarInicio);uxNovCargar().then(uxPintarNav)},300000);
   if(!UX.vis){UX.vis=true;document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me){uxTemaCargar();uxCumCargar().then(uxPintarInicio)}})}
   uxPintarNav();uxPintarInicio();
-  setTimeout(uxAvisosAlEntrar,700);
+  setTimeout(uxAvisosAlEntrar,700);setTimeout(uxPapPurgar,5000);
 }
 function uxDetener(){
   clearInterval(UX.temaT);clearInterval(UX.cumT);UX.row=null;UX.prefs={anim:true,reduce:false,deco:true};UX.nov=[];UX.lect=new Set();UX.cumples=[];UX.felics=[];UX.tema=null;
-  uxCerrar();uxCtxCerrar();document.body.classList.remove('ux-noanim');uxTemaQuitar();UXN.list=[];const nn=uxQ('uxNotas');if(nn)nn.innerHTML='';UXT.on=false;UXT.tabs=[];UXT.act=null;UXT.closed=[];UXT.dirty=false;clearTimeout(UXT.T);uxTabsPintar();
+  uxCerrar();uxCtxCerrar();{const cc=uxQ('uxCalc');if(cc)cc.remove()}document.body.classList.remove('ux-noanim');uxTemaQuitar();UXN.list=[];const nn=uxQ('uxNotas');if(nn)nn.innerHTML='';UXT.on=false;UXT.tabs=[];UXT.act=null;UXT.closed=[];UXT.dirty=false;clearTimeout(UXT.T);uxTabsPintar();
 }
 function uxAvisosAlEntrar(){
   if(!me||uxQ('uxOv'))return;
@@ -721,6 +732,7 @@ function uxInicioHtml(){
   if(uxEsHoyCumple((UX.row||{}).bd_dia||0,(UX.row||{}).bd_mes||0)&&UX.row&&UX.row.bd_dia)o+=`<div class="uxcard"><h4>🎉 ¡Feliz cumpleaños, ${esc(yo)}!</h4><button class="g sm" onclick="uxCumpleModal()">Ver mis felicitaciones</button></div>`;
   if(rec.length&&!uxEsHoyCumple((UX.row||{}).bd_dia||0,(UX.row||{}).bd_mes||0))o+=`<div class="uxcard mini"><h4>💌 Felicitaciones recibidas${sinLeer?` <span class="tag">${sinLeer}</span>`:''}</h4>${rec.slice(0,3).map(f=>`<div class="li"><span class="uxav">${esc(f.de_persona[0])}</span><span class="n"><b>${esc(f.de_persona)}</b>: ${esc(f.emoji?f.emoji+' ':'')}${esc(f.mensaje||'')}</span></div>`).join('')}<button class="g sm" onclick="uxCumpleModal()">Ver todas</button></div>`;
   if(prox.length)o+=`<div class="uxcard mini"><h4>📅 Próximos cumpleaños</h4>${prox.map(({c,d})=>`<div class="li"><span class="uxav">${esc(c.persona[0])}</span><span class="n"><b>${esc(c.persona)}</b> · ${String(c.dia).padStart(2,'0')}/${String(c.mes).padStart(2,'0')}</span><span class="s">${d===1?'mañana':'en '+d+' días'}</span></div>`).join('')}</div>`;
+  o+=uxFavHtml();
   return o;
 }
 const uxInicioExtra=()=>`<div id="uxInicio">${uxInicioHtml()}</div>`;
@@ -789,7 +801,7 @@ async function uxPerfilGuardar(){
 /* ===== Botones del menú lateral ===== */
 function uxNavHtml(){
   const n=uxNoLeidas(),r=UX.row,cum=r&&r.bd_dia&&uxEsHoyCumple(r.bd_dia,r.bd_mes);
-  return `${cum?'<div class="uxbd">🎂 ¡Feliz cumpleaños!</div>':''}<div class="uxnavb" id="uxNav"><button class="g" onclick="uxNovHistorial()" title="Novedades del sistema">📣 Novedades${n?`<span class="uxdot" title="${n} sin leer"></span>`:''}</button><button class="g" onclick="uxNotasPanel()" title="Mis notas">📝 Notas${UXN.list.filter(n=>!n.archivada).length?` (${UXN.list.filter(n=>!n.archivada).length})`:''}</button><button class="g" onclick="uxPerfil()" title="Mi perfil y preferencias">👤 Perfil</button></div>`;
+  return `${cum?'<div class="uxbd">🎂 ¡Feliz cumpleaños!</div>':''}<div class="uxnavb" id="uxNav"><button class="g" onclick="uxNovHistorial()" title="Novedades del sistema">📣 Novedades${n?`<span class="uxdot" title="${n} sin leer"></span>`:''}</button><button class="g" onclick="uxNotasPanel()" title="Mis notas">📝 Notas${UXN.list.filter(n=>!n.archivada).length?` (${UXN.list.filter(n=>!n.archivada).length})`:''}</button><button class="g" onclick="uxPerfil()" title="Mi perfil y preferencias">👤 Perfil</button><button class="g ic" onclick="uxFavPanel()" title="Clientes favoritos y recientes">⭐</button><button class="g ic" onclick="uxCalc()" title="Calculadoras (Ctrl+Alt+C)">🧮</button><button class="g ic" onclick="uxExpPanel()" title="Exportación masiva de Libros IVA">📦</button><button class="g ic" onclick="uxPapelera()" title="Papelera">🗑</button></div>`;
 }
 function uxPintarNav(){const e=uxQ('uxNav');if(e){const t=document.createElement('div');t.innerHTML=uxNavHtml();const nv=t.querySelector('#uxNav');if(nv)e.innerHTML=nv.innerHTML}}
 /* ===== TEMPORADAS (Navidad y reutilizables) ===== */
@@ -1150,10 +1162,170 @@ document.addEventListener('contextmenu',e=>{
   if(!it){const el=t.closest('[onclick*="abrirFicha("]');
     if(el){const m=/abrirFicha\('([^']+)'(?:,'([^']+)')?/.exec(el.getAttribute('onclick')||'');
       if(m){const id=m[1],c=(ui.clientsAll||[]).find(x=>x.id===id);
-        it=[{t:'Abrir ficha',ic:'↗',fn:()=>abrirFicha(id,m[2])},{t:'Abrir en pestaña nueva',ic:'⧉',dis:!UXT.on,fn:()=>uxTabNueva('clientes',{ficha:{id,tab:m[2]||'resumen'},cid:id})},{t:'Ver comprobantes',fn:()=>{ui.cid=id;ui.ficha=null;show('comprobantes')}},{t:'Importar Excel de ARCA',fn:()=>{ui.cid=id;ui.ficha=null;show('importar')}},{sep:1},{t:'Nueva nota sobre este cliente',ic:'📝',fn:()=>uxNotaNueva({flotante:true,client_id:id,titulo:c?c.razon_social:''}).then(()=>uxToast('Nota creada en pantalla.'))},{t:'Copiar nombre',dis:!c,fn:()=>navigator.clipboard&&navigator.clipboard.writeText(c.razon_social).then(()=>uxToast('Nombre copiado.'))},{t:'Copiar CUIT',dis:!(c&&c.cuit),fn:()=>navigator.clipboard&&navigator.clipboard.writeText(c.cuit).then(()=>uxToast('CUIT copiado.'))}]}}}
+        it=[{t:'Abrir ficha',ic:'↗',fn:()=>abrirFicha(id,m[2])},{t:uxFavs().includes(id)?'Quitar de favoritos':'Agregar a favoritos',ic:'⭐',fn:()=>uxFavToggle(id)},{t:'Abrir en pestaña nueva',ic:'⧉',dis:!UXT.on,fn:()=>uxTabNueva('clientes',{ficha:{id,tab:m[2]||'resumen'},cid:id})},{t:'Ver comprobantes',fn:()=>{ui.cid=id;ui.ficha=null;show('comprobantes')}},{t:'Importar Excel de ARCA',fn:()=>{ui.cid=id;ui.ficha=null;show('importar')}},{sep:1},{t:'Nueva nota sobre este cliente',ic:'📝',fn:()=>uxNotaNueva({flotante:true,client_id:id,titulo:c?c.razon_social:''}).then(()=>uxToast('Nota creada en pantalla.'))},{t:'Copiar nombre',dis:!c,fn:()=>navigator.clipboard&&navigator.clipboard.writeText(c.razon_social).then(()=>uxToast('Nombre copiado.'))},{t:'Copiar CUIT',dis:!(c&&c.cuit),fn:()=>navigator.clipboard&&navigator.clipboard.writeText(c.cuit).then(()=>uxToast('CUIT copiado.'))}]}}}
   if(!it)return;
   e.preventDefault();uxCtx(it,e.clientX,e.clientY);
 });
+
+/* ===== FAVORITOS Y RECIENTES ===== */
+const uxFavs=()=>Array.isArray(UX.prefs.favs)?UX.prefs.favs:[],uxRecs=()=>Array.isArray(UX.prefs.recs)?UX.prefs.recs:[];
+const uxCli=id=>(ui.clients||[]).find(c=>c.id===id)||(ui.clientsAll||[]).find(c=>c.id===id);
+function uxStar(id){const on=uxFavs().includes(id);return `<span class="uxstar ${on?'on':''}" title="${on?'Quitar de favoritos':'Agregar a favoritos'}" onclick="event.stopPropagation();uxFavToggle('${id}');return false">${on?'★':'☆'}</span>`}
+async function uxFavToggle(id){
+  const f=new Set(uxFavs());const on=f.has(id);on?f.delete(id):f.add(id);
+  UX.prefs.favs=[...f];draw();uxPintarInicio();
+  try{await uxGuardar({favs:[...f]});uxToast(on?'Quitado de favoritos.':'Agregado a favoritos ⭐')}catch(e){uxToast('No se pudo guardar el favorito: '+errTxt(e),'err')}
+}
+function uxRecordar(id){
+  if(!id)return;const r=[id,...uxRecs().filter(x=>x!==id)].slice(0,8);UX.prefs.recs=r;
+  clearTimeout(UX.recT);UX.recT=setTimeout(()=>{if(me)uxGuardar({recs:r}).catch(()=>{})},2500);
+}
+function uxChips(ids){return ids.map(uxCli).filter(Boolean).map(c=>`<button class="uxchipc" onclick="abrirFicha('${c.id}')">${esc(c.razon_social)}</button>`).join('')}
+function uxFavHtml(){
+  const f=uxFavs().filter(uxCli),r=uxRecs().filter(id=>uxCli(id)&&!f.includes(id)).slice(0,6);if(!f.length&&!r.length)return '';
+  return `<div class="uxcard mini">${f.length?`<h4>⭐ Clientes favoritos</h4><div class="uxchips">${uxChips(f)}</div>`:''}${r.length?`<h4 style="margin-top:${f.length?10:0}px">🕘 Vistos recientemente</h4><div class="uxchips">${uxChips(r)}</div>`:''}</div>`;
+}
+function uxFavPanel(q){
+  q=String(q||'').toLowerCase();const act=(ui.clients||[]).filter(c=>c.active!==false);
+  const L=c=>`<div class="li uxrow" style="flex-wrap:nowrap;gap:8px;padding:4px 0">${uxStar(c.id)}<a href="#" style="flex:1;color:var(--tx);text-decoration:none" onclick="uxCerrar();abrirFicha('${c.id}');return false"><b>${esc(c.razon_social)}</b> <span class="s">CUIT ${esc(c.cuit||'')}</span></a></div>`;
+  const sec=(t,a)=>a.length?`<b style="display:block;margin-top:12px">${t}</b>${a.map(L).join('')}`:'';
+  const fav=uxFavs().map(uxCli).filter(Boolean),rec=uxRecs().map(uxCli).filter(c=>c&&!uxFavs().includes(c.id));
+  const res=q?act.filter(c=>(c.razon_social+' '+(c.cuit||'')+' '+(c.nombre_comercial||'')).toLowerCase().includes(q)).slice(0,25):[];
+  const h=`<div class="uxb"><h3>⭐ Clientes</h3><input type="text" id="uxFq" placeholder="Buscar cliente por nombre o CUIT…" value="${esc(q)}" oninput="uxFavPanel(this.value)" autofocus style="margin-top:8px">${q?sec('Resultados',res)||'<div class="s" style="margin-top:10px">Sin resultados.</div>':sec('Favoritos',fav)+sec('Recientes',rec)||'<div class="s" style="margin-top:10px">Todavía no marcaste favoritos. Tocá la ☆ de cualquier cliente.</div>'}</div>`;
+  if(uxQ('uxFq')){const m=uxQ('uxOv').querySelector('.uxb');m.innerHTML=h.replace(/^<div class="uxb">|<\/div>$/g,'');const i=uxQ('uxFq');i.focus();i.setSelectionRange(q.length,q.length)}
+  else uxModal(h,{w:560});
+}
+/* ===== CALCULADORAS ===== */
+const uxNum=s=>{s=String(s==null?'':s).trim().replace(/[\s$]/g,'');if(!s)return NaN;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return parseFloat(s)};
+const uxFm=(n,d=2)=>Number.isFinite(n)?n.toLocaleString('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+const UXC={tab:'iva',v:{iva:{modo:'neto',al:'21',imp:''},int:{cap:'',tasa:'',d:'',h:'',tipo:'simple'},act:{imp:'',i0:'',i1:''},pct:{a:'',b:'',p:''},dias:{d:'',h:'',sum:'',n:'',fer:''}}};
+function uxCalc(){
+  if(uxQ('uxCalc')){uxQ('uxCalc').remove();return}
+  const p=document.createElement('div');p.id='uxCalc';document.body.appendChild(p);uxCalcPintar();
+}
+function uxCalcPintar(){
+  const p=uxQ('uxCalc');if(!p)return;const t=UXC.tab,V=UXC.v[t];
+  const tabs=[['iva','IVA'],['int','Intereses'],['act','Índice'],['pct','% variación'],['dias','Días']];
+  const inp=(k,l,ph,ty)=>`<label>${l}<input type="${ty||'text'}" value="${esc(V[k])}" placeholder="${ph||''}" oninput="UXC.v.${t}.${k}=this.value;uxCalcRes()" inputmode="${ty==='date'?'':'decimal'}"></label>`;
+  let f='';
+  if(t==='iva')f=`<label>Qué tenés<select onchange="UXC.v.iva.modo=this.value;uxCalcRes()"><option value="neto" ${V.modo==='neto'?'selected':''}>El neto (sumar IVA)</option><option value="total" ${V.modo==='total'?'selected':''}>El total (sacar IVA)</option></select></label><label>Alícuota<select onchange="UXC.v.iva.al=this.value;uxCalcRes()">${['21','10.5','27','5','2.5','0'].map(a=>`<option ${V.al===a?'selected':''} value="${a}">${a.replace('.',',')} %</option>`).join('')}</select></label>${inp('imp','Importe','0,00')}`;
+  else if(t==='int')f=`${inp('cap','Capital','0,00')}${inp('tasa','Tasa mensual %','ej. 3,5')}<div class="uxrow">${inp('d','Desde','','date')}${inp('h','Hasta','','date')}</div><label>Tipo<select onchange="UXC.v.int.tipo=this.value;uxCalcRes()"><option value="simple" ${V.tipo==='simple'?'selected':''}>Interés simple</option><option value="comp" ${V.tipo==='comp'?'selected':''}>Interés compuesto</option></select></label><div class="s">La tasa la ponés vos (ej. la vigente de ARCA). Proporcional por días sobre 30.</div>`;
+  else if(t==='act')f=`${inp('imp','Importe a actualizar','0,00')}${inp('i0','Índice inicial','')}${inp('i1','Índice final','')}`;
+  else if(t==='pct')f=`<div class="uxrow">${inp('a','Valor A (antes)','')}${inp('b','Valor B (después)','')}</div>${inp('p','O aplicar un % al valor A','ej. 17,24')}`;
+  else f=`<div class="uxrow">${inp('d','Desde','','date')}${inp('h','Hasta','','date')}</div><div class="uxrow">${inp('sum','Sumar a “Desde”','','date')}${inp('n','Días hábiles a sumar','ej. 10')}</div><label>Feriados extra (dd/mm/aaaa, uno por línea)<textarea oninput="UXC.v.dias.fer=this.value;uxCalcRes()" style="min-height:44px">${esc(V.fer)}</textarea></label><div class="s">Ya descuenta los feriados fijos nacionales. Los trasladables y puentes cargalos arriba.</div>`;
+  p.innerHTML=`<div class="uxcal-h"><b>🧮 Calculadoras</b><button onclick="uxCalc()" aria-label="Cerrar">✕</button></div><div class="uxtab">${tabs.map(([k,v])=>`<button class="g ${t===k?'on':''}" onclick="UXC.tab='${k}';uxCalcPintar()">${v}</button>`).join('')}</div><div class="uxcal-b">${f}<div id="uxCalcR"></div></div>`;
+  uxCalcRes();
+}
+function uxCopiar(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>uxToast('Copiado: '+t)).catch(()=>uxToast('No se pudo copiar.','warn'))}
+function uxFecha(s){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(Date.UTC(+m[1],+m[2]-1,+m[3])):null}
+const uxFe=d=>String(d.getUTCDate()).padStart(2,'0')+'/'+String(d.getUTCMonth()+1).padStart(2,'0')+'/'+d.getUTCFullYear();
+function uxFeriadoSet(txt){const s=new Set(['1-1','24-3','2-4','1-5','25-5','20-6','9-7','8-12','25-12']);String(txt||'').split(/\n/).forEach(l=>{const m=/(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(l);if(m)s.add(`${+m[1]}-${+m[2]}-${+m[3]}`)});return s}
+const uxEsFer=(d,S)=>S.has(`${d.getUTCDate()}-${d.getUTCMonth()+1}`)||S.has(`${d.getUTCDate()}-${d.getUTCMonth()+1}-${d.getUTCFullYear()}`);
+const uxHabil=(d,S)=>{const w=d.getUTCDay();return w!==0&&w!==6&&!uxEsFer(d,S)};
+function uxCalcRes(){
+  const e=uxQ('uxCalcR');if(!e)return;const t=UXC.tab,V=UXC.v[t];let L=[];
+  const R=(k,v,cp)=>L.push([k,v,cp]);
+  if(t==='iva'){const i=uxNum(V.imp),a=+V.al/100;if(Number.isFinite(i)){const neto=V.modo==='neto'?i:i/(1+a),iva=neto*a,tot=neto+iva;R('Neto',uxFm(neto),uxFm(neto));R('IVA '+V.al.replace('.',',')+' %',uxFm(iva),uxFm(iva));R('Total',uxFm(tot),uxFm(tot))}}
+  else if(t==='int'){const c=uxNum(V.cap),r=uxNum(V.tasa)/100,d0=uxFecha(V.d),d1=uxFecha(V.h);if(Number.isFinite(c)&&Number.isFinite(r)&&d0&&d1){const dias=Math.round((d1-d0)/864e5);if(dias<0)L=[['Revisá las fechas','"Hasta" es anterior a "Desde"']];else{const int=V.tipo==='simple'?c*r/30*dias:c*(Math.pow(1+r,dias/30)-1);R('Días',String(dias));R('Interés',uxFm(int),uxFm(int));R('Capital + interés',uxFm(c+int),uxFm(c+int))}}}
+  else if(t==='act'){const m=uxNum(V.imp),a=uxNum(V.i0),b=uxNum(V.i1);if([m,a,b].every(Number.isFinite)&&a>0){const k=b/a;R('Coeficiente',k.toFixed(6).replace('.',','));R('Importe actualizado',uxFm(m*k),uxFm(m*k));R('Diferencia',uxFm(m*k-m),uxFm(m*k-m))}}
+  else if(t==='pct'){const a=uxNum(V.a),b=uxNum(V.b),p=uxNum(V.p);if(Number.isFinite(a)&&Number.isFinite(b)&&a!==0){const v=(b/a-1)*100;R('Variación',uxFm(v)+' %',uxFm(v));R('Diferencia',uxFm(b-a),uxFm(b-a))}if(Number.isFinite(a)&&Number.isFinite(p)){R(`A + ${uxFm(p)} %`,uxFm(a*(1+p/100)),uxFm(a*(1+p/100)))}}
+  else{const S=uxFeriadoSet(V.fer),d0=uxFecha(V.d),d1=uxFecha(V.h);
+    if(d0&&d1){const a=d0<=d1?d0:d1,b=d0<=d1?d1:d0;let h=0;for(let x=new Date(a);x<=b;x=new Date(x.getTime()+864e5))if(uxHabil(x,S))h++;R('Días corridos',String(Math.round((b-a)/864e5)));R('Días hábiles (incluye ambos extremos)',String(h))}
+    const s0=uxFecha(V.sum),n=parseInt(V.n,10);if(s0&&Number.isFinite(n)&&n>0&&n<=2000){let x=new Date(s0),k=0;while(k<n){x=new Date(x.getTime()+864e5);if(uxHabil(x,S))k++}R(`+${n} días hábiles`,uxFe(x),uxFe(x))}}
+  e.innerHTML=L.length?`<table class="uxtbl" style="margin-top:8px">${L.map(([k,v,c])=>`<tr><td>${esc(k)}</td><td style="text-align:right"><b>${esc(v)}</b></td><td style="width:26px">${c?`<button class="uxcp" title="Copiar" onclick="uxCopiar('${esc(c)}')">⧉</button>`:''}</td></tr>`).join('')}</table>`:'<div class="s" style="margin-top:8px">Completá los datos para ver el resultado.</div>';
+}
+document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.altKey&&(e.key==='c'||e.key==='C')&&me){e.preventDefault();uxCalc()}});
+/* ===== PAPELERA ===== */
+const UXP={list:[],q:null};
+async function uxPapSnap(tabla,ids,resumen,client_id){
+  try{
+    const rows=[];for(let i=0;i<ids.length;i+=100){const {data,error}=await sb.from(tabla).select('*').in('id',ids.slice(i,i+100));if(error)throw error;rows.push(...(data||[]))}
+    if(!rows.length)return true;
+    const {error}=await sb.from('ux_papelera').insert({tabla,registros:rows,cantidad:rows.length,resumen,client_id:client_id||null,persona:uxKey()});
+    if(error)throw error;return true;
+  }catch(e){return confirm('No se pudo guardar una copia en la papelera ('+errTxt(e)+').\n\n¿Eliminar igual, sin posibilidad de recuperarlo?')}
+}
+const UXP_T={vouchers:'Comprobante(s) de compra',sales_invoices:'Factura(s) de venta',clients:'Cliente'};
+async function uxPapCargar(){const {data,error}=await sb.from('ux_papelera').select('id,tabla,cantidad,resumen,persona,borrado_at,expira_at,client_id').gt('expira_at',new Date().toISOString()).order('borrado_at',{ascending:false});if(error)throw error;UXP.list=data||[]}
+async function uxPapPurgar(){
+  try{
+    const {data}=await sb.from('ux_papelera').select('id,tabla,registros').lt('expira_at',new Date().toISOString()).limit(50);
+    for(const e of data||[]){const paths=(e.registros||[]).map(r=>e.tabla==='vouchers'?(r.raw&&r.raw.archivo_path):r.archivo_path).filter(Boolean);
+      if(paths.length)try{await sb.storage.from('clientes').remove(paths)}catch(x){}
+      await sb.from('ux_papelera').delete().eq('id',e.id)}
+  }catch(e){}
+}
+function uxPapHtml(){
+  const dias=x=>Math.max(0,Math.ceil((new Date(x)-Date.now())/864e5));
+  return `<div class="uxb"><h3>🗑 Papelera</h3><div class="s">Lo que se elimina se guarda 30 días y se puede restaurar. Pasado ese plazo se borra definitivamente.</div>
+  ${UXP.list.length?`<table class="uxtbl" style="margin-top:10px"><tr><th>Qué</th><th>Quién / cuándo</th><th>Vence en</th><th></th></tr>${UXP.list.map(x=>`<tr><td><b>${x.cantidad>1?x.cantidad+' ':''}${esc(UXP_T[x.tabla]||x.tabla)}</b><div class="s">${esc(x.resumen)}</div></td><td>${esc(x.persona||'—')}<div class="s">${new Date(x.borrado_at).toLocaleString('es-AR',{dateStyle:'short',timeStyle:'short'})}</div></td><td>${dias(x.expira_at)} d</td><td style="white-space:nowrap"><button class="b sm" onclick="uxPapRestaurar('${x.id}')">Restaurar</button> <button class="g sm" onclick="uxPapEliminar('${x.id}')">Eliminar</button></td></tr>`).join('')}</table>`:'<div class="s" style="margin-top:14px">La papelera está vacía.</div>'}</div>`;
+}
+async function uxPapelera(){
+  uxModal('<div class="uxb"><h3>🗑 Papelera</h3><div class="ux-sk" style="height:60px;margin-top:12px"></div></div>',{w:760,nofocus:true});
+  try{await uxPapPurgar();await uxPapCargar();const m=uxQ('uxOv');if(m)m.querySelector('.uxm').innerHTML='<button class="uxx" onclick="uxCerrar()">✕</button>'+uxPapHtml()}catch(e){uxToast('No se pudo abrir la papelera: '+errTxt(e),'err')}
+}
+async function uxPapRestaurar(id){
+  const t=uxToast('Restaurando…','proc');
+  try{
+    const {data:e,error}=await sb.from('ux_papelera').select('*').eq('id',id).single();if(error)throw error;
+    const rows=e.registros||[];
+    for(let i=0;i<rows.length;i+=100){const {error:er}=await sb.from(e.tabla).insert(rows.slice(i,i+100));if(er)throw er}
+    await sb.from('ux_papelera').delete().eq('id',id);
+    t.cerrar();uxToast('Restaurado: '+(e.resumen||UXP_T[e.tabla]));
+    if(e.tabla==='clients')try{await loadClients()}catch(x){}
+    await uxPapCargar();const m=uxQ('uxOv');if(m)m.querySelector('.uxm').innerHTML='<button class="uxx" onclick="uxCerrar()">✕</button>'+uxPapHtml();
+    if(ui.tab!=='inicio')show(ui.tab);
+  }catch(e){t.cerrar();const m=String((e&&e.message)||e);uxToast(/duplicate|unique/i.test(m)?'No se puede restaurar: ya existe un registro igual (¿se volvió a cargar?).':/foreign key/i.test(m)?'No se puede restaurar: falta el cliente o período al que pertenecía.':'No se pudo restaurar: '+errTxt(e),'err',{ms:8000})}
+}
+async function uxPapEliminar(id){
+  if(!confirm('¿Eliminar definitivamente? Ya no se va a poder recuperar.'))return;
+  try{
+    const {data:e}=await sb.from('ux_papelera').select('tabla,registros').eq('id',id).maybeSingle();
+    if(e){const paths=(e.registros||[]).map(r=>e.tabla==='vouchers'?(r.raw&&r.raw.archivo_path):r.archivo_path).filter(Boolean);if(paths.length)try{await sb.storage.from('clientes').remove(paths)}catch(x){}}
+    const {error}=await sb.from('ux_papelera').delete().eq('id',id);if(error)throw error;
+    await uxPapCargar();const m=uxQ('uxOv');if(m)m.querySelector('.uxm').innerHTML='<button class="uxx" onclick="uxCerrar()">✕</button>'+uxPapHtml();uxToast('Eliminado definitivamente.');
+  }catch(e){uxToast('No se pudo eliminar: '+errTxt(e),'err')}
+}
+/* ===== EXPORTACIÓN MASIVA (ZIP de Libros IVA) ===== */
+const UXE={per:null,tipo:'ambos',sel:new Set(),busy:false};
+function uxExpPanel(){
+  UXE.per=UXE.per||workPeriod();const C=(ui.clients||[]).filter(c=>c.active!==false);
+  if(!UXE.sel.size)C.forEach(c=>UXE.sel.add(c.id));
+  uxModal(`<div class="uxb"><h3>📦 Exportación masiva de Libros IVA</h3><div class="s">Genera un ZIP con un PDF por cliente y por libro, con el mismo formato que “Descargar Libro IVA”. Se arma en tu navegador.</div>
+  <div class="uxrow" style="margin-top:10px"><label>Período<input type="month" value="${UXE.per}" onchange="UXE.per=this.value"></label><label>Libros<select onchange="UXE.tipo=this.value"><option value="ambos" ${UXE.tipo==='ambos'?'selected':''}>Compras y ventas</option><option value="compras" ${UXE.tipo==='compras'?'selected':''}>Solo compras</option><option value="ventas" ${UXE.tipo==='ventas'?'selected':''}>Solo ventas</option></select></label></div>
+  <div class="uxrow" style="margin:10px 0 4px"><button class="g sm" onclick="UXE.sel=new Set((ui.clients||[]).filter(c=>c.active!==false).map(c=>c.id));uxExpPanel()">Todos</button><button class="g sm" onclick="UXE.sel=new Set();uxExpPanel()">Ninguno</button><button class="g sm" onclick="UXE.sel=new Set(uxFavs());uxExpPanel()">Solo favoritos</button></div>
+  <div style="max-height:260px;overflow:auto;border:1px solid var(--bd);border-radius:10px;padding:6px 10px">${C.map(c=>`<label style="margin:2px 0"><input type="checkbox" ${UXE.sel.has(c.id)?'checked':''} onchange="this.checked?UXE.sel.add('${c.id}'):UXE.sel.delete('${c.id}');uxExpCont()"> ${esc(c.razon_social)}</label>`).join('')}</div>
+  <div id="uxExpS" class="s" style="margin-top:10px">${UXE.sel.size} cliente(s) elegido(s).</div>
+  <div class="uxrow" style="margin-top:12px"><button class="b" id="uxExpB" onclick="uxExpGenerar()">Generar ZIP</button><button class="g" onclick="uxCerrar()">Cerrar</button></div></div>`,{w:640,nofocus:true,fijo:true});
+}
+const uxExpCont=()=>{const e=uxQ('uxExpS');if(e&&!UXE.busy)e.textContent=UXE.sel.size+' cliente(s) elegido(s).'};
+async function uxExpGenerar(){
+  if(UXE.busy)return;const ids=[...UXE.sel];if(!ids.length)return uxToast('Elegí al menos un cliente.','warn');
+  if(!/^\d{4}-\d{2}$/.test(UXE.per||''))return uxToast('Elegí el período.','warn');
+  UXE.busy=true;const b=uxQ('uxExpB'),st=uxQ('uxExpS');if(b)b.disabled=true;const msg=t=>{const e=uxQ('uxExpS');if(e)e.textContent=t};
+  try{
+    await ptLib('jszip');if(!window.jspdf||!window.jspdf.jsPDF)throw new Error('No se pudo cargar el generador de PDF (¿sin internet?).');
+    const z=new JSZip(),res=[];let n=0;const per=UXE.per;
+    for(const [i,id] of ids.entries()){
+      const c=uxCli(id);if(!c)continue;msg(`Procesando ${i+1} de ${ids.length}: ${c.razon_social}…`);
+      const {data:p}=await sb.from('client_periods').select('id').eq('client_id',id).eq('periodo',per+'-01').maybeSingle();
+      if(!p){res.push(`${c.razon_social}: sin datos en el período`);continue}
+      const nom=c.razon_social.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'_').slice(0,40);
+      for(const kind of ['compras','ventas']){
+        if(UXE.tipo!=='ambos'&&UXE.tipo!==kind)continue;
+        const rows=kind==='compras'?(await fetchAll((a,b2)=>sb.from('vouchers').select('*').eq('period_id',p.id).order('fecha').order('numero').range(a,b2))).filter(x=>x.proc_status!=='excluido'):await fetchAll((a,b2)=>sb.from('sales_invoices').select('*').eq('period_id',p.id).order('fecha').order('numero').range(a,b2));
+        if(!rows.length){res.push(`${c.razon_social}: sin ${kind} en el período`);continue}
+        const r=libroIvaPdf(kind,{c,per,rows});if(r){z.file(`${nom}/${r.name}`,r.blob);n++;res.push(`${c.razon_social}: Libro IVA ${kind} (${r.cant} comprobantes)`)}else res.push(`${c.razon_social}: no se pudo generar el libro de ${kind}`)
+      }
+    }
+    if(!n){msg('No había nada para exportar con esa selección.');uxToast('No hay libros para exportar en ese período.','warn')}
+    else{z.file('RESUMEN.txt',`Libros IVA ${per}\nGenerado el ${new Date().toLocaleString('es-AR')}\n\n`+res.join('\n'));msg('Comprimiendo…');
+      const blob=await z.generateAsync({type:'blob',compression:'DEFLATE'});bkDescargar(blob,`Libros-IVA-${per}.zip`);msg(`Listo: ${n} PDF en el ZIP.`);uxToast(`ZIP generado con ${n} libro(s).`)}
+  }catch(e){msg('Error: '+((e&&e.message)||e));uxToast('No se pudo exportar: '+errTxt(e),'err')}
+  UXE.busy=false;if(b)b.disabled=false;
+}
+/* envolver abrirFicha para registrar recientes */
+const UX_AF=abrirFicha;abrirFicha=async function(id,tab,per){uxRecordar(id);return UX_AF(id,tab,per)};
 
 /* ===== Arranque / login ===== */
 async function init(){
@@ -2185,12 +2357,13 @@ const ibFecha=iso=>{const m=String(iso||'').match(/^(\d{4})-(\d{2})-(\d{2})/);re
 async function ibAbrirPerUI(p){IB.sinCargar=true;draw();try{await ibAbrirPer(p,true)}catch(e){flash(errTxt(e),'err')}IB.sinCargar=false;draw()}
 
 /* ===== Libro IVA Compras / Ventas en PDF (formato del listado del sistema del estudio) ===== */
-function libroIvaPdf(kind){
-  const comp=kind==='compras',cid=comp?ui.cid:ui.vta.cid,per=comp?ui.periodo:ui.vta.periodo,c=ui.clients.find(x=>x.id===cid);
+function libroIvaPdf(kind,X){
+  const comp=kind==='compras',cid=comp?ui.cid:ui.vta.cid,per=X?X.per:comp?ui.periodo:ui.vta.periodo,c=X?X.c:ui.clients.find(x=>x.id===cid);
   if(!c){flash('Elegí un cliente.','err');return draw()}
-  if(!window.jspdf||!window.jspdf.jsPDF){flash('No se pudo cargar el generador de PDF (¿sin internet?).','err');return draw()}
-  const src=(comp?(ui.vs||[]).filter(x=>x.proc_status!=='excluido'&&!ui.cmpOut.has(x.id)):(ui.vta.rows||[]).filter(r=>!ui.vtaOut.has(r.id))).slice()
+  if(!window.jspdf||!window.jspdf.jsPDF){if(X)return null;flash('No se pudo cargar el generador de PDF (¿sin internet?).','err');return draw()}
+  const src=(X?X.rows:comp?(ui.vs||[]).filter(x=>x.proc_status!=='excluido'&&!ui.cmpOut.has(x.id)):(ui.vta.rows||[]).filter(r=>!ui.vtaOut.has(r.id))).slice()
     .sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha))||(a.punto_venta-b.punto_venta)||(a.numero-b.numero));
+  if(!src.length&&X)return null;
   if(!src.length){flash(`No hay comprobantes de ${comp?'compra':'venta'} marcados en este período.`,'err');return draw()}
   const r2=n=>Math.round((Number(n)+Number.EPSILON)*100)/100,ab=n=>Math.abs(Number(n)||0),f2=n=>Number(n).toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2}),fz=n=>Math.abs(n)<0.005?'':f2(n),
     fd=iso=>{const m=String(iso||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?`${m[3]}/${m[2]}/${m[1]}`:''};
@@ -2244,9 +2417,10 @@ function libroIvaPdf(kind){
     doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text('RESUMEN',W/2,30,{align:'center'});
     doc.autoTable({head:[['COMPROBANTE','ALICUOTA','NETO GRAVADO','NETO NO GRAVADO','PERCEP./RETEN.','MONTO IVA','TOTAL']],body:rb,startY:34,margin:{left:50,right:50,top:23},theme:'plain',styles:{fontSize:8,cellPadding:1.2},headStyles:{fontStyle:'bold',fillColor:[225,225,225]},columnStyles:{1:{halign:'right'},2:{halign:'right'},3:{halign:'right'},4:{halign:'right'},5:{halign:'right'},6:{halign:'right'}},didDrawPage:cab});
     const blob=doc.output('blob'),nom=c.razon_social.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'_').slice(0,40);
-    bkDescargar(blob,`Libro-IVA-${comp?'Compras':'Ventas'}-${nom}-${per}.pdf`);
+    const fname=`Libro-IVA-${comp?'Compras':'Ventas'}-${nom}-${per}.pdf`;if(X)return {blob,name:fname,cant:T.cant};
+    bkDescargar(blob,fname);
     flash(`Libro IVA ${comp?'Compras':'Ventas'} de ${m0}/${y0} descargado (${T.cant} comprobantes).`);
-  }catch(e){flash('No se pudo armar el PDF: '+(e.message||e),'err')}
+  }catch(e){if(X)return null;flash('No se pudo armar el PDF: '+(e.message||e),'err')}
   draw();
 }
 
@@ -2999,7 +3173,7 @@ function vInicioAnterior(){
   <div class="row" style="align-items:flex-start;gap:20px">
   <div style="flex:2;min-width:340px"><h3 style="margin-top:0">Clientes por atender (${lab})</h3>
   <div class="tw"><table><thead><tr><th>Cliente</th><th>Estado</th><th>Sin pasar</th><th>Faltan facturas</th><th>Declaraciones</th><th></th></tr></thead><tbody>
-  ${R.length?R.map(r=>`<tr ${r.state==='al_dia'?'style="opacity:.6"':''}><td><a href="#" style="color:var(--tx);font-weight:600;text-decoration:none" onclick="abrirFicha('${r.c.id}');return false">${esc(r.c.razon_social)}</a><span class="s">termina en ${r.c.cuit.slice(-1)}</span></td>
+  ${R.length?R.map(r=>`<tr ${r.state==='al_dia'?'style="opacity:.6"':''}><td>${uxStar(r.c.id)}<a href="#" style="color:var(--tx);font-weight:600;text-decoration:none" onclick="abrirFicha('${r.c.id}');return false">${esc(r.c.razon_social)}</a><span class="s">termina en ${r.c.cuit.slice(-1)}</span></td>
   <td><span class="tag" style="background:var(--${ST[r.state][1]});color:var(--${ST[r.state][1]}t)">${ST[r.state][0]}</span></td><td>${r.cur?r.pend:'-'}</td><td ${r.fal?'style="color:var(--redt);font-weight:600"':''}>${r.cur?r.fal:'-'}</td>
   <td>${declChips(r,wp)}</td>
   <td style="white-space:nowrap">${r.state==='exento'?`<button class="g" onclick="abrirFicha('${r.c.id}','present')">Presentaciones</button>`:r.state==='sin_importar'?`<button class="g" onclick="ui.cid='${r.c.id}';ui.periodo='${wp}';show('importar')">Importar</button>`:r.fal?`<button class="b" onclick="abrirFicha('${r.c.id}','pedir','${wp}')">Pedir facturas</button>`:`<button class="g" onclick="abrirComp('${r.c.id}','${wp}')">Abrir</button>`}</td></tr>`).join(''):'<tr><td colspan="6" style="color:var(--mut)">Todavía no hay clientes activos. Agregalos en "Clientes".</td></tr>'}</tbody></table></div></div>
@@ -3220,10 +3394,11 @@ async function compQuitar(ids){
   const vs=ui.vs.filter(v=>ids.includes(v.id));if(!vs.length){flash('No hay comprobantes para quitar.','err');return draw()}
   const det=vs.length===1?`el comprobante ${String(vs[0].punto_venta).padStart(5,'0')}-${String(vs[0].numero).padStart(8,'0')} de ${vs[0].emisor_nombre} (${money(Number(vs[0].importe_total))})`:`${vs.length} comprobantes`;
   if(!confirm(`¿Quitar ${det}?\n\nSe borra también su historial de estados y el registro de recepción. No se puede deshacer.${vs.some(v=>v.origen==='arca')?'\n\nAviso: si venía del Excel de ARCA y volvés a importarlo, va a aparecer de nuevo.':''}`))return;
+  if(!await uxPapSnap('vouchers',vs.map(v=>v.id),det,ui.cid))return;
   try{
     let borrados=0;const idsOk=new Set();
     for(let i=0;i<vs.length;i+=100){const {data,error}=await sb.from('vouchers').delete().in('id',vs.slice(i,i+100).map(v=>v.id)).select('id');if(error)throw error;borrados+=(data||[]).length;(data||[]).forEach(x=>idsOk.add(x.id))}
-    const fotos=vs.filter(v=>idsOk.has(v.id)&&v.raw&&v.raw.archivo_path).map(v=>v.raw.archivo_path);if(fotos.length)await sb.storage.from('clientes').remove(fotos);
+    /* las fotos se conservan mientras el comprobante esté en la papelera */
     ui.hist=null;await loadVouchers();
     flash(borrados===vs.length?`Se quitó ${borrados===1?'el comprobante':borrados+' comprobantes'}.`:`Solo se pudieron quitar ${borrados} de ${vs.length} comprobantes (revisá los permisos).`,borrados===vs.length?'ok':'err');
   }catch(x){flash(errTxt(x),'err')}
@@ -3599,7 +3774,7 @@ function vFicha(){
   const f=ui.ficha;if(!f)return'';const c=ui.clients.find(x=>x.id===f.id);if(!c)return'';
   const T=[['resumen','Resumen'],['present','Presentaciones'],['pedir','Pedir facturas'],['datos','Datos'],['contactos','Contactos'],['comprobantes','Comprobantes'],['docs','Documentos'],['informes','Informes tributarios'],['venc','Vencimientos'],['imports','Importaciones']],cls=f.fresh?'dr in':'dr';f.fresh=false;
   return `<div class="ov" onclick="cerrarFicha()"><aside class="${cls}" onclick="event.stopPropagation()" role="dialog" aria-label="Ficha de ${esc(c.razon_social)}">
-  <div class="drh"><div class="term big">${c.cuit.slice(-1)}<small>termina en</small></div><div style="flex:1;min-width:0"><h2>${esc(c.razon_social)}</h2><div style="color:var(--mut)">${c.nombre_comercial?esc(c.nombre_comercial)+'<br>':''}CUIT ${cuitF(c.cuit)}${c.active===false?' (inactivo)':''}</div></div><div class="row" style="gap:8px"><button class="b" onclick="abrirArca()">Entrar a ARCA</button><button class="g" onclick="cerrarFicha()">Cerrar</button></div></div>
+  <div class="drh"><div class="term big">${c.cuit.slice(-1)}<small>termina en</small></div><div style="flex:1;min-width:0"><h2>${uxStar(c.id)}${esc(c.razon_social)}</h2><div style="color:var(--mut)">${c.nombre_comercial?esc(c.nombre_comercial)+'<br>':''}CUIT ${cuitF(c.cuit)}${c.active===false?' (inactivo)':''}</div></div><div class="row" style="gap:8px"><button class="b" onclick="abrirArca()">Entrar a ARCA</button><button class="g" onclick="cerrarFicha()">Cerrar</button></div></div>
   <div class="tabs">${T.map(([k,t])=>`<button class="${f.tab===k?'on':''}" onclick="selTab('${k}')">${t}</button>`).join('')}</div>
   ${window._fm||''}<div>${f.loading?skel('Cargando la ficha…'):fTab(c,f)}</div></aside></div>`;
 }
@@ -3683,6 +3858,7 @@ async function toggleActivo(){
 async function delCliente(){
   const c=ui.clients.find(x=>x.id===ui.ficha.id);
   if(!confirm(`¿Eliminar definitivamente a "${c.razon_social}"? Esta acción no se puede deshacer.`))return;
+  if(!await uxPapSnap('clients',[c.id],c.razon_social,null))return;
   const {data,error}=await sb.from('clients').delete().eq('id',c.id).select('id');
   if(error)flash(errTxt(error),'err');else if(!data.length)flash('No tenés permiso para eliminar clientes.','err');
   else{ui.ficha=null;try{await loadCStats()}catch(e){}return reabrir('Cliente eliminado.'),void 0}
@@ -6012,7 +6188,7 @@ function iniCard(r,D,wp){
   const sue=D.sue?(D.sue.ok>=D.sue.n?tg('Recibos '+D.sue.ok+'/'+D.sue.n,'grn'):`<a href="#" onclick="irSueldos('${c.id}','${wp}');return false" class="tag" style="text-decoration:none;background:var(--amb);color:var(--ambt)">Recibos ${D.sue.ok}/${D.sue.n}</a>`):'';
   const ant=D.ant?(D.ant==='ok'?tg('Anticipo pagado','grn'):D.ant==='env'?`<a href="#" onclick="irAnticipos('${wp}');return false" class="tag" style="text-decoration:none;background:var(--blu);color:var(--blut)">VEP enviado</a>`:`<a href="#" onclick="irAnticipos('${wp}');return false" class="tag" style="text-decoration:none;background:var(--amb);color:var(--ambt)">Anticipo pendiente</a>`):'';
   const acc=r.state==='exento'?`<button class="g sm" onclick="abrirFicha('${c.id}','present')">Presentaciones</button>`:r.state==='sin_importar'?`<button class="g sm" onclick="ui.cid='${c.id}';ui.periodo='${wp}';show('importar')">Importar</button>`:r.fal>0?`<button class="b sm" onclick="abrirFicha('${c.id}','pedir','${wp}')">Pedir facturas</button>`:`<button class="g sm" onclick="abrirComp('${c.id}','${wp}')">Comprobantes</button>`;
-  return `<div class="card ini-c"><div class="ini-h"><a class="ini-n" onclick="abrirFicha('${c.id}')">${esc(c.razon_social)}</a>${est}</div>
+  return `<div class="card ini-c"><div class="ini-h"><span style="display:flex;align-items:center;min-width:0">${uxStar(c.id)}<a class="ini-n" onclick="abrirFicha('${c.id}')">${esc(c.razon_social)}</a></span>${est}</div>
   <div class="ini-r"><span style="font-variant-numeric:tabular-nums">${cuitF(c.cuit)}</span><button class="g sm" title="Copiar el CUIT" onclick="iniCopiar('${c.id}')">Copiar</button><button class="g sm" title="Abrir el ingreso a ARCA" onclick="iniArca()">ARCA</button></div>
   ${iva?`<div class="ini-r"><span class="ini-l">IVA aprox.</span><span>${iva}</span></div>`:''}
   <div class="ini-r"><span class="ini-l">Vence</span>${venc}</div>
@@ -8616,7 +8792,7 @@ async function ventasGuardarEdicion(e){
 }
 async function ventasQuitar(id){
   const x=ui.vta.rows.find(r=>r.id===id);if(!x||!confirm(`¿Quitar la factura ${nroF(x.punto_venta,x.numero)}?${x.archivo_path?'\nSe borra también el PDF guardado.':''}`))return;if(ui.vta.edit===id)ui.vta.edit=null;
-  if(x.archivo_path){const rr=await sb.storage.from('clientes').remove([x.archivo_path]);if(rr.error){flash(errTxt(rr.error),'err');return draw()}}
+  if(!await uxPapSnap('sales_invoices',[id],'la factura '+nroF(x.punto_venta,x.numero),ui.vta.cid))return draw();
   const {error}=await sb.from('sales_invoices').delete().eq('id',id);
   if(error)flash(errTxt(error),'err');else{try{await loadVentas();flash('Factura quitada.')}catch(e){flash(errTxt(e),'err')}}
   draw();
@@ -12258,7 +12434,7 @@ function clLista(){
 function clCardAnt(c){
   const st=ui.cstats[c.id]||{tot:0,fal:0};
   return `<div class="card cl ${c.active===false?'off':''}" tabindex="0" role="button" onclick="abrirFicha('${c.id}')" onkeydown="if(event.key==='Enter')abrirFicha('${c.id}')">
-    <div class="term">${c.cuit.slice(-1)}<small>termina en</small></div><h3>${esc(c.razon_social)}</h3><div class="s" style="font-size:13px">CUIT ${cuitF(c.cuit)}${c.active===false?' (inactivo)':''}</div>
+    <div class="term">${c.cuit.slice(-1)}<small>termina en</small></div><h3>${uxStar(c.id)}${esc(c.razon_social)}</h3><div class="s" style="font-size:13px">CUIT ${cuitF(c.cuit)}${c.active===false?' (inactivo)':''}</div>
     <div class="chips">${esExento(c)?'<span class="chip">IVA exento</span>':''}${(c.impuestos||[]).map(k=>`<span class="chip">${CL_SH[k]||esc(k)}</span>`).join('')}</div>
     <div class="clf"><span>${st.tot} comprobantes</span><span class="${st.fal?'bad':''}">${st.fal} sin factura</span></div></div>`;
 }
