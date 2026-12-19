@@ -363,7 +363,73 @@ nav .navsep{margin:14px 6px 6px;font-size:10.5px;letter-spacing:.09em;text-trans
 .tw td.r,.tw th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
-</head>
+<style id="uxcss">/* ===== THEILER EXPERIENCE UPDATE ===== */
+#uxToasts{position:fixed;top:14px;right:14px;z-index:9800;display:flex;flex-direction:column;gap:8px;pointer-events:none;max-width:min(380px,calc(100vw - 28px))}
+.uxt{pointer-events:auto;display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:14px;background:rgba(14,22,48,.96);color:#fff;border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:14px;animation:uxIn .22s ease both}
+.uxt.out{animation:uxOut .18s ease both}
+.uxt i{font-style:normal;font-size:16px}.uxt.ok{border-left:4px solid #2dd4bf}.uxt.err{border-left:4px solid #f87171}.uxt.warn{border-left:4px solid #fbbf24}.uxt.info{border-left:4px solid #60a5fa}.uxt.proc{border-left:4px solid #a78bfa}.uxt.undo{border-left:4px solid #2dd4bf}
+.uxt button{margin:0 0 0 auto;width:auto;padding:4px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#ffd45a;cursor:pointer;font-weight:700}
+.uxspin{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;animation:uxRot .8s linear infinite}
+@keyframes uxIn{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes uxOut{to{opacity:0;transform:translateX(16px)}}
+@keyframes uxRot{to{transform:rotate(360deg)}}
+@keyframes uxPop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes uxFade{from{opacity:0}to{opacity:1}}
+@keyframes uxSk{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@keyframes uxTw{0%,100%{opacity:1}50%{opacity:.35}}
+.ux-sk{border-radius:10px;min-height:14px;background:linear-gradient(90deg,rgba(255,255,255,.06) 25%,rgba(255,255,255,.16) 50%,rgba(255,255,255,.06) 75%);background-size:200% 100%;animation:uxSk 1.3s linear infinite}
+button:not(:disabled){transition:transform .12s ease,filter .15s ease,background .15s ease}
+button:not(:disabled):active{transform:scale(.97)}
+.card{transition:box-shadow .2s ease,transform .2s ease}
+#uxOv{position:fixed;inset:0;z-index:9600;background:rgba(3,8,22,.66);backdrop-filter:blur(4px);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:5vh 14px;animation:uxFade .18s ease both}
+.uxm{width:100%;max-width:640px;background:var(--bg,#0b1330);color:var(--tx,#e8eeff);border:1px solid var(--bd,rgba(255,255,255,.13));border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.55);animation:uxPop .25s ease both;position:relative;overflow:hidden}
+html[data-theme=light] .uxm{background:#fff}
+.uxm .uxx{position:absolute;top:10px;right:12px;width:auto;margin:0;background:transparent;border:0;color:inherit;font-size:20px;cursor:pointer;opacity:.7;z-index:2}
+.uxm .uxb{padding:22px 24px 24px}.uxm h3{margin:0 0 4px}
+.uxm label{display:block;margin:10px 0 0;font-size:13px}.uxm input[type=text],.uxm input[type=date],.uxm input[type=number],.uxm select,.uxm textarea{width:100%;margin-top:4px}
+.uxm textarea{min-height:70px}
+.uxrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.uxrow>*{flex:1;min-width:90px}
+.uxnv-h{padding:30px 24px 20px;background:linear-gradient(135deg,#0f766e,#1d4ed8 70%,#6d28d9);color:#fff}
+.uxnv-h .ic{font-size:38px;display:block;margin-bottom:6px}.uxnv-h h2{margin:6px 0 0;font:700 24px/1.15 "Bricolage Grotesque",system-ui,sans-serif;color:#fff}
+.uxchip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700;background:rgba(255,255,255,.18);margin-right:6px}
+.uxnv-h .uxchip{background:rgba(255,255,255,.22)}
+.uxnv-l{margin:12px 0 0;padding:0;list-style:none}.uxnv-l li{padding:3px 0 3px 22px;position:relative;font-size:14px}.uxnv-l li:before{content:"✔";position:absolute;left:0;color:#2dd4bf}
+.uxnv-l.m li:before{content:"↑";color:#60a5fa}.uxnv-l.c li:before{content:"🛠";font-size:11px}
+.uxnv-t{display:block;font-weight:700;margin-top:14px;font-size:13px;opacity:.8}
+.uxnv-img{width:100%;max-height:220px;object-fit:cover;display:block}
+.uxtl{border-left:2px solid var(--bd,rgba(255,255,255,.2));margin:14px 0 0 10px;padding-left:18px}
+.uxtl .it{position:relative;margin-bottom:18px}.uxtl .it:before{content:"";position:absolute;left:-25px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--pri,#2dd4bf)}
+.uxtl .it.nw:before{box-shadow:0 0 0 4px rgba(45,212,191,.25)}
+.uxfil{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}.uxfil button{width:auto;margin:0;padding:4px 11px;border-radius:99px;font-size:12px}.uxfil button.on{background:var(--pri,#2dd4bf);color:var(--prit,#031c19)}
+.uxdot{display:inline-block;min-width:8px;height:8px;border-radius:50%;background:#f87171;margin-left:6px;vertical-align:middle}
+.uxnavb{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.uxnavb button{margin:0!important;flex:1;white-space:nowrap}
+.uxbd{margin-top:8px;font-size:12px;color:#ffd45a}
+.uxcard{border-radius:18px;padding:16px 18px;margin:0 0 14px;background:linear-gradient(135deg,rgba(236,72,153,.16),rgba(251,191,36,.12));border:1px solid rgba(251,191,36,.35);animation:uxPop .3s ease both}
+.uxcard h4{margin:0 0 8px;font-size:15px}.uxcard .li{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:5px 0}.uxcard .li .n{flex:1;min-width:120px}
+.uxcard.mini{background:var(--card);border-color:var(--bd)}
+.uxav{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--pri,#2dd4bf);color:var(--prit,#031c19);font-weight:800}
+.uxem{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.uxem button{width:auto;margin:0;font-size:20px;padding:4px 8px}.uxem button.on{outline:2px solid var(--pri,#2dd4bf)}
+#uxConf{position:fixed;inset:0;z-index:9700;pointer-events:none}
+.uxtab{display:flex;gap:6px;margin-top:10px}.uxtab button{margin:0;width:auto;flex:1}.uxtab button.on{background:var(--pri,#2dd4bf);color:var(--prit,#031c19)}
+.uxtbl{width:100%;border-collapse:collapse;font-size:13px}.uxtbl td,.uxtbl th{padding:5px 6px;border-bottom:1px solid var(--bd,rgba(255,255,255,.12));text-align:left}
+/* temporadas */
+#uxSnow{position:fixed;inset:0;z-index:30;pointer-events:none}
+#uxLuces{position:fixed;top:0;left:0;right:0;height:18px;z-index:31;pointer-events:none;display:flex;justify-content:space-around;overflow:hidden}
+#uxLuces:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:rgba(0,0,0,.35)}
+#uxLuces span{width:9px;height:12px;margin-top:3px;border-radius:50% 50% 55% 55%;box-shadow:0 0 8px currentColor;background:currentColor;animation:uxTw 2.4s ease-in-out infinite}
+.th-navidad.tho-logo nav .brandn .logo{position:relative;overflow:visible}
+.th-navidad.tho-logo nav .brandn .logo:after{content:"";position:absolute;top:-9px;left:-4px;width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-bottom:18px solid #dc2626;transform:rotate(-18deg);filter:drop-shadow(0 1px 0 #fff)}
+.th-navidad.tho-menu nav .brandn h1:after{content:" 🎄"}
+.th-navidad.tho-menu nav button.on,.th-navidad.tho-menu nav .on{box-shadow:inset 3px 0 0 #dc2626,inset -3px 0 0 #16a34a}
+.th-navidad.tho-dashboard .hello{box-shadow:inset 0 3px 0 #dc2626,inset 0 -3px 0 #16a34a}
+.th-navidad.tho-login .lg-brand:after{content:"🎄 ✨ 🎁 ✨ 🎄";display:block;margin-top:18px;font-size:22px;letter-spacing:6px;opacity:.9}
+.th-navidad.thi-minimalista #uxLuces span:nth-child(even){display:none}
+.uxfest{border-radius:16px;padding:12px 16px;margin:0 0 14px;background:linear-gradient(135deg,rgba(220,38,38,.2),rgba(22,163,74,.2));border:1px solid rgba(255,255,255,.2);font-weight:600}
+.ux-noanim *,.ux-noanim *:before,.ux-noanim *:after{animation:none!important;transition:none!important}
+.ux-noanim .ux-sk{background:rgba(255,255,255,.1)}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+@media print{#uxSnow,#uxLuces,#uxToasts,#uxConf,.uxfest,.uxdeco{display:none!important}.th-navidad nav .brandn h1:after,.th-navidad nav .brandn .logo:after,.th-navidad .lg-brand:after{content:none!important}.th-navidad .hello{box-shadow:none!important}}
+</style></head>
 <body>
 <div class="bgfx" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="app">
@@ -456,7 +522,7 @@ function planImport(parsed,meta,existing,ctx){
 
 
 /* ===== Supabase ===== */
-const APP_VERSION='16/12/2026, lector que asigna facturas al cliente, menú agrupado, Libro IVA en PDF, biblioteca manual, Libro IVA Ventas: une comprobantes con varias alícuotas, biblioteca de facturas de clientes, resumen de la mañana, vinculación automática de facturas del portal y documentos para clientes, nuevo diseño del sistema y quién está conectado, lectura automática de envíos del portal, logo animado de carga y detalles de diseño, portal de clientes (bandeja de facturas enviadas y accesos), tickets de la cooperativa que ya no se duplican con Mis Comprobantes, elegir qué comprobantes importar del Excel de ARCA, asientos al cargar comprobantes (cartel con Gastos Varios por defecto), animaciones de carga y de hover en las cajas de clientes, más fluidez, fondo de ondas y animaciones en botones y pestañas, cuadro flotante (hora, clima y vencimientos), tema claro con modo oscuro, textura de fondo, números que cuentan, edición de cualquier asiento y filtros de asientos, rediseño visual (liquid glass sutil, animaciones, íconos), pestaña Contabilidad (asientos de resúmenes bancarios y sueldos, conciliación, bloqueo de ejercicio cerrado, plantillas de asientos, asiento manual, cierre y apertura de ejercicio, libros IVA compras y ventas, plan base, asientos de compras y ventas, generación masiva, libro diario, mayor, balances, estados contables, ejercicios), facturas sueltas: archivos sin extensión y alícuotas de IVA discriminadas por separado, recibos de sueldo electrónicos de ARCA (servicio doméstico) en el lector de Sueldos, boletas de sindicatos, lector de recibos mejorado y anticipos de Ganancias por arrastre y tickets de la cooperativa, bandeja de archivos, buscador global y control de comprobantes';
+const APP_VERSION='19/12/2026, Theiler Experience Update (novedades, cumpleaños, modo navideño, perfil y preferencias), lector que asigna facturas al cliente, menú agrupado, Libro IVA en PDF, biblioteca manual, Libro IVA Ventas: une comprobantes con varias alícuotas, biblioteca de facturas de clientes, resumen de la mañana, vinculación automática de facturas del portal y documentos para clientes, nuevo diseño del sistema y quién está conectado, lectura automática de envíos del portal, logo animado de carga y detalles de diseño, portal de clientes (bandeja de facturas enviadas y accesos), tickets de la cooperativa que ya no se duplican con Mis Comprobantes, elegir qué comprobantes importar del Excel de ARCA, asientos al cargar comprobantes (cartel con Gastos Varios por defecto), animaciones de carga y de hover en las cajas de clientes, más fluidez, fondo de ondas y animaciones en botones y pestañas, cuadro flotante (hora, clima y vencimientos), tema claro con modo oscuro, textura de fondo, números que cuentan, edición de cualquier asiento y filtros de asientos, rediseño visual (liquid glass sutil, animaciones, íconos), pestaña Contabilidad (asientos de resúmenes bancarios y sueldos, conciliación, bloqueo de ejercicio cerrado, plantillas de asientos, asiento manual, cierre y apertura de ejercicio, libros IVA compras y ventas, plan base, asientos de compras y ventas, generación masiva, libro diario, mayor, balances, estados contables, ejercicios), facturas sueltas: archivos sin extensión y alícuotas de IVA discriminadas por separado, recibos de sueldo electrónicos de ARCA (servicio doméstico) en el lector de Sueldos, boletas de sindicatos, lector de recibos mejorado y anticipos de Ganancias por arrastre y tickets de la cooperativa, bandeja de archivos, buscador global y control de comprobantes';
 const SUPABASE_URL='https://tugdqcoxcpsiynlvnqdu.supabase.co';
 const SUPABASE_KEY='sb_publishable_2-96VeZrsNNftRXkzA1l_A_YG7ThJrL'; // clave pública: los permisos los da la base (RLS)
 const sb=(typeof supabase!=='undefined')?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
@@ -469,13 +535,393 @@ const errTxt=e=>{const m=(e&&e.message)||String(e);return /Invalid login/i.test(
 async function fetchAll(make){const out=[];for(let from=0;;from+=1000){const {data,error}=await make(from,from+999);if(error)throw error;out.push(...data);if(data.length<1000)break}return out}
 const tipoTxt=v=>String((v.raw&&(v.raw['Tipo']||v.raw['Tipo de Comprobante']))||v.tipo_cmp);
 
+/* ===== THEILER EXPERIENCE UPDATE (Etapas 1-3) ===== */
+const UX={row:null,prefs:{anim:true,reduce:false,deco:true},nov:[],lect:new Set(),cumples:[],felics:[],tema:null,temaT:null,cumT:null,admLoad:0,adm:{nov:[],lect:[],cum:[],edit:null,tab:'nov'},vis:false,preview:null};
+const UX_CATS={funcionalidad:'Funcionalidad',visual:'Visual',optimizacion:'Optimización',correccion:'Corrección',seguridad:'Seguridad',anuncio:'Anuncio'};
+const UX_TEMAS={navidad:{key:'tema:navidad',nombre:'Navidad y Año Nuevo',emoji:'🎄',cls:'th-navidad',def:{modo:'off',inicio:'',fin:'',intensidad:'minimalista',op:{nieve:true,luces:true,logo:true,menu:true,login:true,mensaje:true,dashboard:true}}}};
+const uxQ=id=>document.getElementById(id);
+const uxKey=()=>PR.yo||String((prof&&prof.full_name)||'Estudio').split(' ')[0];
+function uxHoy(){
+  const p=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Argentina/Buenos_Aires',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()),g=t=>p.find(x=>x.type===t).value;
+  return {y:+g('year'),m:+g('month'),d:+g('day'),iso:g('year')+'-'+g('month')+'-'+g('day')};
+}
+const uxEsBisiesto=y=>(y%4===0&&y%100!==0)||y%400===0;
+function uxEsHoyCumple(dia,mes){const h=uxHoy();if(dia===29&&mes===2&&!uxEsBisiesto(h.y))return h.m===2&&h.d===28;return h.d===dia&&h.m===mes}
+function uxDiasPara(dia,mes){
+  const h=uxHoy(),base=Date.UTC(h.y,h.m-1,h.d);let y=h.y;
+  const f=yy=>Date.UTC(yy,mes-1,(dia===29&&mes===2&&!uxEsBisiesto(yy))?28:dia);
+  let t=f(y);if(t<base)t=f(y+1);return Math.round((t-base)/864e5);
+}
+/* ---- Toast ---- */
+function uxToast(t,k='ok',o={}){
+  let c=uxQ('uxToasts');if(!c){c=document.createElement('div');c.id='uxToasts';c.setAttribute('aria-live','polite');document.body.appendChild(c)}
+  const el=document.createElement('div');el.className='uxt '+k;
+  const ic={ok:'✔',err:'✖',warn:'⚠',info:'ℹ',undo:'↩'}[k];
+  el.innerHTML=(k==='proc'?'<span class="uxspin"></span>':`<i>${ic||''}</i>`)+`<span>${esc(t)}</span>`+(k==='undo'&&o.undo?'<button>Deshacer</button>':'');
+  const cerrar=()=>{if(!el.parentNode)return;el.classList.add('out');setTimeout(()=>el.remove(),190)};
+  if(k==='undo'&&o.undo)el.querySelector('button').onclick=()=>{try{o.undo()}catch(e){}cerrar()};
+  c.appendChild(el);while(c.children.length>4)c.firstChild.remove();
+  if(k!=='proc')setTimeout(cerrar,o.ms||(k==='err'?6500:k==='undo'?7000:3800));
+  el.cerrar=cerrar;return el;
+}
+/* ---- Modal ---- */
+function uxModal(html,o={}){
+  uxCerrar();
+  const ov=document.createElement('div');ov.id='uxOv';
+  ov.innerHTML=`<div class="uxm" role="dialog" aria-modal="true" style="${o.w?'max-width:'+o.w+'px':''}"><button class="uxx" aria-label="Cerrar" onclick="uxCerrar()">✕</button>${html}</div>`;
+  ov.onmousedown=e=>{if(e.target===ov&&!o.fijo)uxCerrar()};
+  document.body.appendChild(ov);document.body.style.overflow='hidden';UX.onClose=o.onClose||null;
+  const f=ov.querySelector('[autofocus],input,textarea,select,button.b');if(f&&!o.nofocus)try{f.focus()}catch(e){}
+  return ov;
+}
+function uxCerrar(){
+  const ov=uxQ('uxOv');if(!ov)return;ov.remove();document.body.style.overflow=ui&&ui.ficha?'hidden':'';
+  const f=UX.onClose;UX.onClose=null;if(f)try{f()}catch(e){}
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&uxQ('uxOv')&&!e.defaultPrevented)uxCerrar()});
+/* ---- Confeti ---- */
+function uxConfeti(ms=4200){
+  if(document.body.classList.contains('ux-noanim'))return;
+  const c=document.createElement('canvas');c.id='uxConf';document.body.appendChild(c);
+  const x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+  const col=['#f472b6','#fbbf24','#2dd4bf','#60a5fa','#a78bfa','#f87171'];
+  const P=Array.from({length:130},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.6,r:4+Math.random()*5,c:col[Math.random()*6|0],v:2+Math.random()*3.5,a:Math.random()*6,s:(Math.random()-.5)*.2}));
+  const t0=performance.now();
+  (function f(t){
+    x.clearRect(0,0,c.width,c.height);
+    P.forEach(p=>{p.y+=p.v;p.a+=p.s;p.x+=Math.sin(p.a)*1.2;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.6);x.restore()});
+    if(t-t0<ms&&uxQ('uxConf'))requestAnimationFrame(f);else c.remove();
+  })(t0);
+}
+/* ---- Preferencias (persistencia real en Supabase) ---- */
+function uxAplicarPrefs(){
+  const p=UX.prefs,rm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+  document.body.classList.toggle('ux-noanim',p.anim===false||p.reduce===true||rm);
+  uxTemaRender();
+}
+async function uxCargarPrefs(){
+  const {data}=await sb.from('ux_prefs').select('*').eq('user_id',me.id).eq('persona',uxKey()).maybeSingle();
+  UX.row=data||null;UX.prefs=Object.assign({anim:true,reduce:false,deco:true},(data&&data.prefs)||{});
+}
+async function uxGuardar(patchPrefs,bd){
+  const prefs=Object.assign({},UX.prefs,patchPrefs||{});
+  const r=Object.assign({user_id:me.id,persona:uxKey(),prefs,updated_at:new Date().toISOString()},bd||{});
+  if(!bd&&UX.row){['bd_dia','bd_mes','bd_anio','bd_visible','bd_felic'].forEach(k=>r[k]=UX.row[k])}
+  const {data,error}=await sb.from('ux_prefs').upsert(r,{onConflict:'user_id,persona'}).select().maybeSingle();
+  if(error)throw error;UX.row=data||r;UX.prefs=prefs;return data;
+}
+/* ---- Arranque / cierre ---- */
+async function uxIniciar(){
+  if(!me||!prof)return;
+  try{await uxCargarPrefs()}catch(e){}
+  uxAplicarPrefs();
+  await Promise.all([uxTemaCargar(),uxNovCargar(),uxCumCargar()].map(p=>p.catch(()=>0)));
+  clearInterval(UX.temaT);UX.temaT=setInterval(uxTemaCargar,60000);
+  clearInterval(UX.cumT);UX.cumT=setInterval(()=>{uxCumCargar().then(uxPintarInicio);uxNovCargar().then(uxPintarNav)},300000);
+  if(!UX.vis){UX.vis=true;document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me){uxTemaCargar();uxCumCargar().then(uxPintarInicio)}})}
+  uxPintarNav();uxPintarInicio();
+  setTimeout(uxAvisosAlEntrar,700);
+}
+function uxDetener(){
+  clearInterval(UX.temaT);clearInterval(UX.cumT);UX.row=null;UX.prefs={anim:true,reduce:false,deco:true};UX.nov=[];UX.lect=new Set();UX.cumples=[];UX.felics=[];UX.tema=null;
+  uxCerrar();document.body.classList.remove('ux-noanim');uxTemaQuitar();
+}
+function uxAvisosAlEntrar(){
+  if(!me||uxQ('uxOv'))return;
+  const h=uxHoy();
+  const r=UX.row,esCum=r&&r.bd_dia&&r.bd_mes&&uxEsHoyCumple(r.bd_dia,r.bd_mes);
+  if(esCum&&UX.prefs.cumple_vista!==h.iso){
+    uxGuardar({cumple_vista:h.iso}).catch(()=>{});
+    return uxCumpleModal();
+  }
+  const k='ux_nov_sesion';let ya=false;try{ya=sessionStorage.getItem(k)}catch(e){}
+  if(ya)return;
+  const n=UX.nov.filter(x=>x.importante&&x.auto_mostrar&&!UX.lect.has(x.id)).sort((a,b)=>(b.publicada_at||'').localeCompare(a.publicada_at||''))[0];
+  if(n){try{sessionStorage.setItem(k,'1')}catch(e){}uxNovPremium(n,false)}
+}
+/* ===== NOVEDADES ===== */
+async function uxNovCargar(){
+  const [a,b]=await Promise.all([
+    sb.from('ux_novedades').select('*').eq('estado','publicada').order('publicada_at',{ascending:false}),
+    sb.from('ux_novedades_lecturas').select('novedad_id').eq('user_id',me.id).eq('persona',uxKey())]);
+  if(a.error)throw a.error;UX.nov=a.data||[];UX.lect=new Set((b.data||[]).map(x=>x.novedad_id));
+}
+const uxNoLeidas=()=>UX.nov.filter(n=>!UX.lect.has(n.id)).length;
+async function uxMarcarLeidas(ids){
+  const nuevos=ids.filter(i=>!UX.lect.has(i));if(!nuevos.length)return;
+  nuevos.forEach(i=>UX.lect.add(i));uxPintarNav();
+  try{await sb.from('ux_novedades_lecturas').upsert(nuevos.map(i=>({novedad_id:i,user_id:me.id,persona:uxKey()})),{onConflict:'novedad_id,user_id,persona',ignoreDuplicates:true})}catch(e){}
+}
+function uxLista(t,c,arr){return Array.isArray(arr)&&arr.length?`<span class="uxnv-t">${t}</span><ul class="uxnv-l ${c}">${arr.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+const uxImg=u=>/^https:\/\//i.test(u||'')?`<img class="uxnv-img" src="${esc(u)}" alt="" loading="lazy">`:'';
+function uxFechaTxt(d){if(!d)return '';const [y,m,dd]=String(d).slice(0,10).split('-');return `${dd}/${m}/${y}`}
+function uxNovPremium(n,prev){
+  const html=`${uxImg(n.imagen_url)}<div class="uxnv-h"><span class="ic">${esc(n.icono||'✨')}</span><span class="uxchip">${esc(UX_CATS[n.categoria]||'Novedad')}</span>${n.version?`<span class="uxchip">v${esc(n.version)}</span>`:''}<h2>${esc(n.titulo||'Novedad')}</h2></div>
+  <div class="uxb">${n.descripcion?`<p style="margin:0;white-space:pre-line">${esc(n.descripcion)}</p>`:''}${uxLista('Nuevo','',n.nuevas)}${uxLista('Mejoras','m',n.mejoras)}${uxLista('Correcciones','c',n.correcciones)}
+  <div class="uxrow" style="margin-top:18px">${prev?`<button class="b" onclick="uxCerrar()">Cerrar vista previa</button>`:`<button class="b" onclick="uxNovEntendido('${n.id}')">Entendido</button><button class="g" onclick="uxNovHistorial()">Ver historial</button>`}</div></div>`;
+  uxModal(html,{w:560,onClose:prev?null:()=>uxMarcarLeidas([n.id]),nofocus:true});
+}
+function uxNovEntendido(id){uxMarcarLeidas([id]);uxCerrar()}
+function uxNovHistorial(cat){
+  uxCerrar();UX.fil=cat||UX.fil||'';
+  const L=UX.nov.filter(n=>!UX.fil||n.categoria===UX.fil);
+  const html=`<div class="uxb"><h3>📣 Novedades del sistema</h3><div class="s">Todo lo que fuimos sumando y mejorando en el estudio.</div>
+  <div class="uxfil"><button class="g ${UX.fil?'':'on'}" onclick="uxNovHistorial('')">Todas</button>${Object.entries(UX_CATS).map(([k,v])=>`<button class="g ${UX.fil===k?'on':''}" onclick="uxNovHistorial('${k}')">${v}</button>`).join('')}</div>
+  <div class="uxtl">${L.length?L.map(n=>`<div class="it ${UX.lect.has(n.id)?'':'nw'}"><div><span class="uxchip" style="background:rgba(125,140,190,.25)">${esc(UX_CATS[n.categoria]||'')}</span>${n.version?`<span class="uxchip" style="background:rgba(125,140,190,.25)">v${esc(n.version)}</span>`:''}<span class="s">${uxFechaTxt(n.fecha)}</span></div>
+  <b>${esc(n.icono||'')} ${esc(n.titulo)}</b>${n.descripcion?`<div class="s" style="white-space:pre-line">${esc(n.descripcion)}</div>`:''}${uxLista('Nuevo','',n.nuevas)}${uxLista('Mejoras','m',n.mejoras)}${uxLista('Correcciones','c',n.correcciones)}${uxImg(n.imagen_url)}</div>`).join(''):'<div class="s">Todavía no hay novedades publicadas.</div>'}</div></div>`;
+  uxModal(html,{nofocus:true,onClose:()=>uxMarcarLeidas(UX.nov.map(n=>n.id))});
+}
+/* ===== CUMPLEAÑOS ===== */
+const UX_PRESETS=['¡Feliz cumpleaños! Que tengas un día increíble 🎉','¡Que cumplas muchos más! Gracias por todo tu laburo 💪','¡Feliz cumple! Que se te cumpla todo lo que deseás 🎂','¡Un abrazo enorme en tu día! 🥳'];
+const UX_EMOJIS=['🎂','🎉','🥳','🎁','🎈','🍰','🥂','💐','⭐','❤️'];
+async function uxCumCargar(){
+  const h=uxHoy(),desde=new Date(Date.now()-35*864e5).toISOString().slice(0,10);
+  const [a,b]=await Promise.all([sb.rpc('ux_cumples'),sb.from('ux_felicitaciones').select('*').gte('fecha',desde).order('created_at',{ascending:false})]);
+  if(!a.error)UX.cumples=a.data||[];if(!b.error)UX.felics=b.data||[];
+}
+const uxYaFelicite=p=>UX.felics.some(f=>f.de_persona===uxKey()&&f.para_persona===p&&f.fecha===uxHoy().iso);
+function uxMisFelics(){return UX.felics.filter(f=>f.para_persona===uxKey())}
+function uxInicioHtml(){
+  if(!me||!prof)return '';
+  const h=uxHoy(),yo=uxKey(),otros=UX.cumples.filter(c=>c.persona!==yo);
+  const hoy=otros.filter(c=>uxEsHoyCumple(c.dia,c.mes)),prox=otros.filter(c=>!uxEsHoyCumple(c.dia,c.mes)).map(c=>({c,d:uxDiasPara(c.dia,c.mes)})).filter(x=>x.d<=45).sort((a,b)=>a.d-b.d).slice(0,4);
+  const rec=uxMisFelics().filter(f=>f.fecha>=new Date(Date.now()-7*864e5).toISOString().slice(0,10));
+  const sinLeer=rec.filter(f=>!f.leida).length;
+  let o='';
+  if(document.body.classList.contains('tho-mensaje')&&document.body.classList.contains('th-navidad'))o+=`<div class="uxfest uxdeco">🎄 ¡Felices fiestas de parte de todo el equipo de Estudio Theiler!</div>`;
+  if(hoy.length)o+=`<div class="uxcard"><h4>🎂 Hoy cumple${hoy.length>1?'n':''} años</h4>${hoy.map(c=>`<div class="li"><span class="uxav">${esc(c.persona[0])}</span><span class="n"><b>${esc(c.persona)}</b></span>${c.felic===false?'<span class="s">No recibe felicitaciones</span>':uxYaFelicite(c.persona)?'<span class="s">✔ Ya lo felicitaste</span>':`<button class="b sm" onclick="uxFelicitar('${esc(c.persona)}')">🎁 Enviar felicitación</button>`}</div>`).join('')}</div>`;
+  if(uxEsHoyCumple((UX.row||{}).bd_dia||0,(UX.row||{}).bd_mes||0)&&UX.row&&UX.row.bd_dia)o+=`<div class="uxcard"><h4>🎉 ¡Feliz cumpleaños, ${esc(yo)}!</h4><button class="g sm" onclick="uxCumpleModal()">Ver mis felicitaciones</button></div>`;
+  if(rec.length&&!uxEsHoyCumple((UX.row||{}).bd_dia||0,(UX.row||{}).bd_mes||0))o+=`<div class="uxcard mini"><h4>💌 Felicitaciones recibidas${sinLeer?` <span class="tag">${sinLeer}</span>`:''}</h4>${rec.slice(0,3).map(f=>`<div class="li"><span class="uxav">${esc(f.de_persona[0])}</span><span class="n"><b>${esc(f.de_persona)}</b>: ${esc(f.emoji?f.emoji+' ':'')}${esc(f.mensaje||'')}</span></div>`).join('')}<button class="g sm" onclick="uxCumpleModal()">Ver todas</button></div>`;
+  if(prox.length)o+=`<div class="uxcard mini"><h4>📅 Próximos cumpleaños</h4>${prox.map(({c,d})=>`<div class="li"><span class="uxav">${esc(c.persona[0])}</span><span class="n"><b>${esc(c.persona)}</b> · ${String(c.dia).padStart(2,'0')}/${String(c.mes).padStart(2,'0')}</span><span class="s">${d===1?'mañana':'en '+d+' días'}</span></div>`).join('')}</div>`;
+  return o;
+}
+const uxInicioExtra=()=>`<div id="uxInicio">${uxInicioHtml()}</div>`;
+function uxPintarInicio(){const e=uxQ('uxInicio');if(e)e.innerHTML=uxInicioHtml()}
+function uxCumpleModal(){
+  const yo=uxKey(),rec=uxMisFelics().filter(f=>f.fecha===uxHoy().iso),antes=uxMisFelics().filter(f=>f.fecha!==uxHoy().iso).slice(0,6);
+  const esHoy=UX.row&&UX.row.bd_dia&&uxEsHoyCumple(UX.row.bd_dia,UX.row.bd_mes);
+  const L=f=>`<div class="li uxrow" style="flex-wrap:nowrap;gap:8px;padding:4px 0"><span class="uxav" style="flex:none">${esc(f.de_persona[0])}</span><span style="flex:1"><b>${esc(f.de_persona)}</b> <span class="s">${uxFechaTxt(f.fecha)}</span><br>${esc(f.emoji?f.emoji+' ':'')}${esc(f.mensaje||'')}</span></div>`;
+  uxModal(`<div class="uxnv-h" style="background:linear-gradient(135deg,#be185d,#f59e0b)"><span class="ic">🎂</span><h2>${esHoy?`¡Feliz cumpleaños, ${esc(yo)}!`:'Tus felicitaciones'}</h2></div><div class="uxb">
+   ${esHoy?'<p style="margin:0 0 8px">Todo el estudio te desea un día hermoso 🎉</p>':''}
+   ${rec.length?`<b>Hoy recibiste</b>${rec.map(L).join('')}`:esHoy?'<div class="s">Todavía nadie te dejó una felicitación hoy.</div>':''}
+   ${antes.length?`<b style="display:block;margin-top:12px">Anteriores</b>${antes.map(L).join('')}`:''}
+   ${!rec.length&&!antes.length&&!esHoy?'<div class="s">No recibiste felicitaciones todavía.</div>':''}
+   <div class="uxrow" style="margin-top:16px"><button class="b" onclick="uxCerrar()">Gracias</button></div></div>`,{w:520,nofocus:true});
+  if(esHoy)uxConfeti();
+  const ids=uxMisFelics().filter(f=>!f.leida).map(f=>f.id);
+  if(ids.length){sb.from('ux_felicitaciones').update({leida:true}).in('id',ids).then(()=>{UX.felics.forEach(f=>{if(ids.includes(f.id))f.leida=true});uxPintarInicio()})}
+}
+function uxFelicitar(p){
+  UX.fel={p,tipo:'rapida',msg:UX_PRESETS[0],emoji:'🎂'};
+  const html=`<div class="uxb"><h3>🎁 Felicitar a ${esc(p)}</h3><div class="uxtab" id="uxFt">${[['rapida','Rápida'],['mensaje','Mensaje'],['emoji','Emoji']].map(([k,v])=>`<button class="g ${k==='rapida'?'on':''}" onclick="uxFelTipo('${k}')">${v}</button>`).join('')}</div><div id="uxFb"></div>
+  <div class="uxrow" style="margin-top:16px"><button class="b" id="uxFs" onclick="uxFelEnviar()">Enviar</button><button class="g" onclick="uxCerrar()">Cancelar</button></div></div>`;
+  uxModal(html,{w:480,nofocus:true});uxFelTipo('rapida');
+}
+function uxFelTipo(t){
+  UX.fel.tipo=t;document.querySelectorAll('#uxFt button').forEach((b,i)=>b.classList.toggle('on',['rapida','mensaje','emoji'][i]===t));
+  const b=uxQ('uxFb');
+  if(t==='rapida')b.innerHTML=`<p class="s">Se envía “${esc(UX_PRESETS[0])}”.</p>`;
+  else if(t==='mensaje')b.innerHTML=`<label>Mensaje predefinido<select onchange="UX.fel.msg=this.value;uxQ('uxFm').value=this.value">${UX_PRESETS.map(x=>`<option>${esc(x)}</option>`).join('')}</select></label><label>O escribí el tuyo<textarea id="uxFm" maxlength="280" oninput="UX.fel.msg=this.value">${esc(UX.fel.msg)}</textarea></label>`;
+  else b.innerHTML=`<div class="uxem">${UX_EMOJIS.map(e=>`<button class="g ${e===UX.fel.emoji?'on':''}" onclick="UX.fel.emoji='${e}';uxFelTipo('emoji')">${e}</button>`).join('')}</div>`;
+}
+async function uxFelEnviar(){
+  const f=UX.fel;if(!f)return;let msg=f.tipo==='rapida'?UX_PRESETS[0]:f.tipo==='mensaje'?String(f.msg||'').trim():'';
+  if(f.tipo==='mensaje'&&!msg)return uxToast('Escribí un mensaje.','warn');
+  const btn=uxQ('uxFs');if(btn)btn.disabled=true;
+  const {error}=await sb.from('ux_felicitaciones').insert({para_persona:f.p,de_persona:uxKey(),tipo:f.tipo,mensaje:msg||null,emoji:f.tipo==='emoji'?f.emoji:null,fecha:uxHoy().iso});
+  if(error){if(btn)btn.disabled=false;return uxToast(error.code==='23505'?'Ya le enviaste una felicitación hoy.':'No se pudo enviar: '+errTxt(error),error.code==='23505'?'warn':'err')}
+  uxCerrar();uxToast('Felicitación enviada a '+f.p+' 🎉');await uxCumCargar();uxPintarInicio();
+}
+/* ===== PERFIL Y PREFERENCIAS ===== */
+function uxPerfil(){
+  const r=UX.row||{},p=UX.prefs,dias=Array.from({length:31},(_,i)=>i+1),meses=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const html=`<div class="uxb"><h3>Mi perfil y preferencias</h3><div class="s">Estas opciones son tuyas (${esc(uxKey())}) y se guardan en el sistema.</div>
+  <h4 style="margin:16px 0 0">Cumpleaños</h4><div class="uxrow"><label>Día<select id="uxD"><option value="">—</option>${dias.map(d=>`<option ${r.bd_dia===d?'selected':''}>${d}</option>`).join('')}</select></label>
+  <label>Mes<select id="uxM"><option value="">—</option>${meses.map((m,i)=>`<option value="${i+1}" ${r.bd_mes===i+1?'selected':''}>${m}</option>`).join('')}</select></label>
+  <label>Año (opcional)<input type="number" id="uxA" min="1930" max="2015" value="${r.bd_anio||''}" placeholder="No se muestra"></label></div>
+  <label><input type="checkbox" id="uxV" ${r.bd_visible?'checked':''}> Mostrar mi cumpleaños al resto del equipo</label>
+  <label><input type="checkbox" id="uxF" ${r.bd_felic!==false?'checked':''}> Permitir que me envíen felicitaciones</label>
+  <h4 style="margin:16px 0 0">Apariencia y experiencia</h4>
+  <label><input type="checkbox" id="uxP1" ${p.anim!==false?'checked':''}> Activar animaciones</label>
+  <label><input type="checkbox" id="uxP2" ${p.reduce?'checked':''}> Reducir movimiento</label>
+  <label><input type="checkbox" id="uxP3" ${p.deco!==false?'checked':''}> Mostrar decoraciones de temporada</label>
+  <div class="uxrow" style="margin-top:18px"><button class="b" onclick="uxPerfilGuardar()">Guardar</button><button class="g" onclick="uxCerrar()">Cancelar</button></div></div>`;
+  uxModal(html,{w:520,nofocus:true});
+}
+async function uxPerfilGuardar(){
+  const d=+uxQ('uxD').value||null,m=+uxQ('uxM').value||null,a=+uxQ('uxA').value||null;
+  if((d&&!m)||(m&&!d))return uxToast('Elegí día y mes del cumpleaños.','warn');
+  if(d&&m&&d>new Date(2024,m,0).getDate())return uxToast('Esa fecha no existe.','warn');
+  const t=uxToast('Guardando…','proc');
+  try{
+    await uxGuardar({anim:uxQ('uxP1').checked,reduce:uxQ('uxP2').checked,deco:uxQ('uxP3').checked},{bd_dia:d,bd_mes:m,bd_anio:a,bd_visible:uxQ('uxV').checked,bd_felic:uxQ('uxF').checked});
+    t.cerrar();uxCerrar();uxAplicarPrefs();await uxCumCargar();uxPintarInicio();uxPintarNav();uxToast('Preferencias guardadas.');
+  }catch(e){t.cerrar();uxToast('No se pudo guardar: '+errTxt(e),'err')}
+}
+/* ===== Botones del menú lateral ===== */
+function uxNavHtml(){
+  const n=uxNoLeidas(),r=UX.row,cum=r&&r.bd_dia&&uxEsHoyCumple(r.bd_dia,r.bd_mes);
+  return `${cum?'<div class="uxbd">🎂 ¡Feliz cumpleaños!</div>':''}<div class="uxnavb" id="uxNav"><button class="g" onclick="uxNovHistorial()" title="Novedades del sistema">📣 Novedades${n?`<span class="uxdot" title="${n} sin leer"></span>`:''}</button><button class="g" onclick="uxPerfil()" title="Mi perfil y preferencias">👤 Perfil</button></div>`;
+}
+function uxPintarNav(){const e=uxQ('uxNav');if(e){const t=document.createElement('div');t.innerHTML=uxNavHtml();const nv=t.querySelector('#uxNav');if(nv)e.innerHTML=nv.innerHTML}}
+/* ===== TEMPORADAS (Navidad y reutilizables) ===== */
+function uxTemaActivo(c){if(!c)return false;if(c.modo==='manual')return true;if(c.modo==='programado'){const h=uxHoy().iso;return !!(c.inicio&&c.fin&&h>=c.inicio&&h<=c.fin)}return false}
+function uxTemaCfg(v){const d=UX_TEMAS.navidad.def;return Object.assign({},d,v||{},{op:Object.assign({},d.op,(v&&v.op)||{})})}
+function uxTemaQuitar(){
+  [...document.body.classList].filter(c=>/^(th-|thi-|tho-)/.test(c)).forEach(c=>document.body.classList.remove(c));
+  const s=uxQ('uxSnow');if(s)s.remove();const l=uxQ('uxLuces');if(l)l.remove();UX.snow=false;
+}
+function uxTemaRender(modo){
+  const prev=UX.preview,c=prev||UX.tema;
+  uxTemaQuitar();
+  if(!c)return;const login=modo==='login';
+  if(!uxTemaActivo(c))return;
+  if(!login&&UX.prefs.deco===false&&!prev)return;
+  if(login&&!c.op.login)return;
+  const B=document.body.classList,T=UX_TEMAS.navidad;B.add(T.cls,'thi-'+c.intensidad);
+  Object.keys(c.op).forEach(k=>{if(c.op[k]&&(!login||['login','nieve','luces'].includes(k)))B.add('tho-'+k)});
+  const anim=!B.contains('ux-noanim');
+  if(c.op.luces){const l=document.createElement('div');l.id='uxLuces';l.className='uxdeco';const col=['#ef4444','#22c55e','#fbbf24','#60a5fa'];l.innerHTML=Array.from({length:36},(_,i)=>`<span style="color:${col[i%4]};animation-delay:${(i%6)*.35}s"></span>`).join('');document.body.appendChild(l)}
+  if(c.op.nieve&&anim)uxNieve({minimalista:26,moderado:60,festivo:120}[c.intensidad]||26);
+}
+function uxNieve(n){
+  const c=document.createElement('canvas');c.id='uxSnow';c.className='uxdeco';document.body.appendChild(c);UX.snow=true;
+  const x=c.getContext('2d'),rs=()=>{c.width=innerWidth;c.height=innerHeight};rs();addEventListener('resize',rs);
+  const F=Array.from({length:n},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:1+Math.random()*2.6,v:.4+Math.random()*1.1,a:Math.random()*6}));
+  (function f(){
+    if(!uxQ('uxSnow')){removeEventListener('resize',rs);return}
+    if(!document.hidden){x.clearRect(0,0,c.width,c.height);x.fillStyle='rgba(255,255,255,.85)';
+      F.forEach(p=>{p.y+=p.v;p.a+=.01;p.x+=Math.sin(p.a)*.5;if(p.y>c.height+5){p.y=-5;p.x=Math.random()*c.width}x.beginPath();x.arc(p.x,p.y,p.r,0,6.3);x.fill()})}
+    requestAnimationFrame(f);
+  })();
+}
+async function uxTemaCargar(){
+  const {data,error}=await sb.from('ux_config').select('valor').eq('key',UX_TEMAS.navidad.key).maybeSingle();
+  if(error)return;const n=uxTemaCfg(data&&data.valor),ant=JSON.stringify(UX.tema),act=uxTemaActivo(n);
+  UX.tema=n;if(JSON.stringify(UX.tema)!==ant||act!==UX.activoPrev){UX.activoPrev=act;if(!UX.preview){uxTemaRender();uxPintarInicio()}}
+}
+async function uxTemaLogin(){
+  try{const {data}=await sb.rpc('ux_tema_publico');const v=data&&data[UX_TEMAS.navidad.key];UX.tema=v?uxTemaCfg(v):null;uxTemaRender('login')}catch(e){}
+}
+/* ===== ADMIN: novedades, temporadas, cumpleaños ===== */
+function uxAdminHtml(){
+  if(!isAdmin())return '';
+  if(Date.now()-UX.admLoad>20000){UX.admLoad=Date.now();setTimeout(uxAdmCargar,0)}
+  return `<div id="uxAdm">${uxAdmInner()}</div>`;
+}
+async function uxAdmCargar(){
+  try{
+    const [a,b,c]=await Promise.all([sb.from('ux_novedades').select('*').order('created_at',{ascending:false}),sb.from('ux_novedades_lecturas').select('novedad_id,persona'),sb.from('ux_prefs').select('persona,bd_dia,bd_mes,bd_visible,bd_felic,user_id')]);
+    UX.adm.nov=a.data||[];UX.adm.lect=b.data||[];UX.adm.cum=c.data||[];
+  }catch(e){}
+  uxAdmPintar();
+}
+function uxAdmPintar(){const e=uxQ('uxAdm');if(e)e.innerHTML=uxAdmInner()}
+function uxAdmInner(){
+  const t=UX.adm.tab,tabs=[['nov','📣 Novedades'],['tema','🎄 Temporadas y decoraciones'],['cum','🎂 Cumpleaños del equipo']];
+  return `<div class="card" style="padding:20px;margin-top:16px"><h3 style="margin-top:0">Personalización del sistema</h3><div class="uxtab">${tabs.map(([k,v])=>`<button class="g ${t===k?'on':''}" onclick="UX.adm.tab='${k}';UX.adm.edit=null;uxAdmPintar()">${v}</button>`).join('')}</div><div style="margin-top:14px">${t==='nov'?uxAdmNov():t==='tema'?uxAdmTema():uxAdmCum()}</div></div>`;
+}
+function uxAdmNov(){
+  const e=UX.adm.edit;if(e)return uxNovForm(e);
+  const lect=id=>{const p=[...new Set(UX.adm.lect.filter(l=>l.novedad_id===id).map(l=>l.persona))];return p};
+  return `<button class="b sm" onclick="uxNovEditar()">+ Nueva novedad</button><div class="s" style="margin-top:6px">Las novedades publicadas aparecen en el historial de todo el equipo; si son importantes y “auto mostrar”, se muestran al ingresar.</div>
+  <table class="uxtbl" style="margin-top:10px"><tr><th>Título</th><th>Estado</th><th>Leída por</th><th></th></tr>${UX.adm.nov.map(n=>{const l=lect(n.id);return `<tr><td>${esc(n.icono||'')} <b>${esc(n.titulo)}</b><div class="s">${n.version?'v'+esc(n.version)+' · ':''}${esc(UX_CATS[n.categoria]||'')} · ${uxFechaTxt(n.fecha)}</div></td><td>${esc(n.estado)}</td><td>${n.estado==='publicada'?`<span title="${esc(l.join(', '))}">${l.length}</span>`:'—'}</td>
+  <td style="white-space:nowrap"><button class="g sm" onclick="uxNovEditar('${n.id}')">Editar</button> ${n.estado==='publicada'?`<button class="g sm" onclick="uxNovEstado('${n.id}','archivada')">Archivar</button>`:`<button class="g sm" onclick="uxNovEstado('${n.id}','publicada')">Publicar</button>`} <button class="g sm" onclick="uxNovBorrar('${n.id}')">🗑</button></td></tr>`}).join('')||'<tr><td colspan="4" class="s">Sin novedades todavía.</td></tr>'}</table>`;
+}
+function uxNovEditar(id){
+  const n=UX.adm.nov.find(x=>x.id===id)||{titulo:'',version:'',descripcion:'',categoria:'funcionalidad',icono:'✨',imagen_url:'',nuevas:[],mejoras:[],correcciones:[],importante:false,auto_mostrar:true,estado:'borrador',fecha:uxHoy().iso};
+  UX.adm.edit=JSON.parse(JSON.stringify(n));uxAdmPintar();
+}
+function uxNovForm(n){
+  const L=a=>esc((a||[]).join('\n'));
+  return `<div class="uxrow"><label>Título<input type="text" id="nvT" value="${esc(n.titulo)}"></label><label>Versión<input type="text" id="nvV" value="${esc(n.version||'')}"></label><label>Icono<input type="text" id="nvI" value="${esc(n.icono||'')}" maxlength="4"></label></div>
+  <div class="uxrow"><label>Categoría<select id="nvC">${Object.entries(UX_CATS).map(([k,v])=>`<option value="${k}" ${n.categoria===k?'selected':''}>${v}</option>`).join('')}</select></label><label>Fecha<input type="date" id="nvF" value="${esc(String(n.fecha||'').slice(0,10))}"></label><label>Imagen (URL https, opcional)<input type="text" id="nvG" value="${esc(n.imagen_url||'')}"></label></div>
+  <label>Descripción<textarea id="nvD">${esc(n.descripcion||'')}</textarea></label>
+  <div class="uxrow"><label>Nuevo (una por línea)<textarea id="nvN">${L(n.nuevas)}</textarea></label><label>Mejoras<textarea id="nvM">${L(n.mejoras)}</textarea></label><label>Correcciones<textarea id="nvR">${L(n.correcciones)}</textarea></label></div>
+  <label><input type="checkbox" id="nvP" ${n.importante?'checked':''}> Es importante</label> <label><input type="checkbox" id="nvA" ${n.auto_mostrar?'checked':''}> Mostrar automáticamente al ingresar</label>
+  <div class="uxrow" style="margin-top:14px"><button class="g" onclick="uxNovPrev()">👁 Vista previa</button><button class="g" onclick="uxNovGuardar('borrador')">Guardar borrador</button><button class="b" onclick="uxNovGuardar('publicada')">Publicar</button><button class="g" onclick="UX.adm.edit=null;uxAdmPintar()">Cancelar</button></div>`;
+}
+function uxNovLeer(){
+  const ln=id=>uxQ(id).value.split('\n').map(x=>x.trim()).filter(Boolean),n=UX.adm.edit;
+  return Object.assign({},n,{titulo:uxQ('nvT').value.trim(),version:uxQ('nvV').value.trim()||null,icono:uxQ('nvI').value.trim()||'✨',categoria:uxQ('nvC').value,fecha:uxQ('nvF').value||uxHoy().iso,imagen_url:uxQ('nvG').value.trim()||null,descripcion:uxQ('nvD').value.trim()||null,nuevas:ln('nvN'),mejoras:ln('nvM'),correcciones:ln('nvR'),importante:uxQ('nvP').checked,auto_mostrar:uxQ('nvA').checked});
+}
+function uxNovPrev(){UX.adm.edit=uxNovLeer();uxNovPremium(UX.adm.edit,true)}
+async function uxNovGuardar(estado){
+  const n=uxNovLeer();if(!n.titulo)return uxToast('Poné un título.','warn');
+  if(n.imagen_url&&!/^https:\/\//i.test(n.imagen_url))return uxToast('La imagen debe ser una URL https.','warn');
+  const r={titulo:n.titulo,version:n.version,descripcion:n.descripcion,categoria:n.categoria,icono:n.icono,imagen_url:n.imagen_url,nuevas:n.nuevas,mejoras:n.mejoras,correcciones:n.correcciones,importante:n.importante,auto_mostrar:n.auto_mostrar,fecha:n.fecha,estado,updated_at:new Date().toISOString()};
+  if(estado==='publicada'&&n.estado!=='publicada')r.publicada_at=new Date().toISOString();
+  const t=uxToast('Guardando…','proc');
+  const q=n.id?sb.from('ux_novedades').update(r).eq('id',n.id):sb.from('ux_novedades').insert(Object.assign(r,{created_by:me.id}));
+  const {error}=await q;t.cerrar();
+  if(error)return uxToast('No se pudo guardar: '+errTxt(error),'err');
+  UX.adm.edit=null;uxToast(estado==='publicada'?'Novedad publicada.':'Borrador guardado.');await uxAdmCargar();uxNovCargar().then(uxPintarNav).catch(()=>{});
+}
+async function uxNovEstado(id,estado){
+  const r={estado,updated_at:new Date().toISOString()};if(estado==='publicada')r.publicada_at=new Date().toISOString();
+  const {error}=await sb.from('ux_novedades').update(r).eq('id',id);
+  if(error)return uxToast(errTxt(error),'err');uxToast(estado==='publicada'?'Novedad publicada.':'Novedad archivada.');await uxAdmCargar();uxNovCargar().then(uxPintarNav).catch(()=>{});
+}
+async function uxNovBorrar(id){
+  if(!confirm('¿Eliminar esta novedad definitivamente? No se puede deshacer.'))return;
+  const {error}=await sb.from('ux_novedades').delete().eq('id',id);
+  if(error)return uxToast(errTxt(error),'err');uxToast('Novedad eliminada.');await uxAdmCargar();uxNovCargar().then(uxPintarNav).catch(()=>{});
+}
+function uxAdmTema(){
+  const T=UX_TEMAS.navidad,c=UX.adm.tcfg||(UX.adm.tcfg=JSON.parse(JSON.stringify(UX.tema||uxTemaCfg())));
+  const ops=[['nieve','Nieve suave'],['luces','Luces navideñas'],['logo','Gorro en el logo'],['menu','Detalles en el menú'],['login','Pantalla de ingreso'],['mensaje','Mensaje de fiestas en Inicio'],['dashboard','Detalles en el panel de Inicio']];
+  return `<h4 style="margin:0">${T.emoji} ${T.nombre}</h4><div class="s">Estado actual: <b>${uxTemaActivo(UX.tema)?'activo':'inactivo'}</b>. Zona horaria: Argentina. La decoración es solo visual: no aparece en impresiones, exportaciones ni en el portal de clientes.</div>
+  <div class="uxrow" style="margin-top:8px"><label>Modo<select id="thM" onchange="uxTemaLeer()"><option value="off" ${c.modo==='off'?'selected':''}>Desactivado</option><option value="manual" ${c.modo==='manual'?'selected':''}>Activado manualmente</option><option value="programado" ${c.modo==='programado'?'selected':''}>Programado por fechas</option></select></label>
+  <label>Intensidad<select id="thI" onchange="uxTemaLeer()"><option value="minimalista" ${c.intensidad==='minimalista'?'selected':''}>Minimalista</option><option value="moderado" ${c.intensidad==='moderado'?'selected':''}>Moderado</option><option value="festivo" ${c.intensidad==='festivo'?'selected':''}>Festivo</option></select></label></div>
+  <div class="uxrow"><label>Desde<input type="date" id="thD" value="${esc(c.inicio||'')}" onchange="uxTemaLeer()"></label><label>Hasta<input type="date" id="thH" value="${esc(c.fin||'')}" onchange="uxTemaLeer()"></label></div>
+  <div style="margin-top:8px">${ops.map(([k,v])=>`<label style="display:inline-block;margin-right:14px"><input type="checkbox" id="tho_${k}" ${c.op[k]?'checked':''} onchange="uxTemaLeer()"> ${v}</label>`).join('')}</div>
+  <div class="uxrow" style="margin-top:14px"><button class="g" onclick="uxTemaPrev()">👁 Vista previa</button><button class="b" onclick="uxTemaGuardar()">Guardar</button></div>`;
+}
+function uxTemaLeer(){
+  const c=UX.adm.tcfg;if(!c||!uxQ('thM'))return c;c.modo=uxQ('thM').value;c.intensidad=uxQ('thI').value;c.inicio=uxQ('thD').value;c.fin=uxQ('thH').value;
+  Object.keys(c.op).forEach(k=>{const e=uxQ('tho_'+k);if(e)c.op[k]=e.checked});return c;
+}
+function uxTemaPrev(){
+  const c=JSON.parse(JSON.stringify(uxTemaLeer()));c.modo='manual';UX.preview=c;uxTemaRender();
+  const t=uxToast('Vista previa activa. Se ve solo en tu pantalla.','info',{ms:60000});
+  t.insertAdjacentHTML('beforeend','<button onclick="uxTemaPrevFin()">Salir</button>');t.querySelector('button').onclick=()=>{uxTemaPrevFin();t.cerrar()};
+}
+function uxTemaPrevFin(){UX.preview=null;uxTemaRender();uxPintarInicio()}
+async function uxTemaGuardar(){
+  const c=uxTemaLeer();if(c.modo==='programado'&&(!c.inicio||!c.fin||c.fin<c.inicio))return uxToast('Revisá las fechas: "Hasta" debe ser igual o posterior a "Desde".','warn');
+  const {error}=await sb.from('ux_config').upsert({key:UX_TEMAS.navidad.key,valor:c,updated_by:me.id,updated_at:new Date().toISOString()},{onConflict:'key'});
+  if(error)return uxToast('No se pudo guardar: '+errTxt(error),'err');
+  UX.preview=null;UX.tema=uxTemaCfg(c);UX.adm.tcfg=null;uxTemaRender();uxPintarInicio();uxToast('Configuración de temporada guardada. Se aplica a todo el equipo en menos de un minuto.');uxAdmPintar();
+}
+const UX_ADM_PERSONAS=()=>[...PERSONAS,String((prof&&prof.full_name)||'Administrador').split(' ')[0]].filter((v,i,a)=>a.indexOf(v)===i);
+function uxAdmCum(){
+  return `<div class="s">Cargá o corregí día y mes de cada integrante. No se muestra ni se edita el año de nacimiento. Cada persona decide en su perfil si lo muestra; acá lo respetás con la casilla “visible”.</div>
+  <table class="uxtbl" style="margin-top:8px"><tr><th>Persona</th><th>Día</th><th>Mes</th><th>Visible</th><th>Felicitaciones</th><th></th></tr>${UX_ADM_PERSONAS().map((p,i)=>{const r=UX.adm.cum.find(x=>x.persona===p)||{};return `<tr><td><b>${esc(p)}</b></td><td><input type="number" min="1" max="31" id="cd${i}" value="${r.bd_dia||''}" style="width:60px"></td><td><input type="number" min="1" max="12" id="cm${i}" value="${r.bd_mes||''}" style="width:60px"></td><td><input type="checkbox" id="cv${i}" ${r.bd_visible?'checked':''}></td><td><input type="checkbox" id="cf${i}" ${r.bd_felic!==false?'checked':''}></td><td><button class="g sm" onclick="uxAdmCumGuardar(${i})">Guardar</button></td></tr>`}).join('')}</table>`;
+}
+async function uxAdmCumGuardar(i){
+  const p=UX_ADM_PERSONAS()[i],d=+uxQ('cd'+i).value||null,m=+uxQ('cm'+i).value||null;
+  if((d&&!m)||(m&&!d)||(d&&d>new Date(2024,m,0).getDate()))return uxToast('Día y mes no válidos.','warn');
+  let uid=(UX.adm.cum.find(x=>x.persona===p)||{}).user_id;
+  if(!uid){
+    if(p===String((prof.full_name||'')).split(' ')[0])uid=me.id;
+    else{const {data}=await sb.from('profiles').select('id').ilike('username','estudiomtheiler').maybeSingle();uid=data&&data.id}
+  }
+  if(!uid)return uxToast('No encontré el usuario compartido del estudio.','err');
+  const ex=UX.adm.cum.find(x=>x.persona===p)||{};
+  const r={user_id:uid,persona:p,bd_dia:d,bd_mes:m,bd_visible:uxQ('cv'+i).checked,bd_felic:uxQ('cf'+i).checked,updated_at:new Date().toISOString()};
+  if(!ex.persona)r.prefs={};
+  const {error}=await sb.from('ux_prefs').upsert(r,{onConflict:'user_id,persona'});
+  if(error)return uxToast('No se pudo guardar: '+errTxt(error),'err');
+  uxToast('Cumpleaños de '+p+' guardado.');await uxAdmCargar();uxCumCargar().then(uxPintarInicio);
+}
+
 /* ===== Arranque / login ===== */
 async function init(){
   $('main').innerHTML='<div class="boot"><span class="lgld lg"></span><div class="s">Estudio Theiler</div></div>';
   if(!sb){$('main').innerHTML='<div class="msg err" style="margin:20px">No se pudo cargar la conexión con Supabase (¿sin internet?).</div>';return}
   const {data}=await sb.auth.getSession();
-  data.session?await boot(data.session.user):drawLogin();
-  sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT'){clearInterval(PR.T);PR.yo=null;me=prof=null;drawLogin()}});
+  if(data.session)await boot(data.session.user);else{await uxTemaLogin();drawLogin()}
+  sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT'){clearInterval(PR.T);PR.yo=null;me=prof=null;uxDetener();uxTemaLogin().then(()=>drawLogin())}});
 }
 function drawLogin(extra){
   $('nav').style.display='none';
@@ -506,6 +952,7 @@ async function boot(user){
   try{await prIniciar()}catch(e){}
   if(!window._ptT&&prof.role!=='liquidador'){window._ptT=setInterval(portalContar,90000);setTimeout(portalContar,1500)}
   try{await loadClients()}catch(e){flash(errTxt(e),'err')}
+  try{await uxIniciar()}catch(e){}
   await show(prof.role==='liquidador'?'carga':'inicio');
 }
 async function loadClients(){const {data,error}=await sb.from('clients').select('*').order('razon_social');if(error)throw error;ui.clientsAll=data;ui.clients=data.filter(c=>!c.solo_sueldos&&!c.solo_anticipos);if(!ui.cid||!ui.clients.find(c=>c.id===ui.cid))ui.cid=ui.clients[0]?ui.clients[0].id:null}
@@ -533,7 +980,7 @@ async function prIniciar(){
 async function prCambiar(){
   await prSalir();try{sessionStorage.removeItem('et_persona')}catch(e){}
   const n=await prElegir();PR.yo=n;PR.ini=false;PR.otros=[];try{sessionStorage.setItem('et_persona',n)}catch(e){}
-  await prLatir();draw();
+  await prLatir();try{await uxIniciar()}catch(e){}draw();
 }
 async function prSalir(){clearInterval(PR.T);PR.T=null;if(PR.yo)try{await sb.rpc('presencia_salir',{p_persona:PR.yo})}catch(e){}}
 const prUnir=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' y '+L[L.length-1];
@@ -2291,9 +2738,9 @@ function wgRender(){
 }
 function draw(){
   $('nav').innerHTML='<div class="brandn"><span class="logo"></span><h1>Estudio Theiler</h1></div>'+(isLiq()?'':'<button class="g" style="margin:0 0 10px;width:100%" onclick="busqAbrir()">Buscar (Ctrl+K)</button>')+navLista()+
-   `<div class="me"><b class="who">${esc(PR.yo||prof.username||prof.full_name||me.email)}</b>${esc(prof.role)}${prCompartido()?' · <a href="#" onclick="prCambiar();return false" style="color:#ffd45a">cambiar</a>':''}<div class="prpill">${prPill()}</div><button class="g" onclick="temaToggle()">${document.documentElement.dataset.theme==='light'?'Modo oscuro':'Modo claro'}</button> <button class="g" onclick="logout()">Cerrar sesión</button><br><span style="display:block;margin-top:10px;font-size:11px;opacity:.7">Versión: ${APP_VERSION}</span></div>`;
+   `<div class="me"><b class="who">${esc(PR.yo||prof.username||prof.full_name||me.email)}</b>${esc(prof.role)}${prCompartido()?' · <a href="#" onclick="prCambiar();return false" style="color:#ffd45a">cambiar</a>':''}<div class="prpill">${prPill()}</div>${uxNavHtml()}<button class="g" onclick="temaToggle()">${document.documentElement.dataset.theme==='light'?'Modo oscuro':'Modo claro'}</button> <button class="g" onclick="logout()">Cerrar sesión</button><br><span style="display:block;margin-top:10px;font-size:11px;opacity:.7">Versión: ${APP_VERSION}</span></div>`;
   const m=ui.msg?`<div class="msg ${ui.msg.k}">${esc(ui.msg.t)}</div>`:'';ui.msg=null;window._fm=m;
-  $('main').innerHTML=(ui.ficha?'':m)+({inicio:vInicio,clientes:vClientes,importar:vImportar,escanear:vEscanear,comprobantes:vComp,vencimientos:vVenc,anticipos:vAnticipos,sueldos:vSueldosPage,carga:vCarga,ventas:vVentas,iva:vIva,admin:vAdmin,balances:vBalances,portal:vPortal,portalacc:vPortalAcc,portalbib:vPortalBib,bibman:vBibMan,iibb:vIibb,contab:vContab,bancos:vBancos,cumplimiento:vCumplimiento,avisos:vAvisos,reclamos:vReclamos,pdf:vPdf})[ui.tab]()+vFicha();
+  $('main').innerHTML=(ui.ficha?'':m)+({inicio:vInicio,clientes:vClientes,importar:vImportar,escanear:vEscanear,comprobantes:vComp,vencimientos:vVenc,anticipos:vAnticipos,sueldos:vSueldosPage,carga:vCarga,ventas:vVentas,iva:vIva,admin:()=>vAdmin()+uxAdminHtml(),balances:vBalances,portal:vPortal,portalacc:vPortalAcc,portalbib:vPortalBib,bibman:vBibMan,iibb:vIibb,contab:vContab,bancos:vBancos,cumplimiento:vCumplimiento,avisos:vAvisos,reclamos:vReclamos,pdf:vPdf})[ui.tab]()+vFicha();
   document.body.style.overflow=ui.ficha?'hidden':'';
   {const mn=$('main'),key=ui.tab+'|'+(ui.tab==='contab'?CT.sub:'');const chg=window._lt!==key;mn.classList.toggle('enter',chg);{const nv=document.querySelector('nav');if(nv)nv.classList.toggle('navchg',chg)}window._lt=key;if(mn.classList.contains('enter'))uiCountUp(mn)}wgIniciar();wgRender();
 }
@@ -5341,7 +5788,7 @@ function vInicio(){
   const R=dashRows(),wp=workPeriod(),lab=wp.slice(5)+'/'+wp.slice(0,4),D=R.map(r=>({r,D:iniDatos(r)}));
   const noEx=D.filter(x=>x.r.state!=='exento');
   const K=[['Clientes activos',R.length,''],['Ya trajeron comprobantes',noEx.filter(x=>x.r.cur&&x.r.fal===0).length,'trajeron'],['Todavía no trajeron',noEx.filter(x=>x.r.cur&&x.r.fal>0).length,'notraj'],['Sin Excel importado',R.filter(r=>r.state==='sin_importar').length,'sin'],['Vencen en 7 días',D.filter(x=>x.D.pron).length,'venc'],['Con declaraciones pendientes',D.filter(x=>x.D.pend.length).length,'decl'],['Sueldos pendientes',D.filter(x=>x.D.sue&&x.D.sue.ok<x.D.sue.n).length,'sue'],['Anticipos pendientes',D.filter(x=>x.D.ant&&x.D.ant!=='ok').length,'ant']];
-  return `${inicioHero()}${mananaHtml()}${bkRecordatorio()}${avisosResumen()}${bandejaCard()}
+  return `${inicioHero()}${uxInicioExtra()}${mananaHtml()}${bkRecordatorio()}${avisosResumen()}${bandejaCard()}
   <div class="row" style="margin-bottom:14px;align-items:flex-end;gap:14px;flex-wrap:wrap"><label>Período a liquidar<br>${mesPick(wp,`ui.wp=this.value;show('inicio')`)}</label><span class="s" style="max-width:460px">Los números corresponden a ${lab}, el mes que se declara ahora. Tocá uno para ver en Clientes cuáles son.</span></div>
   <div class="grid" style="margin-bottom:16px;grid-template-columns:repeat(auto-fit,minmax(128px,1fr))">${K.map(([t,n,k])=>`<div class="card kpi ${k?'ini-k':''}" ${k?`onclick="iniIr('${k}')"`:''}><b>${n}</b><span>${t}</span></div>`).join('')}</div>`;
 }
