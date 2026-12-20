@@ -445,7 +445,7 @@ html[data-theme=light] .uxm{background:#fff}
 .uxncard select,.uxncard input[type=month]{color:#1f2937!important;background:rgba(255,255,255,.55)!important;font-size:12px}
 .uxn-col{display:flex;gap:6px;margin-top:8px}.uxn-col i{width:20px;height:20px;border-radius:50%;cursor:pointer;border:1px solid rgba(0,0,0,.2)}
 .uxn-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.uxn-acts button{width:auto;margin:0;padding:3px 9px;font-size:12px;border-radius:8px;border:1px solid rgba(0,0,0,.25);background:rgba(255,255,255,.5);color:#1f2937;cursor:pointer}
-#uxTabs{position:fixed;top:0;right:0;z-index:35;height:38px;display:flex;align-items:flex-end;gap:3px;padding:0 10px;background:var(--nav,rgba(8,14,32,.62));backdrop-filter:blur(14px);border-bottom:1px solid var(--bd);overflow-x:auto;scrollbar-width:none}
+#uxTabs{position:fixed;top:0;right:0;z-index:35;height:38px;display:flex;align-items:flex-end;gap:3px;padding:0 10px;background:#0c1431;border-bottom:1px solid var(--bd);overflow-x:auto;scrollbar-width:none}
 .uxtabi{display:flex;align-items:center;gap:6px;max-width:200px;padding:6px 10px;border-radius:10px 10px 0 0;background:rgba(255,255,255,.06);color:var(--tx);cursor:pointer;font-size:12.5px;white-space:nowrap;border:1px solid transparent;border-bottom:0;user-select:none}
 .uxtabi span{overflow:hidden;text-overflow:ellipsis}.uxtabi.on{background:var(--bg);border-color:var(--bd);font-weight:700}
 .uxtabi button,.uxtabn{margin:0;width:auto;background:transparent;border:0;color:inherit;cursor:pointer;opacity:.6;padding:0 3px;font-size:13px}.uxtabi button:hover,.uxtabn:hover{opacity:1}
@@ -468,6 +468,8 @@ html[data-theme=light] #uxCalc{background:#fff}
 .uxcp{width:auto;margin:0;padding:1px 6px;background:transparent;border:0;color:var(--mut);cursor:pointer}
 @media(max-width:700px){#uxCalc{left:12px}}
 @media print{#uxCalc{display:none!important}}
+.ux-skp{padding:0}
+.ux-rapido *,.ux-rapido *:before,.ux-rapido *:after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;text-shadow:none!important;filter:none!important}
 </style></head>
 <body>
 <div class="bgfx" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -635,7 +637,7 @@ function uxConfeti(ms=4200){
 /* ---- Preferencias (persistencia real en Supabase) ---- */
 function uxAplicarPrefs(){
   const p=UX.prefs,rm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
-  document.body.classList.toggle('ux-noanim',p.anim===false||p.reduce===true||rm);
+  document.body.classList.toggle('ux-noanim',p.anim===false||p.reduce===true||p.rapido===true||rm);document.body.classList.toggle('ux-rapido',p.rapido===true);
   uxTemaRender();
 }
 async function uxCargarPrefs(){
@@ -785,6 +787,7 @@ function uxPerfil(){
   <label><input type="checkbox" id="uxP1" ${p.anim!==false?'checked':''}> Activar animaciones</label>
   <label><input type="checkbox" id="uxP2" ${p.reduce?'checked':''}> Reducir movimiento</label>
   <label><input type="checkbox" id="uxP3" ${p.deco!==false?'checked':''}> Mostrar decoraciones de temporada</label>
+  <label><input type="checkbox" id="uxP4" ${p.rapido?'checked':''}> Modo rápido (sin transparencias ni efectos, para computadoras lentas)</label>
   <div class="uxrow" style="margin-top:18px"><button class="b" onclick="uxPerfilGuardar()">Guardar</button><button class="g" onclick="uxCerrar()">Cancelar</button></div></div>`;
   uxModal(html,{w:520,nofocus:true});
 }
@@ -794,7 +797,7 @@ async function uxPerfilGuardar(){
   if(d&&m&&d>new Date(2024,m,0).getDate())return uxToast('Esa fecha no existe.','warn');
   const t=uxToast('Guardando…','proc');
   try{
-    await uxGuardar({anim:uxQ('uxP1').checked,reduce:uxQ('uxP2').checked,deco:uxQ('uxP3').checked},{bd_dia:d,bd_mes:m,bd_anio:a,bd_visible:uxQ('uxV').checked,bd_felic:uxQ('uxF').checked});
+    await uxGuardar({anim:uxQ('uxP1').checked,reduce:uxQ('uxP2').checked,deco:uxQ('uxP3').checked,rapido:uxQ('uxP4').checked},{bd_dia:d,bd_mes:m,bd_anio:a,bd_visible:uxQ('uxV').checked,bd_felic:uxQ('uxF').checked});
     t.cerrar();uxCerrar();uxAplicarPrefs();await uxCumCargar();uxPintarInicio();uxPintarNav();uxToast('Preferencias guardadas.');
   }catch(e){t.cerrar();uxToast('No se pudo guardar: '+errTxt(e),'err')}
 }
@@ -1020,6 +1023,7 @@ function uxNotasFlotar(){
   c.innerHTML=F.sort((a,b)=>(a.fijada?1:0)-(b.fijada?1:0)).map(n=>`<div class="uxnote ${n.minimizada?'min':''}" data-id="${n.id}" style="left:${Math.max(0,Math.min(n.x,innerWidth-80))}px;top:${Math.max(0,Math.min(n.y,innerHeight-40))}px;width:${n.w}px;${n.minimizada?'':'height:'+n.h+'px;'}background:${UX_COL[n.color]||UX_COL.amarillo};${n.fijada?'z-index:9100':''}">
    <div class="uxn-h"><input class="uxn-ti" type="text" value="${esc(n.titulo||'')}" placeholder="Nota" oninput="uxNotaSet('${n.id}',{titulo:this.value},{draw:false})"><button title="${n.fijada?'Desfijar':'Fijar encima'}" onclick="uxNotaAcc('${n.id}','fijar')">${n.fijada?'📌':'📍'}</button><button title="Minimizar" onclick="uxNotaAcc('${n.id}','min')">${n.minimizada?'▢':'–'}</button><button title="Quitar de la pantalla" onclick="uxNotaAcc('${n.id}','flot')">✕</button></div>
    ${n.minimizada?'':`<div class="uxn-b">${uxNotaCuerpo(n)}</div>`}</div>`).join('');
+  if(window.uxRoObs)c.querySelectorAll('.uxnote').forEach(window.uxRoObs);
   if(keep){const e=c.querySelector(`.uxnote[data-id="${keep.id}"]`);const f=e&&[...e.querySelectorAll('textarea,input[type=text]')][keep.i];if(f){f.focus();try{f.setSelectionRange(keep.s,keep.s)}catch(x){}}}
 }
 function uxNotasRepintar(){uxNotasFlotar();const p=uxQ('uxNP');if(p)p.innerHTML=uxNotasPanelHtml();uxPintarNav()}
@@ -1033,7 +1037,7 @@ function uxNotasRepintar(){uxNotasFlotar();const p=uxQ('uxNP');if(p)p.innerHTML=
   document.addEventListener('pointermove',e=>{if(!d)return;if(!d.mv){if(Math.abs(e.clientX-d.sx)+Math.abs(e.clientY-d.sy)<6)return;d.mv=true;if(d.inp&&document.activeElement)document.activeElement.blur()}d.el.style.left=Math.max(0,Math.min(e.clientX-d.dx,innerWidth-80))+'px';d.el.style.top=Math.max(0,Math.min(e.clientY-d.dy,innerHeight-40))+'px'});
   document.addEventListener('pointerup',()=>{if(!d)return;const x=d.el.offsetLeft,y=d.el.offsetTop,id=d.id,mv=d.mv;d=null;if(mv)uxNotaSet(id,{x,y},{draw:false})});
   if(window.ResizeObserver){const ro=new ResizeObserver(es=>es.forEach(en=>{const el=en.target,id=el.dataset.id,n=uxNota(id);if(!n||n.minimizada||d)return;const w=Math.round(el.offsetWidth),h=Math.round(el.offsetHeight);if(Math.abs(w-n.w)>3||Math.abs(h-n.h)>3)uxNotaSet(id,{w,h},{draw:false})}));
-    new MutationObserver(()=>document.querySelectorAll('#uxNotas .uxnote:not([data-ro])').forEach(el=>{el.dataset.ro=1;ro.observe(el)})).observe(document.documentElement,{childList:true,subtree:true})}
+    window.uxRoObs=el=>{if(!el.dataset.ro){el.dataset.ro=1;ro.observe(el)}}}
 })();
 function uxNotasPanelHtml(){
   const q=UXN.q.toLowerCase();
@@ -1079,7 +1083,8 @@ function uxTabsPintar(){
   if(!b){b=document.createElement('div');b.id='uxTabs';document.body.appendChild(b)}
   document.body.classList.add('ux-tabson');const nv=$('nav');b.style.left=(nv?nv.getBoundingClientRect().right:0)+'px';
   const T=[...UXT.tabs].sort((a,b)=>(b.pin?1:0)-(a.pin?1:0));
-  b.innerHTML=T.map(t=>`<div class="uxtabi ${t.id===UXT.act?'on':''} ${t.pin?'pin':''}" data-id="${t.id}" onclick="uxTabIr('${t.id}')" onauxclick="if(event.button===1){event.preventDefault();uxTabCerrar('${t.id}')}" title="${esc(uxTabTitulo(t.snap))}"><span>${t.pin?'📌 ':''}${esc(uxTabTitulo(t.snap))}</span>${t.pin?'':`<button onclick="event.stopPropagation();uxTabCerrar('${t.id}')" aria-label="Cerrar pestaña">✕</button>`}</div>`).join('')+`<button class="uxtabn" onclick="uxTabNueva()" title="Nueva pestaña">+</button>`;
+  const h0=T.map(t=>`<div class="uxtabi ${t.id===UXT.act?'on':''} ${t.pin?'pin':''}" data-id="${t.id}" onclick="uxTabIr('${t.id}')" onauxclick="if(event.button===1){event.preventDefault();uxTabCerrar('${t.id}')}" title="${esc(uxTabTitulo(t.snap))}"><span>${t.pin?'📌 ':''}${esc(uxTabTitulo(t.snap))}</span>${t.pin?'':`<button onclick="event.stopPropagation();uxTabCerrar('${t.id}')" aria-label="Cerrar pestaña">✕</button>`}</div>`).join('')+`<button class="uxtabn" onclick="uxTabNueva()" title="Nueva pestaña">+</button>`;
+  if(b.dataset.h!==h0){b.dataset.h=h0;b.innerHTML=h0}
 }
 function uxTabOkSalir(){
   if(!UXT.dirty)return true;
@@ -1125,7 +1130,7 @@ addEventListener('beforeunload',e=>{if(UXT.dirty){e.preventDefault();e.returnVal
 addEventListener('resize',()=>{if(UXT.on)uxTabsPintar()});
 document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.shiftKey&&(e.key==='T'||e.key==='t')&&UXT.on&&me){e.preventDefault();uxTabReabrir()}});
 /* envolver show() y draw() para sincronizar pestañas */
-const UX_SHOW=show,UX_DRAW=draw;
+let UX_SHOW=show;const UX_DRAW=draw;
 show=async function(t){
   if(UXT.on&&!UXT.sw&&t!==ui.tab&&!uxTabOkSalir())return;
   await UX_SHOW(t);
@@ -1326,6 +1331,44 @@ async function uxExpGenerar(){
 }
 /* envolver abrirFicha para registrar recientes */
 const UX_AF=abrirFicha;abrirFicha=async function(id,tab,per){uxRecordar(id);return UX_AF(id,tab,per)};
+
+/* ===== RENDIMIENTO: carga en paralelo, caché corta y respuesta inmediata ===== */
+const UXM={};
+function uxMemoLimpiar(){for(const k in UXM)delete UXM[k]}
+function uxMemoFresco(n){const now=Date.now();return Object.keys(UXM).some(k=>k.startsWith(n)&&UXM[k]&&!UXM[k].p&&now-UXM[k].t<30000)}
+function uxMemo(name,keyFn){
+  const f=window[name];if(typeof f!=='function')return;
+  window[name]=function(...a){
+    const k=name+(keyFn?'|'+keyFn():''),e=UXM[k],now=Date.now();
+    if(e&&(e.p||now-e.t<30000))return e.p||Promise.resolve();
+    const p=Promise.resolve().then(()=>f.apply(this,a)).then(v=>{if(UXM[k]&&UXM[k].p===p)UXM[k]={t:Date.now()};return v},er=>{if(UXM[k]&&UXM[k].p===p)delete UXM[k];throw er});
+    UXM[k]={p,t:now};return p;
+  };
+}
+['loadDash','loadDeadlines','loadCStats','loadFil','loadCfg','loadSched','loadSueldosAll'].forEach(n=>uxMemo(n));
+uxMemo('loadInicioExtra',()=>workPeriod());
+if(sb){
+  const of=sb.from.bind(sb);
+  sb.from=function(t){const q=of(t);['insert','update','upsert','delete'].forEach(m=>{const o=q[m];if(typeof o==='function')q[m]=function(...a){uxMemoLimpiar();return o.apply(q,a)}});return q};
+  const orpc=sb.rpc.bind(sb);
+  sb.rpc=function(n,...a){if(!/^(presencia_|portal_(iva|resumen|vencimientos|faltantes|contar|activo)|ux_|email_para)/.test(String(n)))uxMemoLimpiar();return orpc(n,...a)};
+  if(sb.functions&&sb.functions.invoke){const oi=sb.functions.invoke.bind(sb.functions);sb.functions.invoke=function(...a){uxMemoLimpiar();return oi(...a)}}
+}
+const UX_PRE={inicio:['loadDeadlines','loadDash','loadInicioExtra'],clientes:['loadCStats','loadDeadlines','loadDash','loadInicioExtra'],vencimientos:['loadDeadlines','loadFil'],anticipos:['loadDeadlines','loadFil'],cumplimiento:['loadDash','loadDeadlines'],avisos:['loadDash','loadDeadlines','loadCfg','loadSched'],reclamos:['loadDash','loadSched'],sueldos:['loadSueldosAll'],carga:['loadSueldosAll']};
+function uxInstante(t){
+  document.querySelectorAll('nav button').forEach(b=>{const m=/^show\('([^']+)'\)/.exec(b.getAttribute('onclick')||'');if(m)b.classList.toggle('on',m[1]===t)});
+  if(ui.ficha)return;const m=$('main');if(m)m.innerHTML='<div class="ux-skp"><div class="ux-sk" style="height:88px;border-radius:22px"></div><div class="ux-sk" style="height:140px;margin-top:16px;border-radius:18px"></div><div class="ux-sk" style="height:140px;margin-top:16px;border-radius:18px"></div></div>';
+}
+{
+  const _s=UX_SHOW;
+  UX_SHOW=async function(t){
+    if(t===ui.tab)uxMemoLimpiar();
+    const pre=(UX_PRE[t]||[]).filter(n=>typeof window[n]==='function');
+    if(t!==ui.tab&&pre.some(n=>!uxMemoFresco(n)))uxInstante(t);
+    if(pre.length)try{await Promise.all(pre.map(n=>window[n]()))}catch(e){}
+    return _s(t);
+  };
+}
 
 /* ===== Arranque / login ===== */
 async function init(){
@@ -3746,7 +3789,7 @@ async function loadCStats(){
   const m={};data.forEach(r=>{const o=m[r.client_id]||(m[r.client_id]={tot:0,fal:0});o.tot+=r.total;o.fal+=r.faltan});ui.cstats=m;
 }
 const SEL_IVA=['Responsable Inscripto','Monotributista','IVA Exento','No responsable'];
-async function loadDash(){const {data,error}=await sb.from('v_period_stats').select('*');if(error)throw error;ui.pst=data;await loadFil();await loadCfg();try{await loadSched()}catch(e){}}
+async function loadDash(){const [r]=await Promise.all([sb.from('v_period_stats').select('*'),loadFil(),loadCfg(),loadSched().catch(()=>{})]);if(r.error)throw r.error;ui.pst=r.data}
 async function loadCStats_old(){
   const v=await fetchAll((a,b)=>sb.from('vouchers').select('client_id,doc_status').range(a,b)),m={};
   v.forEach(x=>{const o=m[x.client_id]||(m[x.client_id]={tot:0,fal:0});o.tot++;if(x.doc_status==='no_recibida')o.fal++});ui.cstats=m;
