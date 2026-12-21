@@ -4049,7 +4049,7 @@ async function saveEncargado(e){
 }
 
 /* ===== Presentaciones (IVA / IIBB) y acceso a ARCA ===== */
-const ARCA_URL='https://www.arca.gob.ar/';
+const ARCA_URL='https://auth.afip.gob.ar/contribuyente_/login.xhtml';
 async function loadFil(){const [a,b]=await Promise.all([sb.from('tax_filings').select('*'),sb.from('tax_filing_files').select('*')]);if(a.error)throw a.error;if(b.error)throw b.error;ui.fil=a.data;ui.ffil=b.data}
 /** Qué declaraciones se controlan para un cliente: IVA, y IIBB (provincial o Convenio Multilateral). */
 const OBLIG={IVA:{n:'IVA',s:'IVA',t:'m',v:'presentado'},IVA_EXENTO:{n:'IVA Exento',s:'IVA Exento',t:'m',v:'presentado'},IIBB:{n:'IIBB',s:'IIBB',t:'m',v:'presentado'},F931:{n:'Cargas sociales F.931',s:'F.931',t:'m',v:'presentado'},GAN_ANT:{n:'Anticipos de Ganancias',s:'Anticipos',t:'m',v:'pagado'},GAN_DDJJ:{n:'Ganancias, DDJJ anual',s:'Ganancias',t:'a',v:'presentado'},BP:{n:'Bienes Personales',s:'BP',t:'a',v:'presentado'}};
@@ -4125,7 +4125,7 @@ async function deshacerPres(imp,per,cid){
 function abrirArca(){
   const c=ui.clients.find(x=>x.id===ui.ficha.id),cuit=c.cuit_ingreso||c.cuit;
   window.open(ARCA_URL,'_blank','noopener');
-  const ok=()=>{flash(`Se copió el CUIT ${cuitF(cuit)}${c.titular_ingreso?' (ingresa '+c.titular_ingreso+')':''}. En ARCA tocá "Iniciar sesión" y pegalo; la clave la completa tu navegador o la escribís vos.`);draw()};
+  const ok=()=>{flash(`Se copió el CUIT ${cuitF(cuit)}${c.titular_ingreso?' (ingresa '+c.titular_ingreso+')':''}. Pegalo en el campo de CUIT del ingreso a ARCA; la clave la completa tu navegador o la escribís vos.`);draw()};
   const fb=()=>{const a=document.createElement('textarea');a.value=cuit;document.body.appendChild(a);a.select();let k=false;try{k=document.execCommand('copy')}catch(e){}a.remove();k?ok():(flash(`No se pudo copiar solo. El CUIT de ingreso es ${cuitF(cuit)}.`,'warn'),draw())};
   navigator.clipboard?navigator.clipboard.writeText(cuit).then(ok,fb):fb();
 }
@@ -6187,7 +6187,13 @@ function iniCopiar(id){
   const ok=()=>iniToast('CUIT copiado: '+c.cuit),mal=()=>iniToast('No se pudo copiar: '+cuitF(c.cuit));
   try{navigator.clipboard.writeText(String(c.cuit)).then(ok,mal)}catch(e){mal()}
 }
-function iniArca(){window.open('https://auth.afip.gob.ar/contribuyente_/login.xhtml','_blank','noopener')}
+function iniArca(id){
+  window.open(ARCA_URL,'_blank','noopener');
+  const c=id&&ui.clients.find(x=>x.id===id);if(!c)return;const cuit=c.cuit_ingreso||c.cuit;
+  const ok=()=>uxToast('CUIT '+cuitF(cuit)+' copiado: pegalo en ARCA.','ok');
+  const fb=()=>{const a=document.createElement('textarea');a.value=cuit;document.body.appendChild(a);a.select();let k=false;try{k=document.execCommand('copy')}catch(e){}a.remove();k?ok():uxToast('No se pudo copiar solo. El CUIT es '+cuitF(cuit),'warn')};
+  navigator.clipboard?navigator.clipboard.writeText(cuit).then(ok,fb):fb();
+}
 function iniIr(k){ui.iniF=k;ui.cf=Object.assign({},ui.cf||{},{estado:'activos'});show('clientes')}
 function iniFilaDe(c){
   const wp=workPeriod(),cur=ui.pst.find(r=>r.client_id===c.id&&r.periodo.slice(0,7)===wp),nxt=ui.dl.filter(d=>diasHasta(d.fecha)>=0&&delC(d,c)).sort((a,b)=>a.fecha<b.fecha?-1:1)[0];
@@ -6232,7 +6238,7 @@ function iniCard(r,D,wp){
   const ant=D.ant?(D.ant==='ok'?tg('Anticipo pagado','grn'):D.ant==='env'?`<a href="#" onclick="irAnticipos('${wp}');return false" class="tag" style="text-decoration:none;background:var(--blu);color:var(--blut)">VEP enviado</a>`:`<a href="#" onclick="irAnticipos('${wp}');return false" class="tag" style="text-decoration:none;background:var(--amb);color:var(--ambt)">Anticipo pendiente</a>`):'';
   const acc=r.state==='exento'?`<button class="g sm" onclick="abrirFicha('${c.id}','present')">Presentaciones</button>`:r.state==='sin_importar'?`<button class="g sm" onclick="ui.cid='${c.id}';ui.periodo='${wp}';show('importar')">Importar</button>`:r.fal>0?`<button class="b sm" onclick="abrirFicha('${c.id}','pedir','${wp}')">Pedir facturas</button>`:`<button class="g sm" onclick="abrirComp('${c.id}','${wp}')">Comprobantes</button>`;
   return `<div class="card ini-c"><div class="ini-h"><span style="display:flex;align-items:center;min-width:0">${uxStar(c.id)}<a class="ini-n" onclick="abrirFicha('${c.id}')">${esc(c.razon_social)}</a></span>${est}</div>
-  <div class="ini-r"><span style="font-variant-numeric:tabular-nums">${cuitF(c.cuit)}</span><button class="g sm" title="Copiar el CUIT" onclick="iniCopiar('${c.id}')">Copiar</button><button class="g sm" title="Abrir el ingreso a ARCA" onclick="iniArca()">ARCA</button></div>
+  <div class="ini-r"><span style="font-variant-numeric:tabular-nums">${cuitF(c.cuit)}</span><button class="g sm" title="Copiar el CUIT" onclick="iniCopiar('${c.id}')">Copiar</button><button class="g sm" title="Abrir el ingreso a ARCA" onclick="iniArca('${c.id}')">ARCA</button></div>
   ${iva?`<div class="ini-r"><span class="ini-l">IVA aprox.</span><span>${iva}</span></div>`:''}
   <div class="ini-r"><span class="ini-l">Vence</span>${venc}</div>
   <div class="ini-r"><span class="ini-l">Falta</span>${decl}</div>
