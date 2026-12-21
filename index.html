@@ -4124,7 +4124,7 @@ async function deshacerPres(imp,per,cid){
 /** Abre ARCA en otra pestaña y copia el CUIT de ingreso. No es posible rellenar el formulario de ARCA desde acá. */
 function abrirArca(){
   const c=ui.clients.find(x=>x.id===ui.ficha.id),cuit=c.cuit_ingreso||c.cuit;
-  window.open(ARCA_URL,'_blank','noopener');
+  uxIrArca();
   const ok=()=>{flash(`Se copió el CUIT ${cuitF(cuit)}${c.titular_ingreso?' (ingresa '+c.titular_ingreso+')':''}. Pegalo en el campo de CUIT del ingreso a ARCA; la clave la completa tu navegador o la escribís vos.`);draw()};
   const fb=()=>{const a=document.createElement('textarea');a.value=cuit;document.body.appendChild(a);a.select();let k=false;try{k=document.execCommand('copy')}catch(e){}a.remove();k?ok():(flash(`No se pudo copiar solo. El CUIT de ingreso es ${cuitF(cuit)}.`,'warn'),draw())};
   navigator.clipboard?navigator.clipboard.writeText(cuit).then(ok,fb):fb();
@@ -6187,8 +6187,13 @@ function iniCopiar(id){
   const ok=()=>iniToast('CUIT copiado: '+c.cuit),mal=()=>iniToast('No se pudo copiar: '+cuitF(c.cuit));
   try{navigator.clipboard.writeText(String(c.cuit)).then(ok,mal)}catch(e){mal()}
 }
+function uxIrArca(){
+  let w=null;try{w=window.open(ARCA_URL,'_blank')}catch(e){}
+  if(w){try{w.opener=null}catch(e){}return}
+  uxModal(`<div class="uxb"><h3>Abrir ARCA</h3><p>El navegador bloqueó la ventana nueva. Tocá el botón para entrar (el CUIT ya quedó copiado).</p><div class="uxrow"><a class="b" style="text-align:center;padding:10px;border-radius:10px;text-decoration:none" href="${ARCA_URL}" target="_blank" rel="noopener" onclick="setTimeout(uxCerrar,300)">Ir al ingreso de ARCA</a></div><p class="s">Para que no vuelva a pasar, permití las ventanas emergentes de este sitio en tu navegador.</p></div>`,{w:460,nofocus:true});
+}
 function iniArca(id){
-  window.open(ARCA_URL,'_blank','noopener');
+  uxIrArca();
   const c=id&&ui.clients.find(x=>x.id===id);if(!c)return;const cuit=c.cuit_ingreso||c.cuit;
   const ok=()=>uxToast('CUIT '+cuitF(cuit)+' copiado: pegalo en ARCA.','ok');
   const fb=()=>{const a=document.createElement('textarea');a.value=cuit;document.body.appendChild(a);a.select();let k=false;try{k=document.execCommand('copy')}catch(e){}a.remove();k?ok():uxToast('No se pudo copiar solo. El CUIT es '+cuitF(cuit),'warn')};
