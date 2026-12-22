@@ -307,7 +307,7 @@ const I={
  ok:'<svg class="ico" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',clock:'<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
  chev:'<svg class="ico" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>',chevr:'<svg class="ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>'
 };
-const S={venc:null,docs:null,hay:null,PT:null,user:null,me:null,tab:'enviar',periodo:perHoy(),ivaPer:perHoy(),staged:[],envios:[],falt:null,iva:null,sending:false};
+const S={venc:null,docs:null,hay:null,PT:null,user:null,me:null,tab:'enviar',periodo:perHoy(),ivaPer:perHoy(),staged:[],envios:[],falt:null,iva:null,sending:false,pres:null,presN:6,papel:null,papelTodo:false};
 
 /* ---------- Avisos ---------- */
 function toast(t,k){const e=document.createElement('div');e.className='toast '+(k||'');e.setAttribute('role','status');e.textContent=t;document.body.appendChild(e);setTimeout(()=>{e.style.transition='opacity .3s';e.style.opacity=0;setTimeout(()=>e.remove(),320)},3600)}
@@ -343,7 +343,7 @@ async function iniciar(user){
   const {data,error}=await sb.rpc('portal_yo');
   if(error||!data){await sb.auth.signOut();return pantallaLogin('Esta cuenta no tiene acceso al portal de clientes.')}
   S.me=data;sb.rpc('portal_visto').then(()=>{},()=>{});
-  armar();cargarDocs(true);clearInterval(S.PT);hayLatir();S.PT=setInterval(hayLatir,45000);await Promise.all([cargarEnvios(),cargarFaltantes()]);
+  armar();cargarDocs(true);clearInterval(S.PT);hayLatir();S.PT=setInterval(hayLatir,45000);await Promise.all([cargarEnvios(),cargarFaltantes(),cargarPres(),cargarPapel()]);
 }
 
 /* ---------- Armado de la pantalla ---------- */
@@ -375,17 +375,18 @@ function pintarStats(){
 }
 function pintarTabs(){
   pintarStats();const nf=S.falt?S.falt.filter(x=>!x.enviado).length:0,nd=S.docs?S.docs.filter(d=>Date.now()-new Date(d.created_at)<7*864e5).length:0;
-  $('tabs').innerHTML=[['enviar','Enviar','Enviar',I.up],['faltan','Faltantes','Faltan',I.list,nf],['iva','IVA del mes','IVA',I.chart],['venc','Vencimientos','Vencen',I.cal],['docs','Documentos','Archivos',I.doc,nd],['bib','Mi biblioteca','Biblioteca',I.file]].map(([k,t,c,ic,n])=>`<button class="tab ${S.tab===k?'on':''}" onclick="irA('${k}')" aria-current="${S.tab===k}">${ic}<span class="tl">${t}</span><span class="ts">${c}</span>${n?`<span class="badge">${n}</span>`:''}</button>`).join('');
+  $('tabs').innerHTML=[['enviar','Enviar','Enviar',I.up],['faltan','Faltantes','Faltan',I.list,nf],['iva','IVA del mes','IVA',I.chart],['decl','Declaraciones presentadas','Presentadas',I.ok],['venc','Vencimientos','Vencen',I.cal],['docs','Documentos','Archivos',I.doc,nd],['bib','Mi biblioteca','Biblioteca',I.file]].map(([k,t,c,ic,n])=>`<button class="tab ${S.tab===k?'on':''}" onclick="irA('${k}')" aria-current="${S.tab===k}">${ic}<span class="tl">${t}</span><span class="ts">${c}</span>${n?`<span class="badge">${n}</span>`:''}</button>`).join('');
 }
 function irA(k){if(S.tab===k)return;S.tab=k;pintarTabs();ver();window.scrollTo({top:0,behavior:'smooth'})}
 function ver(){
   const v=$('view');if(!v)return;v.style.animation='none';void v.offsetWidth;v.style.animation='';
-  v.innerHTML=S.tab==='enviar'?vEnviar():S.tab==='faltan'?vFaltan():S.tab==='venc'?vVenc():S.tab==='docs'?vDocs():S.tab==='bib'?vBib():vIva();
+  v.innerHTML=S.tab==='enviar'?vEnviar():S.tab==='faltan'?vFaltan():S.tab==='venc'?vVenc():S.tab==='docs'?vDocs():S.tab==='bib'?vBib():S.tab==='decl'?vDecl():vIva();
   if(S.tab==='enviar'){pintarStaged();pintarHist();bindDrop()}
   if(S.tab==='iva')cargarIva();
   if(S.tab==='venc')cargarVenc();
   if(S.tab==='docs')cargarDocs();
   if(S.tab==='bib')cargarBib();
+  if(S.tab==='decl'&&S.pres===null)cargarPres();
 }
 
 /* ---------- Enviar ---------- */
@@ -513,13 +514,13 @@ async function cargarFaltantes(){
   const {data,error}=await sb.rpc('portal_faltantes');
   S.falt=error?null:(data||[]);pintarTabs();if(S.tab==='faltan')ver();
 }
-function vFaltan(){return vFaltan0()+resBancHtml()}
+function vFaltan(){return vFaltan0()+papelHtml()+resBancHtml()}
 function vFaltan0(){
   if(S.falt===null)return `<div class="sk"></div><div class="sk"></div><div class="sk"></div>`;
   if(!S.falt.length)return `<div class="card"><div class="empty"><span class="big">🎉</span><b style="font-size:18px;color:var(--tx)">¡Estás al día!</b><br>No hay facturas pendientes de enviar.</div></div>`;
   const pend=S.falt.filter(x=>!x.enviado).length,porMes=new Map();S.falt.forEach(x=>{const m=String(x.fecha).slice(0,7);if(!porMes.has(m))porMes.set(m,[]);porMes.get(m).push(x)});
   return `<div class="card"><h3>${pend?`Nos faltan ${pend} factura${pend===1?'':'s'}`:'Ya enviaste todo lo que faltaba'}</h3><p class="s" style="margin:4px 0 0">Son comprobantes que figuran en ARCA a tu nombre. Tocá <b>Subir</b> y mandanos la factura (foto o PDF).</p>
-  ${[...porMes].map(([m,L])=>`<div class="mes">${esc(perTxt(m))}</div>${L.map(x=>`<div class="row"><div class="m"><b>${esc(x.emisor_nombre||'Proveedor')}</b><span class="s">${esc(fAR(x.fecha))} · ${esc(TIPOS[x.tipo_cmp]||'Comprobante')} ${esc(nroF(x.punto_venta,x.numero))} · ${money(x.importe_total)}</span></div>${x.enviado?`<span class="chip c-rev">Enviada</span>`:`<button class="btn sm" onclick="subirFalta('${x.id}')">${I.up} Subir</button>`}</div>`).join('')}`).join('')}</div>`;
+  ${[...porMes].map(([m,L])=>`<div class="mes">${esc(perTxt(m))}</div>${presDe('IVA',m)?`<div class="msg inf" style="margin:6px 0 2px;font-size:13px">El IVA de este mes ya está presentado. Igual podés mandarnos estas facturas: las tomamos para el período siguiente.</div>`:''}${L.map(x=>`<div class="row"><div class="m"><b>${esc(x.emisor_nombre||'Proveedor')}</b><span class="s">${esc(fAR(x.fecha))} · ${esc(TIPOS[x.tipo_cmp]||'Comprobante')} ${esc(nroF(x.punto_venta,x.numero))} · ${money(x.importe_total)}</span></div>${x.enviado?`<span class="chip c-rev">Enviada</span>`:`<button class="btn sm" onclick="subirFalta('${x.id}')">${I.up} Subir</button>`}</div>`).join('')}`).join('')}</div>`;
 }
 S.resP=null;
 async function cargarRes(){
@@ -534,6 +535,54 @@ function resBancHtml(){
 }
 function enviarResumen(m){S.modo='res';S.periodo=m;S.tab='enviar';pintarTabs();ver();window.scrollTo({top:0,behavior:'smooth'})}
 function subirFalta(id){S.target=id;$('ffalta').click()}
+
+
+/* ---------- Declaraciones presentadas (IVA / IIBB) ---------- */
+const PRES_NOTA='Si tenés facturas o tickets que no aparecen en el listado de ese período, igual podés traerlos: los tomamos para el período siguiente.';
+let presP=null;
+function cargarPres(){
+  if(presP)return presP;
+  presP=sb.rpc('portal_presentaciones',{meses:18}).then(({data,error})=>{S.pres=error?[]:(data||[]);presP=null;if(S.tab==='decl'||S.tab==='iva'||S.tab==='faltan')ver()},()=>{S.pres=[];presP=null});
+  return presP;
+}
+const presDe=(imp,per)=>(S.pres||[]).find(x=>x.impuesto===imp&&x.periodo===per);
+function presEstado(x){
+  const n=v=>v===null||v===undefined?null:Number(v);
+  if(!x.leido||n(x.a_pagar)===null)return {t:'Presentada',k:'c-rec',sub:'El estudio te va a confirmar el resultado.'};
+  if(n(x.a_pagar)>0.005)return {t:'Da a pagar',k:'c-rev',monto:n(x.a_pagar)};
+  const fav=(n(x.saldo_libre)||0)+(n(x.saldo_tecnico)||0)+(n(x.a_favor)||0);
+  return {t:'No da a pagar',k:'c-ok',sub:fav>0.005?'Quedó saldo a favor.':'Quedó en cero.'};
+}
+function presCard(x){
+  const e=presEstado(x),kv=(t,v)=>v===null||v===undefined?'':`<div class="kv"><span>${t}</span><b>${money(v)}</b></div>`,N=v=>v===null||v===undefined?null:Number(v);
+  const det=x.impuesto==='IVA'?kv('IVA de tus ventas (débito)',N(x.debito))+kv('IVA de tus compras (crédito)',N(x.credito))+kv('Retenciones y percepciones',N(x.retenciones))+kv('Saldo técnico a favor',N(x.saldo_tecnico))+kv('Saldo de libre disponibilidad',N(x.saldo_libre)):kv('Saldo a favor',N(x.a_favor));
+  return `<div class="card" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap"><div><b style="font-size:17px">${esc(IMPN[x.impuesto]||x.impuesto)} · ${esc(perTxt(x.periodo))}</b><div class="s" style="margin-top:3px">Presentado el ${esc(fAR(x.presentado))}</div></div><span class="chip ${e.k}">${e.t}</span></div>
+  ${e.monto!==undefined?`<div class="kv" style="margin-top:8px"><span><b>Importe a pagar</b></span><b style="font-size:18px">${money(e.monto)}</b></div>`:''}
+  ${e.sub?`<div class="s" style="margin-top:8px">${e.sub}</div>`:''}
+  ${det?`<div style="margin-top:6px">${det}</div>`:''}</div>`;
+}
+function vDecl(){
+  if(S.pres===null)return `<div class="sk"></div><div class="sk"></div>`;
+  const L=S.pres.filter(x=>String(x.periodo)>='0'),pers=[...new Set(L.map(x=>x.periodo))].sort().reverse(),ver=pers.slice(0,S.presN);
+  const cab=`<div class="card" style="margin-bottom:12px"><b style="font-size:17px">Declaraciones presentadas</b><div class="s" style="margin-top:3px">Acá ves cuándo presentamos tu IVA e Ingresos Brutos de cada mes y si dio a pagar.</div></div>`;
+  if(!pers.length)return cab+`<div class="card"><div class="empty"><span class="big">🗓️</span><b style="font-size:18px;color:var(--tx)">Todavía no hay declaraciones presentadas</b><br>Cuando el estudio presente tu IVA o Ingresos Brutos, vas a verlo acá.</div></div>`;
+  return cab+`<div class="msg inf"><b>Importante:</b> ${PRES_NOTA}</div>`+ver.map(per=>`<div class="mes">${esc(perTxt(per))}</div>${L.filter(x=>x.periodo===per).map(presCard).join('')}`).join('')+(pers.length>S.presN?`<button class="btn g" style="width:100%" onclick="S.presN+=6;ver()">Ver períodos anteriores</button>`:'');
+}
+/* ---------- Facturas recibidas en papel ---------- */
+async function cargarPapel(){
+  const d=new Date();d.setMonth(d.getMonth()-(S.papelTodo?36:6));d.setDate(1);
+  const {data,error}=await sb.rpc('portal_papel',{desde:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-01'});
+  S.papel=error?null:(data||[]);if(S.tab==='faltan')ver();
+}
+function papelHtml(){
+  if(S.papel===null)return '';
+  const cab=`<h3>Facturas que ya recibimos en papel</h3><p class="s" style="margin:4px 0 0">Son las facturas que nos entregaste en papel y ya tenemos registradas. Revisá que estén todas para llevar un mejor control.</p>`;
+  if(!S.papel.length)return `<div class="card" style="margin-top:14px">${cab}<div class="s" style="margin-top:10px">Todavía no registramos facturas en papel en este tiempo.</div>${S.papelTodo?'':`<button class="btn g sm" style="margin-top:10px" onclick="S.papelTodo=true;cargarPapel()">Ver más antiguas</button>`}</div>`;
+  const porMes=new Map();S.papel.forEach(x=>{const m=String(x.fecha).slice(0,7);if(!porMes.has(m))porMes.set(m,[]);porMes.get(m).push(x)});
+  return `<div class="card" style="margin-top:14px">${cab}<div class="s" style="margin-top:6px"><b>${S.papel.length}</b> factura${S.papel.length===1?'':'s'} en papel recibida${S.papel.length===1?'':'s'}</div>
+  ${[...porMes].map(([m,L])=>`<div class="mes">${esc(perTxt(m))} · ${L.length}</div>${L.map(x=>`<div class="row"><div class="m"><b>${esc(x.emisor_nombre||'Proveedor')}</b><span class="s">${esc(fAR(x.fecha))} · ${esc(TIPOS[x.tipo_cmp]||'Comprobante')} ${esc(nroF(x.punto_venta,x.numero))} · ${money(x.importe_total)}${x.recibida?' · Recibida el '+esc(fAR(x.recibida)):''}</span></div><span class="chip c-ok">Recibida ✓</span></div>`).join('')}`).join('')}
+  ${S.papelTodo?'':`<button class="btn g sm" style="margin-top:12px" onclick="S.papelTodo=true;cargarPapel()">Ver más antiguas</button>`}</div>`;
+}
 
 /* ---------- IVA estimado ---------- */
 function ivaCalcular(p){
@@ -564,6 +613,8 @@ function movIva(k){S.ivaPer=perMov(S.ivaPer,k);ver()}
 async function cargarIva(){
   const per=S.ivaPer,box=$('ivabox');if(!box)return;
   if(S.me.exento){box.innerHTML=`<div class="card"><div class="empty"><span class="big">✅</span><b style="font-size:18px;color:var(--tx)">Tu condición es IVA Exento</b><br>El IVA se presenta en cero, no hay nada para estimar.</div></div>`;return}
+  if(S.pres===null)await cargarPres();if(S.tab!=='iva'||per!==S.ivaPer)return;
+  const pr=presDe('IVA',per);if(pr){box.innerHTML=presCard(pr)+`<div class="msg inf"><b>Importante:</b> ${PRES_NOTA}</div>`;return}
   const {data,error}=await sb.rpc('portal_iva',{per});if(S.tab!=='iva'||per!==S.ivaPer)return;
   if(error||!data){box.innerHTML=`<div class="msg err">No pudimos calcular el IVA ahora. Probá de nuevo en un rato.</div>`;return}
   if(!data.cargado){box.innerHTML=`<div class="card"><div class="empty"><span class="big">🗓️</span><b style="font-size:18px;color:var(--tx)">Todavía no hay datos de ${esc(perTxt(per))}</b><br>Cuando el estudio cargue tus compras y ventas del mes, vas a ver acá el IVA estimado.</div></div>`;return}
