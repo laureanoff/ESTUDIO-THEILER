@@ -134,6 +134,25 @@ html[data-theme=light] .cl:hover,html[data-theme=light] .kpi.ini-k:hover{box-sha
 #wg .wgt{font:700 30px/1 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 #wg .wgi{padding:9px 11px;border-radius:14px;cursor:pointer;margin-top:7px;background:rgba(255,255,255,.06);border:1px solid var(--bd);transition:transform .32s cubic-bezier(.34,1.56,.64,1),background .2s,border-color .2s}
 #wg .wgi:hover{transform:translateY(-2px);background:var(--card2);border-color:rgba(45,212,191,.45)}
+
+/* hora flotante moderna */
+#wg:not(.wgmin){background:linear-gradient(160deg,rgba(45,212,191,.07),rgba(59,130,246,.07)),var(--bg)!important}
+#wg{width:330px;padding:16px 16px 14px;border-radius:24px;backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);box-shadow:0 18px 50px rgba(5,12,40,.35);border:1px solid var(--bd);overflow-x:hidden}
+#wg::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#2dd4bf,#3b82f6,#8b5cf6)}
+#wg .wgs{font-size:12px;font-weight:600;color:var(--pri,#2dd4bf);margin-bottom:4px;letter-spacing:.02em}
+#wg .wgt{font:800 40px/1 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.03em}
+#wg .wgt small{font-size:16px;font-weight:600;opacity:.55;margin-left:4px;letter-spacing:0}
+#wg .wgc{font-style:normal;animation:wgb 1s steps(2,start) infinite}@keyframes wgb{50%{opacity:.25}}
+#wg .wgh .s{margin-top:5px}
+#wg .wgw{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;background:linear-gradient(135deg,rgba(59,130,246,.18),rgba(45,212,191,.12))}
+#wg .wgwi{font-size:30px;line-height:1}#wg .wgwt{display:flex;flex-direction:column;line-height:1.15}#wg .wgwt b{font-size:22px}#wg .wgwt span{font-size:12px;opacity:.8}
+#wg .wgwv{text-align:right;font-size:11px;line-height:1.4}
+#wg .wgsec{margin:14px 0 2px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.65}
+#wg .wgv{border-left:3px solid var(--u);padding-left:10px}
+#wg .wgvh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#wg .wgchip{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;color:var(--u);background:rgba(127,140,200,.16)}
+#wg.wgmin{backdrop-filter:blur(10px);padding:6px 8px}#wg.wgmin::before{display:none}#wg.wgmin b{font-variant-numeric:tabular-nums;letter-spacing:.02em}
+@media(prefers-reduced-motion:reduce){#wg .wgc{animation:none}}
 @media(max-width:900px){#wg{display:none}}
 /* ===== Fluidez, fondo nuevo (ondas + luces fijas) y animaciones en todo ===== */
 :root{--waves:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='90' viewBox='0 0 320 90'%3E%3Cpath d='M0 45C53 10 107 10 160 45S267 80 320 45' fill='none' stroke='%23FFFFFF' stroke-opacity='.055' stroke-width='1.2'/%3E%3C/svg%3E")}
@@ -460,12 +479,51 @@ html[data-theme=light] .uxm{background:#fff}
 /* favoritos, calculadoras */
 .uxstar{cursor:pointer;color:#fbbf24;font-size:16px;margin-right:6px;user-select:none;opacity:.7}.uxstar.on,.uxstar:hover{opacity:1}
 .uxchips{display:flex;gap:6px;flex-wrap:wrap}.uxchipc{width:auto;margin:0;padding:4px 11px;border-radius:99px;font-size:12px}
-#uxCalc{position:fixed;left:252px;bottom:16px;width:330px;max-width:calc(100vw - 24px);z-index:9050;border-radius:18px;background:var(--bg,#0b1330);color:var(--tx);border:1px solid var(--bd);box-shadow:0 20px 60px rgba(0,0,0,.5);padding:12px 14px;animation:uxPop .2s ease both}
+#uxCalc{position:fixed;left:252px;bottom:16px;width:348px;max-width:calc(100vw - 24px);z-index:9050;border-radius:18px;background:var(--bg,#0b1330);color:var(--tx);border:1px solid var(--bd);box-shadow:0 20px 60px rgba(0,0,0,.5);padding:12px 14px;animation:uxPop .2s ease both}
 html[data-theme=light] #uxCalc{background:#fff}
 .uxcal-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.uxcal-h button{width:auto;margin:0;background:transparent;border:0;color:inherit;cursor:pointer;font-size:16px}
 .uxcal-b label{display:block;margin:8px 0 0;font-size:12px}.uxcal-b input,.uxcal-b select,.uxcal-b textarea{width:100%;margin-top:3px}
 #uxCalc .uxtab button{padding:4px 2px;font-size:12px}
 .uxcp{width:auto;margin:0;padding:1px 6px;background:transparent;border:0;color:var(--mut);cursor:pointer}
+
+#uxCalc{backdrop-filter:blur(14px);background:linear-gradient(160deg,rgba(18,28,70,.97),rgba(9,16,44,.97))!important;outline:none}
+html[data-theme=light] #uxCalc{background:linear-gradient(160deg,#fff,#eef3ff)!important}
+#uxCalc .uxtab{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#uxCalc .uxtab button{padding:6px 4px;font-size:12px;border-radius:10px;white-space:nowrap}
+.uxres{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.uxr{display:grid;grid-template-columns:1fr auto 26px;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(127,140,200,.12)}
+.uxr .uxkk{font-size:12px;opacity:.8}.uxr .uxv{font-size:15px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cb-d{margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.22);text-align:right;min-height:96px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;overflow:hidden}
+html[data-theme=light] .cb-d{background:rgba(30,50,120,.07)}
+.uxbh{color:var(--tx);font-size:11px;opacity:.6}.uxbl{cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.uxbl:hover{opacity:1;text-decoration:underline}
+.uxbe{color:var(--tx);font-size:22px;font-weight:600;word-break:break-all;line-height:1.2;font-variant-numeric:tabular-nums}.uxbe.big{font-size:30px;font-weight:800}
+.uxbr{color:var(--tx);font-size:15px;opacity:.75;min-height:20px;font-variant-numeric:tabular-nums}
+.uxbk{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px}
+#uxCalc .uxk{margin:0;width:auto;padding:12px 0;font-size:17px;font-weight:600;border-radius:12px;border:1px solid var(--bd);background:rgba(127,140,200,.14);color:inherit;cursor:pointer;transition:transform .08s,background .15s}
+#uxCalc .uxk:hover{background:rgba(127,140,200,.28)}#uxCalc .uxk:active{transform:scale(.94)}
+#uxCalc .uxk.op{background:rgba(45,212,191,.18);color:var(--pri,#2dd4bf)}#uxCalc .uxk.fn{background:rgba(127,140,200,.24);font-size:15px}
+#uxCalc .uxk.eq{grid-column:span 3;background:var(--pri,#2dd4bf);color:var(--prit,#031c19);border:0}#uxCalc .uxk.cp2{font-size:13px}
+
+/* widgets de inicio */
+.uxwrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin:0 0 16px}
+.uxwc,.uxwi{border-radius:20px;padding:14px 16px;background:var(--card);border:1px solid var(--bd);box-shadow:0 10px 30px rgba(10,20,60,.12);position:relative;overflow:hidden}
+.uxwc::before,.uxwi::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#2dd4bf,#3b82f6,#8b5cf6)}
+.uxwh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.uxwh .g{width:auto;margin:0}
+.uxwg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.uxwl{font-size:11px;font-weight:700;opacity:.55;padding:2px 0}
+#main .uxwd{position:relative;margin:0;width:auto;padding:7px 0;border-radius:10px;border:1px solid transparent;background:transparent;color:inherit;font-size:13px;font-variant-numeric:tabular-nums;cursor:pointer}
+#main .uxwd:hover{background:var(--card2)}#main .uxwd.fin{opacity:.6}#main .uxwd.fer{color:#ef4444;font-weight:700;background:rgba(239,68,68,.1);opacity:1}
+#main .uxwd.hoy{background:var(--pri,#2dd4bf);color:var(--prit,#031c19);font-weight:800;opacity:1}#main .uxwd.sel{border-color:var(--pri,#2dd4bf);box-shadow:0 0 0 2px rgba(45,212,191,.25)}
+.uxwd em,.uxwlg em{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:3px}.uxwd em{position:absolute;left:50%;bottom:2px;margin:0;transform:translateX(-50%)}
+.uxwlg{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;opacity:.75;margin-top:8px}.uxwfer{color:#ef4444;font-weight:600}
+.uxwdet{margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(127,140,200,.12)}
+.uxwv{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--bd);cursor:pointer;font-size:13px}.uxwv:first-of-type{margin-top:6px}
+.uxwk{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,rgba(59,130,246,.16),rgba(45,212,191,.12));margin-bottom:8px;font-size:12px}.uxwk b{font-size:20px;white-space:nowrap}
+.uxwt{display:flex;flex-direction:column;gap:2px}.uxwtr{display:grid;grid-template-columns:1.1fr 1fr 1.2fr 56px;gap:6px;align-items:center;padding:6px 8px;border-radius:8px;font-size:13px;font-variant-numeric:tabular-nums}
+.uxwtr:nth-child(even){background:rgba(127,140,200,.08)}.uxwtr.h{font-size:11px;opacity:.6;font-weight:700}.uxwtr.h span:nth-child(2),.uxwtr.h span:nth-child(3){text-align:right}.uxwtr b{text-align:right}.uxwa{display:flex;justify-content:flex-end}
+.uxwf{display:grid;grid-template-columns:1.3fr 1fr 1fr auto;gap:6px;margin-top:10px}.uxwf input{width:100%;min-width:0;margin:0}.uxwf .b{margin:0;width:auto}
+@media(max-width:600px){.uxwf{grid-template-columns:1fr 1fr}}
+@media print{.uxwrap{display:none!important}}
 @media(max-width:700px){#uxCalc{left:12px}}
 @media print{#uxCalc{display:none!important}}
 .ux-skp{padding:0}
@@ -722,6 +780,66 @@ async function uxCumCargar(){
 }
 const uxYaFelicite=p=>UX.felics.some(f=>f.de_persona===uxKey()&&f.para_persona===p&&f.fecha===uxHoy().iso);
 function uxMisFelics(){return UX.felics.filter(f=>f.para_persona===uxKey())}
+
+/* ===== WIDGETS DE INICIO: Calendario + Índices y tasas ===== */
+const UXW={ind:[],fer:[],ok:false,cargando:false,err:null,y:null,m:null,sel:null,f:{mes:'',ipc:'',tasa:'',nom:''}};
+const UXW_FER={'1-1':'Año Nuevo','24-3':'Día de la Memoria','2-4':'Día de Malvinas','1-5':'Día del Trabajador','25-5':'Revolución de Mayo','20-6':'Paso a la Inmortalidad de Belgrano','9-7':'Día de la Independencia','8-12':'Inmaculada Concepción','25-12':'Navidad'};
+const UXW_MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const uxwIso=(y,m,d)=>y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+function uxwFeriado(iso){const [y,m,d]=iso.split('-').map(Number);const c=UXW.fer.find(x=>x.fecha===iso);return c?c.nombre:(UXW_FER[d+'-'+m]||null)}
+async function uxwCargar(){
+  if(UXW.cargando)return;UXW.cargando=true;
+  try{const [a,b]=await Promise.all([sb.from('ux_indices').select('*').order('mes',{ascending:false}),sb.from('ux_feriados').select('*').order('fecha')]);
+    if(a.error||b.error)throw (a.error||b.error);UXW.ind=a.data||[];UXW.fer=b.data||[];UXW.ok=true;UXW.err=null}catch(e){UXW.err=errTxt(e)}
+  UXW.cargando=false;uxPintarInicio();
+}
+function uxwCal(){
+  const hoy=new Date();if(UXW.y==null){UXW.y=hoy.getFullYear();UXW.m=hoy.getMonth()}
+  const y=UXW.y,m=UXW.m,off=(new Date(y,m,1).getDay()+6)%7,nd=new Date(y,m+1,0).getDate(),hIso=isoLocal(hoy);
+  if(!UXW.sel)UXW.sel=hIso;
+  const V={};(ui.dl||[]).forEach(d=>{(V[d.fecha]=V[d.fecha]||[]).push(d)});
+  const col=n=>n<0?'#94a3b8':n<=2?'#ef4444':n<=7?'#f59e0b':'#2dd4bf';
+  let c='';for(let i=0;i<off;i++)c+='<i></i>';
+  for(let d=1;d<=nd;d++){const iso=uxwIso(y,m,d),w=(off+d-1)%7,fer=uxwFeriado(iso),v=V[iso];
+    c+=`<button class="uxwd${iso===hIso?' hoy':''}${iso===UXW.sel?' sel':''}${fer?' fer':''}${w>=5?' fin':''}" onclick="UXW.sel='${iso}';uxPintarInicio()" title="${esc(fer||'')}">${d}${v?`<em style="background:${col(diasHasta(iso))}"></em>`:''}</button>`}
+  const sel=UXW.sel,fer=uxwFeriado(sel),vs=V[sel]||[],custom=UXW.fer.find(x=>x.fecha===sel),[sy,sm,sd]=sel.split('-').map(Number);
+  const det=`<div class="uxwdet"><b>${sd} de ${UXW_MES[sm-1].toLowerCase()}</b>${fer?` · <span class="uxwfer">🎌 ${esc(fer)}</span>`:''}
+   ${vs.length?vs.map(d=>{const n=afectados(d).length;return `<div class="uxwv" onclick="show('vencimientos')"><span>${esc(d.descripcion)}</span><span class="s">${n} cliente${n===1?'':'s'}</span></div>`}).join(''):'<div class="s">Sin vencimientos este día.</div>'}
+   ${custom?`<button class="g sm" onclick="uxwFerQuitar('${sel}')">Quitar feriado</button>`:!UXW_FER[sd+'-'+sm]?`<div class="uxrow" style="margin-top:8px;flex-wrap:nowrap"><input type="text" placeholder="Marcar como feriado (nombre)" value="${esc(UXW.f.nom)}" oninput="UXW.f.nom=this.value" style="flex:1"><button class="g sm" onclick="uxwFerPoner('${sel}')">Marcar</button></div>`:''}</div>`;
+  return `<div class="uxwc"><div class="uxwh"><button class="g sm" onclick="uxwMes(-1)" aria-label="Mes anterior">‹</button><b>${UXW_MES[m]} ${y}</b><button class="g sm" onclick="uxwMes(1)" aria-label="Mes siguiente">›</button></div>
+   <div class="uxwg">${['L','M','M','J','V','S','D'].map(x=>`<span class="uxwl">${x}</span>`).join('')}${c}</div>
+   <div class="uxwlg"><span><em style="background:#ef4444"></em>vence ya</span><span><em style="background:#f59e0b"></em>esta semana</span><span><em style="background:#2dd4bf"></em>más adelante</span><span class="uxwfer">🎌 feriado</span></div>${det}</div>`;
+}
+function uxwMes(n){let m=UXW.m+n,y=UXW.y;if(m<0){m=11;y--}if(m>11){m=0;y++}UXW.m=m;UXW.y=y;uxPintarInicio()}
+async function uxwFerPoner(iso){const nom=(UXW.f.nom||'').trim()||'Feriado';const {error}=await sb.from('ux_feriados').upsert({fecha:iso,nombre:nom,updated_by:me.id,updated_at:new Date().toISOString()},{onConflict:'fecha'});if(error)return uxToast('No se pudo guardar: '+errTxt(error),'err');UXW.f.nom='';uxToast('Feriado marcado.');uxwCargar()}
+async function uxwFerQuitar(iso){const {error}=await sb.from('ux_feriados').delete().eq('fecha',iso);if(error)return uxToast('No se pudo quitar: '+errTxt(error),'err');uxToast('Feriado quitado.');uxwCargar()}
+function uxwAcum(){const L=UXW.ind.filter(r=>r.ipc!==null&&r.ipc!==undefined).slice(0,12);if(!L.length)return null;return {n:L.length,v:(L.reduce((a,r)=>a*(1+Number(r.ipc)/100),1)-1)*100,d:L[L.length-1].mes,h:L[0].mes}}
+const uxwMesTxt=m=>{const [y,n]=m.split('-');return UXW_MES[+n-1].slice(0,3)+' '+y};
+function uxwIdx(){
+  const L=UXW.ind.slice(0,6),A=uxwAcum(),F=UXW.f;
+  return `<div class="uxwi"><div class="uxwh"><b>📈 Índices y tasas</b><button class="g sm" onclick="uxCalc();UXC.tab='act';uxCalcPintar()">Usar en calculadora</button></div>
+  ${A?`<div class="uxwk"><span>IPC acumulado · ${A.n} mes${A.n===1?'':'es'} (${uxwMesTxt(A.d)} a ${uxwMesTxt(A.h)})</span><b>${uxFm(A.v)} %</b></div>`:''}
+  ${L.length?`<div class="uxwt"><div class="uxwtr h"><span>Mes</span><span>IPC %</span><span>Tasa mensual %</span><span></span></div>${L.map(r=>`<div class="uxwtr"><span>${uxwMesTxt(r.mes)}</span><b>${r.ipc==null?'—':uxFm(Number(r.ipc))}</b><b>${r.tasa==null?'—':uxFm(Number(r.tasa))}</b><span class="uxwa"><button class="uxcp" title="Editar" onclick="uxwEd('${r.mes}')">✎</button><button class="uxcp" title="Eliminar" onclick="uxwDel('${r.mes}')">✕</button></span></div>`).join('')}</div>`:`<div class="s" style="margin:8px 0">${UXW.err?'No se pudieron cargar los datos: '+esc(UXW.err):UXW.ok?'Todavía no cargaste ningún mes. Cargá el IPC del INDEC y la tasa de ARCA una vez por mes.':'Cargando…'}</div>`}
+  <div class="uxwf"><input type="month" value="${esc(F.mes)}" oninput="UXW.f.mes=this.value" aria-label="Mes"><input type="text" inputmode="decimal" placeholder="IPC %" value="${esc(F.ipc)}" oninput="UXW.f.ipc=this.value" aria-label="IPC"><input type="text" inputmode="decimal" placeholder="Tasa %" value="${esc(F.tasa)}" oninput="UXW.f.tasa=this.value" aria-label="Tasa mensual"><button class="b sm" onclick="uxwGuardar()">Guardar</button></div>
+  <div class="s" style="margin-top:6px">Los valores los cargás vos (IPC mensual del INDEC y tasa resarcitoria vigente de ARCA). Es una referencia interna: verificá siempre con la fuente oficial.</div></div>`;
+}
+function uxwEd(mes){const r=UXW.ind.find(x=>x.mes===mes);if(!r)return;const f=n=>n==null?'':String(n).replace('.',',');UXW.f.mes=r.mes;UXW.f.ipc=f(r.ipc);UXW.f.tasa=f(r.tasa);uxPintarInicio()}
+async function uxwGuardar(){
+  const F=UXW.f,ipc=F.ipc.trim()?uxNum(F.ipc):null,tasa=F.tasa.trim()?uxNum(F.tasa):null;
+  if(!/^\d{4}-\d{2}$/.test(F.mes))return uxToast('Elegí el mes.','warn');
+  if(ipc===null&&tasa===null)return uxToast('Cargá el IPC, la tasa o ambos.','warn');
+  if((ipc!==null&&!Number.isFinite(ipc))||(tasa!==null&&!Number.isFinite(tasa)))return uxToast('Revisá los números: usá coma para los decimales.','warn');
+  const {error}=await sb.from('ux_indices').upsert({mes:F.mes,ipc,tasa,updated_by:me.id,updated_at:new Date().toISOString()},{onConflict:'mes'});
+  if(error)return uxToast('No se pudo guardar: '+errTxt(error),'err');
+  UXW.f.mes=UXW.f.ipc=UXW.f.tasa='';uxToast('Guardado.');uxwCargar();
+}
+async function uxwDel(mes){if(!confirm('¿Eliminar los valores de '+uxwMesTxt(mes)+'?'))return;const {error}=await sb.from('ux_indices').delete().eq('mes',mes);if(error)return uxToast('No se pudo eliminar: '+errTxt(error),'err');uxwCargar()}
+function uxWidHtml(){
+  if(!me||!prof||(typeof isLiq==='function'&&isLiq()))return '';
+  if(!UXW.ok&&!UXW.cargando&&!UXW.err)setTimeout(uxwCargar,0);
+  return `<div class="uxwrap">${uxwCal()}${uxwIdx()}</div>`;
+}
+
 function uxInicioHtml(){
   if(!me||!prof)return '';
   const h=uxHoy(),yo=uxKey(),otros=UX.cumples.filter(c=>c.persona!==yo);
@@ -735,6 +853,7 @@ function uxInicioHtml(){
   if(rec.length&&!uxEsHoyCumple((UX.row||{}).bd_dia||0,(UX.row||{}).bd_mes||0))o+=`<div class="uxcard mini"><h4>💌 Felicitaciones recibidas${sinLeer?` <span class="tag">${sinLeer}</span>`:''}</h4>${rec.slice(0,3).map(f=>`<div class="li"><span class="uxav">${esc(f.de_persona[0])}</span><span class="n"><b>${esc(f.de_persona)}</b>: ${esc(f.emoji?f.emoji+' ':'')}${esc(f.mensaje||'')}</span></div>`).join('')}<button class="g sm" onclick="uxCumpleModal()">Ver todas</button></div>`;
   if(prox.length)o+=`<div class="uxcard mini"><h4>📅 Próximos cumpleaños</h4>${prox.map(({c,d})=>`<div class="li"><span class="uxav">${esc(c.persona[0])}</span><span class="n"><b>${esc(c.persona)}</b> · ${String(c.dia).padStart(2,'0')}/${String(c.mes).padStart(2,'0')}</span><span class="s">${d===1?'mañana':'en '+d+' días'}</span></div>`).join('')}</div>`;
   o+=uxFavHtml();
+  o+=uxWidHtml();
   return o;
 }
 const uxInicioExtra=()=>`<div id="uxInicio">${uxInicioHtml()}</div>`;
@@ -804,7 +923,7 @@ async function uxPerfilGuardar(){
 /* ===== Botones del menú lateral ===== */
 function uxNavHtml(){
   const n=uxNoLeidas(),r=UX.row,cum=r&&r.bd_dia&&uxEsHoyCumple(r.bd_dia,r.bd_mes);
-  return `${cum?'<div class="uxbd">🎂 ¡Feliz cumpleaños!</div>':''}<div class="uxnavb" id="uxNav"><button class="g" onclick="uxNovHistorial()" title="Novedades del sistema">📣 Novedades${n?`<span class="uxdot" title="${n} sin leer"></span>`:''}</button><button class="g" onclick="uxNotasPanel()" title="Mis notas">📝 Notas${UXN.list.filter(n=>!n.archivada).length?` (${UXN.list.filter(n=>!n.archivada).length})`:''}</button><button class="g" onclick="uxPerfil()" title="Mi perfil y preferencias">👤 Perfil</button><button class="g ic" onclick="uxFavPanel()" title="Clientes favoritos y recientes">⭐</button><button class="g ic" onclick="uxCalc()" title="Calculadoras (Ctrl+Alt+C)">🧮</button><button class="g ic" onclick="uxExpPanel()" title="Exportación masiva de Libros IVA">📦</button><button class="g ic" onclick="uxPapelera()" title="Papelera">🗑</button></div>`;
+  return `${cum?'<div class="cb-d">🎂 ¡Feliz cumpleaños!</div>':''}<div class="uxnavb" id="uxNav"><button class="g" onclick="uxNovHistorial()" title="Novedades del sistema">📣 Novedades${n?`<span class="uxdot" title="${n} sin leer"></span>`:''}</button><button class="g" onclick="uxNotasPanel()" title="Mis notas">📝 Notas${UXN.list.filter(n=>!n.archivada).length?` (${UXN.list.filter(n=>!n.archivada).length})`:''}</button><button class="g" onclick="uxPerfil()" title="Mi perfil y preferencias">👤 Perfil</button><button class="g ic" onclick="uxFavPanel()" title="Clientes favoritos y recientes">⭐</button><button class="g ic" onclick="uxCalc()" title="Calculadoras (Ctrl+Alt+C)">🧮</button><button class="g ic" onclick="uxExpPanel()" title="Exportación masiva de Libros IVA">📦</button><button class="g ic" onclick="uxPapelera()" title="Papelera">🗑</button></div>`;
 }
 function uxPintarNav(){const e=uxQ('uxNav');if(e){const t=document.createElement('div');t.innerHTML=uxNavHtml();const nv=t.querySelector('#uxNav');if(nv)e.innerHTML=nv.innerHTML}}
 /* ===== TEMPORADAS (Navidad y reutilizables) ===== */
@@ -1203,32 +1322,95 @@ function uxFavPanel(q){
 /* ===== CALCULADORAS ===== */
 const uxNum=s=>{s=String(s==null?'':s).trim().replace(/[\s$]/g,'');if(!s)return NaN;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return parseFloat(s)};
 const uxFm=(n,d=2)=>Number.isFinite(n)?n.toLocaleString('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
-const UXC={tab:'iva',v:{iva:{modo:'neto',al:'21',imp:''},int:{cap:'',tasa:'',d:'',h:'',tipo:'simple'},act:{imp:'',i0:'',i1:''},pct:{a:'',b:'',p:''},dias:{d:'',h:'',sum:'',n:'',fer:''}}};
+const UXC={tab:'basic',v:{basic:{e:'',h:[],done:false},iva:{modo:'neto',al:'21',imp:''},int:{cap:'',tasa:'',d:'',h:'',tipo:'simple'},act:{imp:'',i0:'',i1:''},pct:{a:'',b:'',p:''},dias:{d:'',h:'',sum:'',n:'',fer:''}}};
 function uxCalc(){
   if(uxQ('uxCalc')){uxQ('uxCalc').remove();return}
   const p=document.createElement('div');p.id='uxCalc';document.body.appendChild(p);uxCalcPintar();
 }
 function uxCalcPintar(){
   const p=uxQ('uxCalc');if(!p)return;const t=UXC.tab,V=UXC.v[t];
-  const tabs=[['iva','IVA'],['int','Intereses'],['act','Índice'],['pct','% variación'],['dias','Días']];
+  const tabs=[['basic','Calculadora'],['iva','IVA'],['int','Intereses'],['act','Índice'],['pct','% variación'],['dias','Días']];
   const inp=(k,l,ph,ty)=>`<label>${l}<input type="${ty||'text'}" value="${esc(V[k])}" placeholder="${ph||''}" oninput="UXC.v.${t}.${k}=this.value;uxCalcRes()" inputmode="${ty==='date'?'':'decimal'}"></label>`;
   let f='';
-  if(t==='iva')f=`<label>Qué tenés<select onchange="UXC.v.iva.modo=this.value;uxCalcRes()"><option value="neto" ${V.modo==='neto'?'selected':''}>El neto (sumar IVA)</option><option value="total" ${V.modo==='total'?'selected':''}>El total (sacar IVA)</option></select></label><label>Alícuota<select onchange="UXC.v.iva.al=this.value;uxCalcRes()">${['21','10.5','27','5','2.5','0'].map(a=>`<option ${V.al===a?'selected':''} value="${a}">${a.replace('.',',')} %</option>`).join('')}</select></label>${inp('imp','Importe','0,00')}`;
+  if(t==='basic')f=uxBasicHtml();
+  else if(t==='iva')f=`<label>Qué tenés<select onchange="UXC.v.iva.modo=this.value;uxCalcRes()"><option value="neto" ${V.modo==='neto'?'selected':''}>El neto (sumar IVA)</option><option value="total" ${V.modo==='total'?'selected':''}>El total (sacar IVA)</option></select></label><label>Alícuota<select onchange="UXC.v.iva.al=this.value;uxCalcRes()">${['21','10.5','27','5','2.5','0'].map(a=>`<option ${V.al===a?'selected':''} value="${a}">${a.replace('.',',')} %</option>`).join('')}</select></label>${inp('imp','Importe','0,00')}`;
   else if(t==='int')f=`${inp('cap','Capital','0,00')}${inp('tasa','Tasa mensual %','ej. 3,5')}<div class="uxrow">${inp('d','Desde','','date')}${inp('h','Hasta','','date')}</div><label>Tipo<select onchange="UXC.v.int.tipo=this.value;uxCalcRes()"><option value="simple" ${V.tipo==='simple'?'selected':''}>Interés simple</option><option value="comp" ${V.tipo==='comp'?'selected':''}>Interés compuesto</option></select></label><div class="s">La tasa la ponés vos (ej. la vigente de ARCA). Proporcional por días sobre 30.</div>`;
   else if(t==='act')f=`${inp('imp','Importe a actualizar','0,00')}${inp('i0','Índice inicial','')}${inp('i1','Índice final','')}`;
   else if(t==='pct')f=`<div class="uxrow">${inp('a','Valor A (antes)','')}${inp('b','Valor B (después)','')}</div>${inp('p','O aplicar un % al valor A','ej. 17,24')}`;
   else f=`<div class="uxrow">${inp('d','Desde','','date')}${inp('h','Hasta','','date')}</div><div class="uxrow">${inp('sum','Sumar a “Desde”','','date')}${inp('n','Días hábiles a sumar','ej. 10')}</div><label>Feriados extra (dd/mm/aaaa, uno por línea)<textarea oninput="UXC.v.dias.fer=this.value;uxCalcRes()" style="min-height:44px">${esc(V.fer)}</textarea></label><div class="s">Ya descuenta los feriados fijos nacionales. Los trasladables y puentes cargalos arriba.</div>`;
+  p.setAttribute('tabindex','-1');
   p.innerHTML=`<div class="uxcal-h"><b>🧮 Calculadoras</b><button onclick="uxCalc()" aria-label="Cerrar">✕</button></div><div class="uxtab">${tabs.map(([k,v])=>`<button class="g ${t===k?'on':''}" onclick="UXC.tab='${k}';uxCalcPintar()">${v}</button>`).join('')}</div><div class="uxcal-b">${f}<div id="uxCalcR"></div></div>`;
-  uxCalcRes();
+  if(t==='basic')uxBasicPintar();else uxCalcRes();
 }
+
+/* calculadora básica */
+function uxEval(src){
+  const T=(function(){const t=String(src).replace(/\s/g,'');let ab=(t.match(/\(/g)||[]).length-(t.match(/\)/g)||[]).length,u=t;while(ab-->0)u+=')';return u})();
+  return (function(){const tt=T;let j=0;
+    const pk=()=>tt[j];
+    function n(){const m=/^\d*\.?\d+|^\d+\./.exec(tt.slice(j));if(!m)throw 0;j+=m[0].length;return parseFloat(m[0])}
+    function pr(){if(pk()==='('){j++;const r=ex();if(pk()===')')j++;return {v:r.v}}if(pk()==='−'){j++;return {v:-pr().v}}return {v:n()}}
+    function po(){let r=pr(),pc=false;while(pk()==='%'){j++;r={v:r.v/100};pc=true}return {v:r.v,pc}}
+    function te(){let r=po();while(pk()==='×'||pk()==='÷'){const o=tt[j++];const b=po();if(o==='÷'&&b.v===0)throw 'div0';r={v:o==='×'?r.v*b.v:r.v/b.v,pc:false}}return r}
+    function ex(){let r=te();while(pk()==='+'||pk()==='−'){const o=tt[j++];const b=te();const d=b.pc?r.v*b.v:b.v;r={v:o==='+'?r.v+d:r.v-d,pc:false}}return r}
+    const r=ex();if(j<tt.length)throw 0;return parseFloat(r.v.toPrecision(13))})();
+}
+function uxBFmt(e){return String(e).replace(/\d+(\.\d*)?/g,m=>{const[a,b]=m.split('.');const ent=a.replace(/\B(?=(\d{3})+(?!\d))/g,'.');return b===undefined?ent:ent+','+b})}
+function uxBResFmt(v){if(!Number.isFinite(v))return '';const a=Math.abs(v)>=1e15||(Math.abs(v)<1e-9&&v!==0)?v.toExponential(6).replace('.',','):v.toLocaleString('es-AR',{maximumFractionDigits:10});return a}
+function uxBasicHtml(){
+  const K=(l,c,cl)=>`<button class="uxk ${cl||''}" onclick="uxB('${c||l}')">${l}</button>`;
+  return `<div class="cb-d"><div class="uxbh" id="uxBH"></div><div class="uxbe" id="uxBE"></div><div class="uxbr" id="uxBR"></div></div>
+  <div class="uxbk">${K('C','C','fn')}${K('⌫','B','fn')}${K('(','(','fn')}${K(')',')','fn')}
+  ${K('7')}${K('8')}${K('9')}${K('÷','÷','op')}
+  ${K('4')}${K('5')}${K('6')}${K('×','×','op')}
+  ${K('1')}${K('2')}${K('3')}${K('−','−','op')}
+  ${K('0')}${K(',','.')}${K('%','%','fn')}${K('+','+','op')}
+  <button class="uxk eq" onclick="uxB('=')">=</button><button class="uxk cp2" onclick="uxB('copy')" title="Copiar resultado">Copiar</button></div>
+  <div class="s" style="margin-top:6px">Podés escribir con el teclado. Ej.: 1000 + 21% suma el 21 %.</div>`;
+}
+function uxBasicPintar(){
+  const V=UXC.v.basic;const E=uxQ('uxBE'),R=uxQ('uxBR'),H=uxQ('uxBH');if(!E)return;
+  let res='';try{if(V.e){const v=uxEval(V.e);res=uxBResFmt(v)}}catch(x){res=x==='div0'?'No se puede dividir por 0':''}
+  E.textContent=V.e?uxBFmt(V.e):'0';R.textContent=res&&!V.done?'= '+res:(V.done?'':'');
+  if(V.done){E.textContent=uxBFmt(V.e);E.classList.add('big')}else E.classList.remove('big');
+  H.innerHTML=V.h.slice(-3).map((x,i)=>`<div class="uxbl" onclick="uxB('h${V.h.length-Math.min(3,V.h.length)+i}')"><span>${esc(uxBFmt(x[0]))}</span> <b>= ${esc(x[1])}</b></div>`).join('');
+}
+function uxB(c){
+  const V=UXC.v.basic;
+  if(c==='copy'){let v='';try{v=V.e?uxBResFmt(uxEval(V.e)):''}catch(x){}if(v)uxCopiar(v);return}
+  if(/^h\d+$/.test(c)){const x=V.h[+c.slice(1)];if(x){V.e=String(x[2]);V.done=false}uxBasicPintar();return}
+  const op='+−×÷',last=V.e.slice(-1);
+  if(c==='C'){V.e='';V.done=false}
+  else if(c==='B'){V.e=V.e.slice(0,-1);V.done=false}
+  else if(c==='='){if(V.e){try{const v=uxEval(V.e),f=uxBResFmt(v);V.h.push([V.e,f,v]);if(V.h.length>20)V.h.shift();V.e=String(v).includes('e')?String(v):String(v);V.done=true}catch(x){uxToast(x==='div0'?'No se puede dividir por 0.':'La cuenta está incompleta.','warn')}}}
+  else{
+    if(V.done){V.done=false;if(!op.includes(c)&&c!=='%')V.e=''}
+    if(op.includes(c)){if(!V.e&&c!=='−')return;if(op.includes(last)&&last!=='')V.e=V.e.slice(0,-1);else if(last==='(' && c!=='−')return;V.e+=c}
+    else if(c==='.'){const seg=V.e.split(/[+−×÷()%]/).pop();if(seg.includes('.'))return;V.e+=seg===''?'0.':'.'}
+    else if(c==='%'){if(!V.e||op.includes(last)||last==='(')return;V.e+='%'}
+    else if(c==='('){if(/[\d.)%]$/.test(V.e))V.e+='×';V.e+='('}
+    else if(c===')'){const a=(V.e.match(/\(/g)||[]).length-(V.e.match(/\)/g)||[]).length;if(a<=0||op.includes(last)||last==='(')return;V.e+=')'}
+    else{if(last===')'||last==='%')V.e+='×';V.e+=c}
+  }
+  uxBasicPintar();
+}
+document.addEventListener('keydown',e=>{
+  if(!uxQ('uxCalc')||UXC.tab!=='basic'||e.ctrlKey||e.metaKey||e.altKey)return;
+  const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a&&a.isContentEditable)return;
+  const k=e.key;let c=null;
+  if(/^\d$/.test(k))c=k;else if(k==='+')c='+';else if(k==='-')c='−';else if(k==='*'||k==='x'||k==='X')c='×';else if(k==='/')c='÷';
+  else if(k===','||k==='.')c='.';else if(k==='%')c='%';else if(k==='('||k===')')c=k;
+  else if(k==='Enter'||k==='='){c='=';e.preventDefault()}else if(k==='Backspace')c='B';else if(k==='Delete')c='C';else if(k==='Escape'){uxCalc();return}
+  if(c){e.preventDefault();uxB(c)}
+});
 function uxCopiar(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>uxToast('Copiado: '+t)).catch(()=>uxToast('No se pudo copiar.','warn'))}
 function uxFecha(s){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(Date.UTC(+m[1],+m[2]-1,+m[3])):null}
 const uxFe=d=>String(d.getUTCDate()).padStart(2,'0')+'/'+String(d.getUTCMonth()+1).padStart(2,'0')+'/'+d.getUTCFullYear();
-function uxFeriadoSet(txt){const s=new Set(['1-1','24-3','2-4','1-5','25-5','20-6','9-7','8-12','25-12']);String(txt||'').split(/\n/).forEach(l=>{const m=/(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(l);if(m)s.add(`${+m[1]}-${+m[2]}-${+m[3]}`)});return s}
+function uxFeriadoSet(txt){const s=new Set(['1-1','24-3','2-4','1-5','25-5','20-6','9-7','8-12','25-12']);String(txt||'').split(/\n/).forEach(l=>{const m=/(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(l);if(m)s.add(`${+m[1]}-${+m[2]}-${+m[3]}`)});try{(UXW.fer||[]).forEach(x=>{const [y,m,d]=x.fecha.split('-').map(Number);s.add(`${d}-${m}-${y}`)})}catch(e){}return s}
 const uxEsFer=(d,S)=>S.has(`${d.getUTCDate()}-${d.getUTCMonth()+1}`)||S.has(`${d.getUTCDate()}-${d.getUTCMonth()+1}-${d.getUTCFullYear()}`);
 const uxHabil=(d,S)=>{const w=d.getUTCDay();return w!==0&&w!==6&&!uxEsFer(d,S)};
 function uxCalcRes(){
-  const e=uxQ('uxCalcR');if(!e)return;const t=UXC.tab,V=UXC.v[t];let L=[];
+  const e=uxQ('uxCalcR');if(!e)return;const t=UXC.tab,V=UXC.v[t];let L=[];if(t==='basic')return;
   const R=(k,v,cp)=>L.push([k,v,cp]);
   if(t==='iva'){const i=uxNum(V.imp),a=+V.al/100;if(Number.isFinite(i)){const neto=V.modo==='neto'?i:i/(1+a),iva=neto*a,tot=neto+iva;R('Neto',uxFm(neto),uxFm(neto));R('IVA '+V.al.replace('.',',')+' %',uxFm(iva),uxFm(iva));R('Total',uxFm(tot),uxFm(tot))}}
   else if(t==='int'){const c=uxNum(V.cap),r=uxNum(V.tasa)/100,d0=uxFecha(V.d),d1=uxFecha(V.h);if(Number.isFinite(c)&&Number.isFinite(r)&&d0&&d1){const dias=Math.round((d1-d0)/864e5);if(dias<0)L=[['Revisá las fechas','"Hasta" es anterior a "Desde"']];else{const int=V.tipo==='simple'?c*r/30*dias:c*(Math.pow(1+r,dias/30)-1);R('Días',String(dias));R('Interés',uxFm(int),uxFm(int));R('Capital + interés',uxFm(c+int),uxFm(c+int))}}}
@@ -1237,7 +1419,7 @@ function uxCalcRes(){
   else{const S=uxFeriadoSet(V.fer),d0=uxFecha(V.d),d1=uxFecha(V.h);
     if(d0&&d1){const a=d0<=d1?d0:d1,b=d0<=d1?d1:d0;let h=0;for(let x=new Date(a);x<=b;x=new Date(x.getTime()+864e5))if(uxHabil(x,S))h++;R('Días corridos',String(Math.round((b-a)/864e5)));R('Días hábiles (incluye ambos extremos)',String(h))}
     const s0=uxFecha(V.sum),n=parseInt(V.n,10);if(s0&&Number.isFinite(n)&&n>0&&n<=2000){let x=new Date(s0),k=0;while(k<n){x=new Date(x.getTime()+864e5);if(uxHabil(x,S))k++}R(`+${n} días hábiles`,uxFe(x),uxFe(x))}}
-  e.innerHTML=L.length?`<table class="uxtbl" style="margin-top:8px">${L.map(([k,v,c])=>`<tr><td>${esc(k)}</td><td style="text-align:right"><b>${esc(v)}</b></td><td style="width:26px">${c?`<button class="uxcp" title="Copiar" onclick="uxCopiar('${esc(c)}')">⧉</button>`:''}</td></tr>`).join('')}</table>`:'<div class="s" style="margin-top:8px">Completá los datos para ver el resultado.</div>';
+  e.innerHTML=L.length?`<div class="uxres">${L.map(([k,v,c])=>`<div class="uxr"><span class="uxkk">${esc(k)}</span><b class="uxv">${esc(v)}</b>${c?`<button class="uxcp" title="Copiar" onclick="uxCopiar('${esc(c)}')">⧉</button>`:'<i></i>'}</div>`).join('')}</div>`:'<div class="s" style="margin-top:10px">Completá los datos para ver el resultado.</div>';
 }
 document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.altKey&&(e.key==='c'||e.key==='C')&&me){e.preventDefault();uxCalc()}});
 /* ===== PAPELERA ===== */
@@ -3313,6 +3495,8 @@ const WG=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('wg')||'{}')}catch
 const wgSave=()=>{try{localStorage.setItem('wg',JSON.stringify({sel:WG.sel,min:WG.min}))}catch(e){}};
 const wgOn=k=>WG.sel?WG.sel.includes(k):(k==='IVA'||k==='CM'||/^IIBB/.test(k));
 const wgHora=()=>new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+const wgHoraH=()=>{const [h,m,x]=wgHora().split(':');return `${h}<i class="wgc">:</i>${m}<small>${x}</small>`};
+const wgSaludo=()=>{const h=new Date().getHours();return h<6?'Buenas noches':h<13?'Buen día':h<20?'Buenas tardes':'Buenas noches'};
 const wgFecha=()=>{const t=new Date().toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});return t.charAt(0).toUpperCase()+t.slice(1)};
 function wgTog(k){const T=[...new Set((ui.dl||[]).map(d=>d.impuesto))],cur=T.filter(wgOn);WG.sel=cur.includes(k)?cur.filter(x=>x!==k):[...cur,k];wgSave();wgRender()}
 function wgMin(v){WG.min=v;wgSave();wgRender()}
@@ -3320,7 +3504,7 @@ async function wgClima(){
   try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=-32.88&longitude=-62.68&current=temperature_2m,weather_code,wind_speed_10m&timezone=America%2FArgentina%2FCordoba'),j=await r.json();WG.w={t:Math.round(j.current.temperature_2m),c:j.current.weather_code,v:Math.round(j.current.wind_speed_10m)}}catch(e){WG.w=WG.w||false}
   wgRender();
 }
-function wgTick(){const a=document.getElementById('wg-t'),b=document.getElementById('wg-t2'),c=document.getElementById('wg-d');if(a)a.textContent=wgHora();if(b)b.textContent=wgHora();if(c)c.textContent=wgFecha()}
+function wgTick(){const a=document.getElementById('wg-t'),b=document.getElementById('wg-t2'),c=document.getElementById('wg-d');if(a)a.innerHTML=wgHoraH();if(b)b.textContent=wgHora();if(c)c.textContent=wgFecha()}
 function wgIniciar(){if(WG.on)return;WG.on=true;wgClima();setInterval(wgClima,15*60*1000);setInterval(wgTick,1000)}
 function wgRender(){
   let el;try{if(!prof||!me)return;el=document.getElementById('wg');if(!el){el=document.createElement('div');el.id='wg';document.body.appendChild(el)}}catch(e){return}
@@ -3328,11 +3512,11 @@ function wgRender(){
   el.className='card';
   const T=[...new Set((ui.dl||[]).map(d=>d.impuesto))].sort(),w=WG.w,wc=w?(WG_COD[w.c]||['','🌡️']):null,urg=n=>n<=2?'var(--redt)':n<=7?'var(--ambt)':'var(--mut)';
   const P=(ui.dl||[]).filter(d=>wgOn(d.impuesto)&&diasHasta(d.fecha)>=0).map(d=>({d,n:afectados(d).length})).filter(x=>x.n).slice(0,5);
-  el.innerHTML=`<div class="wgh"><div><div class="wgt" id="wg-t">${wgHora()}</div><div class="s" id="wg-d">${wgFecha()}</div></div><div style="display:flex;gap:4px"><button class="g sm" onclick="WG.cfg=!WG.cfg;wgRender()" title="Elegir vencimientos">⚙</button><button class="g sm" onclick="wgMin(true)" title="Minimizar">–</button></div></div>
-  <div class="wgi" style="cursor:default;display:flex;align-items:center;gap:10px">${w?`<span style="font-size:26px">${wc[1]}</span><span><b>${w.t}°C</b> · ${wc[0]}<span class="s">Viento ${w.v} km/h · Justiniano Posse</span></span>`:`<span class="s">${w===false?'Clima no disponible':'Cargando clima…'}</span>`}</div>
-  <div style="margin-top:10px"><b>Próximos vencimientos</b></div>
+  el.innerHTML=`<div class="wgh"><div><div class="wgs">${wgSaludo()}${PR&&PR.yo?', '+esc(PR.yo):''}</div><div class="wgt" id="wg-t">${wgHoraH()}</div><div class="s" id="wg-d">${wgFecha()}</div></div><div style="display:flex;gap:4px"><button class="g sm" onclick="WG.cfg=!WG.cfg;wgRender()" title="Elegir vencimientos">⚙</button><button class="g sm" onclick="wgMin(true)" title="Minimizar">–</button></div></div>
+  <div class="wgi wgw" style="cursor:default">${w?`<span class="wgwi">${wc[1]}</span><span class="wgwt"><b>${w.t}°</b><span>${wc[0]}</span></span><span class="s wgwv">💨 ${w.v} km/h<br>Justiniano Posse</span>`:`<span class="s">${w===false?'Clima no disponible':'Cargando clima…'}</span>`}</div>
+  <div class="wgsec">Próximos vencimientos</div>
   ${WG.cfg?`<div class="wgi" style="cursor:default">${T.map(k=>`<label style="display:block;margin:2px 0"><input type="checkbox" ${wgOn(k)?'checked':''} onchange="wgTog('${k}')"> ${esc(WG_IMP[k]||k)}</label>`).join('')||'<span class="s">Todavía no hay vencimientos cargados.</span>'}</div>`:''}
-  ${P.length?P.map(({d,n})=>`<div class="wgi" onclick="show('vencimientos')"><b>${fAR(d.fecha)}</b> <span style="color:${urg(diasHasta(d.fecha))}">${cuando(diasHasta(d.fecha))}</span><div>${esc(d.descripcion)}</div><span class="s">${n} cliente${n===1?'':'s'}</span></div>`).join(''):`<div class="s" style="margin-top:6px">${ui.dl?'No hay vencimientos próximos de los tipos elegidos.':'Cargando…'}</div>`}
+  ${P.length?P.map(({d,n})=>`<div class="wgi wgv" style="--u:${urg(diasHasta(d.fecha))}" onclick="show('vencimientos')"><div class="wgvh"><b>${fAR(d.fecha)}</b><span class="wgchip">${cuando(diasHasta(d.fecha))}</span></div><div>${esc(d.descripcion)}</div><span class="s">${n} cliente${n===1?'':'s'}</span></div>`).join(''):`<div class="s" style="margin-top:6px">${ui.dl?'No hay vencimientos próximos de los tipos elegidos.':'Cargando…'}</div>`}
   <button class="g sm" style="margin-top:8px;width:100%" onclick="show('vencimientos')">Ver todos los vencimientos</button>`;
 }
 function draw(){
