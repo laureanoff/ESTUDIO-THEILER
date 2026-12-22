@@ -4407,6 +4407,49 @@ function cel(c,imp,per){
   <div class="row" style="gap:4px">${slots}</div>
   <div class="row" style="gap:4px"><button class="g sm" onclick="notaPres(${A},${Z})">Nota</button><button class="g sm" onclick="deshacerPres(${A},${Z})">Deshacer</button>${imp==='IVA'||imp==='IIBB'?`<button class="g sm" onclick="ddjjAbrir('${per}','${c.id}','${imp}')" title="Datos de la declaración presentada">Datos DDJJ${x.datos&&x.datos.ddjj?' ✓':''}</button>`:''}</div></div>`;
 }
+
+/* ===== Pagos del cliente (se ven en su portal) ===== */
+const PG_IMP=[['IVA','IVA'],['IIBB','Ingresos Brutos'],['F931','Cargas sociales (F.931)'],['GANANCIAS_PH','Ganancias'],['GAN_ANT','Anticipo de Ganancias'],['BP','Bienes Personales'],['MONOTRIBUTO','Monotributo']];
+const pgMoney=n=>'$ '+uxFm(Number(n)||0,2);
+async function pgCargar(cid){
+  const {data,error}=await sb.from('client_pagos').select('*').eq('client_id',cid).order('periodo',{ascending:false}).order('created_at',{ascending:false});
+  if(error)flash(errTxt(error),'err');
+  if(ui.ficha&&ui.ficha.id===cid){ui.ficha.pagos=error?[]:(data||[]);draw()}
+}
+function pgSugeridos(c,f){
+  const M={};(ui.fil||[]).filter(x=>x.client_id===c.id&&(x.impuesto==='IVA'||x.impuesto==='IIBB')&&x.datos&&x.datos.ddjj).forEach(x=>{const k=x.impuesto+x.periodo;if(!M[k]||String(x.presentado_at)>String(M[k].presentado_at))M[k]=x});
+  return Object.values(M).map(x=>{const d=x.datos.ddjj,a=Number(d.a_pagar!=null?d.a_pagar:((d.local&&d.local.a_pagar)||0));return {imp:x.impuesto,per:String(x.periodo).slice(0,7),monto:a}})
+   .filter(q=>q.monto>0.005&&!(f.pagos||[]).some(p=>p.impuesto===q.imp&&p.periodo===q.per)).sort((a,b)=>b.per.localeCompare(a.per)).slice(0,6);
+}
+function pgHtml(c,f){
+  if(f.pagos===undefined){f.pagos=null;pgCargar(c.id)}
+  const ed=canEdit();
+  if(f.pagos===null)return '<h3>Pagos del cliente</h3>'+skel('Cargando pagos…');
+  const sug=ed?pgSugeridos(c,f):[],nom=k=>(PG_IMP.find(x=>x[0]===k)||[k,k])[1];
+  return `<h3>Pagos del cliente</h3><p class="s" style="margin-bottom:10px">Lo que cargues acá lo ve el cliente en su portal (pestaña Presentadas, “Historial de pagos”) y le llega un aviso en la campanita.</p>
+  ${sug.length?`<div class="msg info" style="margin-bottom:10px"><b>Dieron a pagar y todavía no registraste el pago:</b><div class="row" style="gap:8px;margin-top:8px">${sug.map(q=>`<button class="g" onclick="pgNuevo('${q.imp}','${q.per}',${q.monto})">${esc(nom(q.imp))} ${q.per.slice(5)}/${q.per.slice(0,4)} · ${pgMoney(q.monto)}</button>`).join('')}</div></div>`:''}
+  <div class="tw"><table><thead><tr><th>Impuesto</th><th>Período</th><th>Importe</th><th>Estado</th><th>Fecha</th><th>Nota</th><th></th></tr></thead><tbody>
+  ${f.pagos.length?f.pagos.map(p=>`<tr><td>${esc(nom(p.impuesto))}</td><td>${p.periodo.slice(5)}/${p.periodo.slice(0,4)}</td><td>${pgMoney(p.monto)}</td><td><span class="tag" style="${p.estado==='pagado'?'background:var(--grn);color:var(--grnt)':'background:var(--amb);color:var(--ambt)'}">${p.estado==='pagado'?'Pagado':'Pendiente'}</span></td><td>${p.estado==='pagado'?(p.fecha_pago?fAR(p.fecha_pago):'—'):(p.vencimiento?'Vence '+fAR(p.vencimiento):'—')}</td><td>${esc(p.nota||'')}</td><td style="white-space:nowrap">${ed?`${p.estado==='pagado'?'':`<button class="g" onclick="pgPagado('${p.id}')">Marcar pagado</button> `}<button class="g" onclick="pgQuitar('${p.id}')" aria-label="Eliminar">✕</button>`:''}</td></tr>`).join(''):'<tr><td colspan="7" style="color:var(--mut)">Todavía no hay pagos registrados.</td></tr>'}</tbody></table></div>
+  ${ed?`<form class="card" id="pgForm" onsubmit="return pgGuardar(event)" style="margin-top:12px"><div class="fgrid">
+   <label>Impuesto<select name="imp">${PG_IMP.map(([k,t])=>`<option value="${k}" ${f.pgD&&f.pgD.imp===k?'selected':''}>${t}</option>`).join('')}</select></label>
+   <label>Período<input type="month" name="per" required value="${f.pgD?f.pgD.per:workPeriod()}"></label>
+   <label>Importe<input name="monto" required inputmode="decimal" placeholder="0,00" value="${f.pgD&&f.pgD.monto?String(f.pgD.monto).replace('.',','):''}"></label>
+   <label>Estado<select name="estado" onchange="this.form.fp.disabled=this.value!=='pagado'"><option value="pendiente">Pendiente de pago</option><option value="pagado">Pagado</option></select></label>
+   <label>Fecha de pago<input type="date" name="fp" disabled></label><label>Vencimiento<input type="date" name="venc"></label>
+   <label class="full">Nota (opcional, la ve el cliente)<input name="nota" maxlength="120" placeholder="Ej.: VEP generado, pagar por home banking"></label>
+   <div class="full"><button class="b">Registrar pago</button></div></div></form>`:''}`;
+}
+function pgNuevo(imp,per,monto){ui.ficha.pgD={imp,per,monto};draw();setTimeout(()=>{const e=document.getElementById('pgForm');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})},50)}
+async function pgGuardar(e){
+  e.preventDefault();const F=new FormData(e.target),f=ui.ficha,monto=uxNum(F.get('monto'));
+  if(!Number.isFinite(monto)||monto<0)return flash('Revisá el importe (usá coma para los decimales).','err');
+  const pagado=F.get('estado')==='pagado',row={client_id:f.id,impuesto:F.get('imp'),periodo:F.get('per'),monto,estado:pagado?'pagado':'pendiente',fecha_pago:pagado?(F.get('fp')||hoyISO()):null,vencimiento:F.get('venc')||null,nota:(F.get('nota')||'').trim()||null};
+  const {error}=await sb.from('client_pagos').insert(row);if(error)return flash(errTxt(error),'err');
+  f.pgD=null;flash('Pago registrado. El cliente lo ve en su portal.');await pgCargar(f.id);
+}
+async function pgPagado(id){const {error}=await sb.from('client_pagos').update({estado:'pagado',fecha_pago:hoyISO(),updated_at:new Date().toISOString()}).eq('id',id);if(error)return flash(errTxt(error),'err');flash('Marcado como pagado.');pgCargar(ui.ficha.id)}
+async function pgQuitar(id){if(!confirm('¿Eliminar este pago? El cliente deja de verlo.'))return;const {error}=await sb.from('client_pagos').delete().eq('id',id);if(error)return flash(errTxt(error),'err');pgCargar(ui.ficha.id)}
+
 function vPresent(c,f){
   const ap=aplica(c);
   if(!ap.length)return '<div class="card" style="color:var(--mut)">Marcá en la pestaña Datos qué impuestos presenta este cliente (IVA, IIBB, F.931, Ganancias, Bienes Personales) y acá aparecen sus columnas de presentación.</div>';
@@ -4418,7 +4461,7 @@ function vPresent(c,f){
   if(ap.includes('GAN_ANT'))h+=`<p class="s" style="margin-top:10px">Los anticipos de Ganancias se controlan en la sección <b>Anticipos</b> del menú. <a href="#" style="color:var(--pri)" onclick="cerrarFicha();show('anticipos');return false">Ir a Anticipos</a></p>`;
   if(ap.includes('F931'))h+=`<p class="s" style="margin-top:10px">Las cargas sociales (F.931) se controlan en la sección <b>Sueldos</b> del menú. <a href="#" style="color:var(--pri)" onclick="irSueldos('${c.id}',workPeriod());return false">Ir a Sueldos</a></p>`;
   if(anu.includes('GAN_DDJJ')&&!c.ejercicio_cierre_mes)h+=`<p class="s" style="margin-top:8px">Cargá el ejercicio económico en Datos: mientras tanto se asume cierre en diciembre.</p>`;
-  return h;
+  return h+pgHtml(c,f);
 }
 async function marcarPres(imp,per,cid){
   const c=sueCli(cid),inp=document.getElementById(`pf_${cid}_${imp}_${per}`),cs=document.getElementById(`pc_${cid}_${imp}_${per}`),fecha=inp&&inp.value;
