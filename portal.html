@@ -272,20 +272,23 @@ body.asi-open .asi-fab{display:none}
 .asi-fab{padding:7px 18px 7px 8px}.asi-mc{width:40px;height:40px;border-radius:0;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35));animation:mcF 3.2s ease-in-out infinite}
 @keyframes mcF{50%{transform:translateY(-3px) rotate(-4deg)}}
 .asi-av{background:rgba(255,255,255,.12)}.asi-av img{display:block;filter:drop-shadow(0 1px 4px rgba(0,0,0,.3))}
-#tutBg{position:fixed;inset:0;z-index:25;background:rgba(10,20,60,.55);animation:tutIn .25s ease both}
-@keyframes tutIn{from{opacity:0}to{opacity:1}}
-#tut{position:fixed;z-index:200;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 24px));background:#fff;color:var(--tx);border-radius:26px;box-shadow:0 30px 80px rgba(10,20,70,.45);padding:64px 22px 18px;animation:tutP .3s cubic-bezier(.2,.9,.3,1.2) both}
-@keyframes tutP{from{opacity:0;transform:translate(-50%,-46%) scale(.94)}to{opacity:1;transform:translate(-50%,-50%)}}
-#tut .tm{position:absolute;left:50%;top:-52px;width:104px;height:104px;transform:translateX(-50%);filter:drop-shadow(0 10px 18px rgba(20,50,160,.45));animation:mcF 3.2s ease-in-out infinite}
-#tut h3{margin:0 0 6px;font-size:21px;text-align:center}#tut .tt{margin:0;text-align:center;color:var(--mut);font-size:15px}
-#tut ul{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}#tut li{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.35;padding:9px 11px;border-radius:12px;background:rgba(42,76,200,.07)}#tut li i{font-style:normal;flex:none}
-#tut .td{display:flex;justify-content:center;gap:6px;margin:16px 0 12px}#tut .td b{width:7px;height:7px;border-radius:99px;background:rgba(42,76,200,.2);transition:all .25s}#tut .td b.on{width:22px;background:#2a4cc8}
-#tut .tb{display:flex;gap:8px;align-items:center}#tut .tb .btn{flex:1}#tut .tskip{background:none;border:0;color:var(--mut);font-size:13.5px;padding:8px 6px;cursor:pointer}
-.tut-hl{box-shadow:0 0 0 3px #ffd45a,0 0 0 8px rgba(255,212,90,.35)!important;animation:tutR 1.4s ease-in-out infinite}.tut-hl:not(.asi-fab){position:relative}
-@keyframes tutR{50%{box-shadow:0 0 0 3px #ffd45a,0 0 0 13px rgba(255,212,90,.1)}}
-@media(max-width:700px){#tut{top:calc(env(safe-area-inset-top) + 72px);transform:translateX(-50%);animation:tutM .3s ease both}@keyframes tutM{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translateX(-50%)}}}
-@media(prefers-reduced-motion:reduce){#tut,#tut .tm,.asi-mc,.tut-hl{animation:none}}
-@media print{#tut,#tutBg{display:none!important}}
+#tutBg{position:fixed;inset:0;z-index:149;background:transparent}
+#tutSpot{position:fixed;z-index:150;left:50%;top:50%;width:0;height:0;border-radius:18px;pointer-events:none;opacity:0;box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 0 6px rgba(130,165,255,.45),0 0 0 100vmax rgba(9,18,52,.2);transition:left .55s cubic-bezier(.22,1,.36,1),top .55s cubic-bezier(.22,1,.36,1),width .55s cubic-bezier(.22,1,.36,1),height .55s cubic-bezier(.22,1,.36,1),border-radius .55s,opacity .35s}
+#tutSpot::after{content:"";position:absolute;inset:-3px;border-radius:inherit;border:2px solid rgba(255,255,255,.75);animation:tutPulse 2.2s ease-out infinite}
+@keyframes tutPulse{0%{transform:scale(1);opacity:.85}100%{transform:scale(1.14,1.3);opacity:0}}
+#tut{position:fixed;z-index:200;left:0;top:0;width:360px;max-width:calc(100vw - 24px);background:#fff;color:var(--tx);border-radius:20px;padding:20px 18px 14px;box-shadow:0 24px 60px rgba(10,20,70,.3),0 2px 8px rgba(10,20,70,.12);opacity:0;transform:translate(-9999px,0);transition:transform .55s cubic-bezier(.22,1,.36,1),opacity .35s ease,width .3s;will-change:transform}
+#tut.in{opacity:1}
+#tut .tbar{position:absolute;left:18px;right:18px;top:0;height:3px;border-radius:0 0 3px 3px;background:rgba(42,76,200,.12);overflow:hidden}#tut .tbar i{display:block;height:100%;background:linear-gradient(90deg,#2dd4bf,#3b82f6,#8b5cf6);border-radius:3px;transition:width .5s cubic-bezier(.22,1,.36,1)}
+#tut .tp{transition:opacity .18s ease,transform .18s ease}#tut.sw .tp{opacity:0;transform:translateY(6px)}
+#tut .th{display:flex;gap:12px;align-items:center;margin-bottom:8px}#tut .th small{display:block;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--pri,#2a4cc8);margin-bottom:1px}#tut h3{margin:0;font-size:18px;line-height:1.2}
+#tut .tt{margin:0;color:var(--mut);font-size:14px;line-height:1.45}
+#tut ul{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}#tut li{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.4}#tut li i{font-style:normal;flex:none;width:24px;height:24px;display:grid;place-items:center;border-radius:8px;background:rgba(42,76,200,.09);font-size:13px}
+#tut .tb{display:flex;gap:8px;align-items:center;margin-top:14px}#tut .tb .btn{flex:1;padding:10px 14px;font-size:14px;margin:0}#tut .tb .btn.g{flex:.7}
+#tut .tx2{position:absolute;right:10px;top:12px;width:28px;height:28px;border-radius:50%;border:0;background:transparent;color:var(--mut);font-size:18px;cursor:pointer;display:grid;place-items:center}#tut .tx2:hover{background:rgba(42,76,200,.08)}
+#tut .tdots{margin-left:auto;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+@media(min-width:960px){.wrap{transition:padding-left .55s cubic-bezier(.22,1,.36,1)}body.tut-dock .wrap{padding-left:410px}}
+@media(prefers-reduced-motion:reduce){#tut,#tutSpot,#tut .tp,#tut .tbar i{transition:none}#tutSpot::after{animation:none}}
+@media print{#tut,#tutBg,#tutSpot{display:none!important}}
 
 /* Theo */
 .theo{position:relative;display:inline-block;width:var(--t);height:var(--t);flex:none}.theo img{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 12px rgba(10,20,80,.35))}
@@ -732,24 +735,49 @@ const tutKey=()=>'tut_v1_'+((S.user&&S.user.id)||'x');
 function tutVisto(){try{return localStorage.getItem(tutKey())==='1'}catch(e){return !!TUT.mem}}
 function tutMarcar(){TUT.mem=true;try{localStorage.setItem(tutKey(),'1')}catch(e){}}
 function tutAuto(){if(!S.me||TUT.on||tutVisto())return;tutAbrir()}
-function tutAbrir(){tutCerrar(true);TUT.on=true;TUT.i=0;const b=document.createElement('div');b.id='tutBg';document.body.appendChild(b);const d=document.createElement('div');d.id='tut';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Tutorial del portal');document.body.appendChild(d);tutPaso(0)}
+function tutObjetivo(P){if(P.tab)return document.querySelector(`#tabs [onclick="irA('${P.tab}')"]`);if(P.asi)return $('asiFab');if(P.fin)return document.querySelector('.sact');return null}
+function tutAbrir(){
+  tutCerrar(true);TUT.on=true;TUT.i=0;
+  ['tutBg','tutSpot','tut'].forEach(id=>{const e=document.createElement('div');e.id=id;document.body.appendChild(e)});
+  const d=$('tut');d.setAttribute('role','dialog');d.setAttribute('aria-label','Tutorial del portal');
+  window.addEventListener('resize',tutReubicar);window.addEventListener('scroll',tutReubicar,true);
+  tutPaso(0,true);
+}
 function tutCerrar(silencio){
-  document.querySelectorAll('.tut-hl').forEach(e=>e.classList.remove('tut-hl'));
-  ['tut','tutBg'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove()});
+  window.removeEventListener('resize',tutReubicar);window.removeEventListener('scroll',tutReubicar,true);document.body.classList.remove('tut-dock');
+  ['tut','tutSpot','tutBg'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove()});
   if(TUT.on&&!silencio){tutMarcar();if(S.tab!=='enviar')irA('enviar')}
   TUT.on=false;
 }
-function tutPaso(i){
-  const P=TUT_PASOS[i];if(!P)return tutCerrar();TUT.i=i;const d=document.getElementById('tut');if(!d)return;
-  document.querySelectorAll('.tut-hl').forEach(e=>e.classList.remove('tut-hl'));
-  if(P.tab){if(S.tab!==P.tab)irA(P.tab);const b=document.querySelector(`#tabs [onclick="irA('${P.tab}')"]`);if(b)b.classList.add('tut-hl')}
-  if(P.asi){const f=document.getElementById('asiFab');if(f)f.classList.add('tut-hl')}
-  if(P.fin){document.querySelectorAll('.sact .out').forEach(b=>b.classList.add('tut-hl'))}
-  const n=TUT_PASOS.length,ult=i===n-1;
-  d.innerHTML=`<img class="tm" src="${MASC}" alt="">
-   <h3>${esc(P.t)}</h3><p class="tt">${esc(P.d)}</p><ul>${P.l.map(([e,t])=>`<li><i>${e}</i><span>${esc(t)}</span></li>`).join('')}</ul>
-   <div class="td">${TUT_PASOS.map((_,k)=>`<b class="${k===i?'on':''}"></b>`).join('')}</div>
-   <div class="tb">${i>0?'<button class="btn g" onclick="tutPaso(TUT.i-1)">Anterior</button>':'<button class="tskip" onclick="tutCerrar()">Saltar</button>'}<button class="btn" onclick="${ult?'tutCerrar()':'tutPaso(TUT.i+1)'}">${ult?'¡Empezar!':'Siguiente'}</button></div>${i>0&&!ult?'<div style="text-align:center"><button class="tskip" onclick="tutCerrar()">Salir del tutorial</button></div>':''}`;
+function tutHtml(i){
+  const P=TUT_PASOS[i],n=TUT_PASOS.length,ult=i===n-1;
+  return `<div class="tbar"><i style="width:${(i+1)/n*100}%"></i></div><button class="tx2" onclick="tutCerrar()" aria-label="Cerrar el tutorial">&times;</button>
+  <div class="tp"><div class="th">${theo(ult?'cele':'ok',46)}<div><small>Paso ${i+1} de ${n}</small><h3>${esc(P.t)}</h3></div></div>
+  <p class="tt">${esc(P.d)}</p><ul>${P.l.map(([e,t])=>`<li><i>${e}</i><span>${esc(t)}</span></li>`).join('')}</ul>
+  <div class="tb">${i>0?'<button class="btn g" onclick="tutPaso(TUT.i-1)">Anterior</button>':''}<button class="btn" onclick="${ult?'tutCerrar()':'tutPaso(TUT.i+1)'}">${ult?'¡Empezar!':'Siguiente'}</button></div></div>`;
+}
+function tutPaso(i,primero){
+  const P=TUT_PASOS[i],d=$('tut');if(!P||!d)return tutCerrar();TUT.i=i;
+  if(P.tab&&S.tab!==P.tab)irA(P.tab);
+  if(P.tab||P.asi||P.fin){setTimeout(()=>{const v=$('view');if(v&&$('tut'))window.scrollTo({top:Math.max(0,v.getBoundingClientRect().top+scrollY-(innerWidth>=960?24:88)),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},primero?0:60)}
+  const poner=()=>{if(!$('tut'))return;d.innerHTML=tutHtml(i);d.classList.remove('sw');d.classList.add('in');requestAnimationFrame(()=>{tutReubicar();setTimeout(tutReubicar,120)})};
+  if(primero){poner();setTimeout(tutReubicar,60)}else{d.classList.add('sw');setTimeout(poner,170)}
+  setTimeout(tutReubicar,90);
+}
+function tutReubicar(){
+  const d=$('tut'),sp=$('tutSpot');if(!d||!sp)return;
+  const P=TUT_PASOS[TUT.i],t=tutObjetivo(P),vw=innerWidth,vh=innerHeight,mob=vw<=700,pad=7;let r=null;
+  if(t){if(t.scrollIntoView&&!TUT.sc){TUT.sc=1;try{t.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}setTimeout(()=>TUT.sc=0,200)}const b=t.getBoundingClientRect();if(b.width>0&&b.height>0)r={x:b.left-pad,y:b.top-pad,w:b.width+pad*2,h:b.height+pad*2}}
+  if(r){sp.style.cssText=`left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;opacity:1;border-radius:${Math.min(18,r.h/2)}px`}
+  else sp.style.cssText=`left:${vw/2}px;top:${vh/2}px;width:0;height:0;opacity:1;border-radius:0`;
+  const w=mob?vw-24:Math.min(360,vw-32);d.style.width=w+'px';const h=d.offsetHeight;let x,y;
+  const dock=!!r&&vw>=960&&r.x<300;document.body.classList.toggle('tut-dock',dock);
+  if(!r){x=(vw-w)/2;y=(vh-h)/2}
+  else if(dock){x=r.x+r.w+20;y=r.y+r.h/2-h/2}
+  else if(mob||r.y<vh*.45){x=r.x+r.w/2-w/2;y=r.y<vh*.45?r.y+r.h+14:r.y-h-14}
+  else{x=r.x+r.w-w;y=r.y-h-14}
+  x=Math.max(12,Math.min(x,vw-w-12));y=Math.max(12,Math.min(y,vh-h-12));
+  d.style.transform=`translate(${x}px,${y}px)`;
 }
 document.addEventListener('keydown',e=>{if(!TUT.on)return;if(e.key==='Escape')tutCerrar();else if(e.key==='ArrowRight'&&TUT.i<TUT_PASOS.length-1)tutPaso(TUT.i+1);else if(e.key==='ArrowLeft'&&TUT.i>0)tutPaso(TUT.i-1)});
 
