@@ -381,6 +381,20 @@ nav .navsep{margin:14px 6px 6px;font-size:10.5px;letter-spacing:.09em;text-trans
 .bk .bka{display:flex;gap:6px;padding:0 10px 10px}.bk .bka button{padding:4px 9px;font-size:12px}
 .tw td.r,.tw th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Libreta */
+.lbh{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.lbi{width:100%;min-width:150px;background:transparent;border:1px solid transparent;border-radius:7px;padding:6px 8px;font:inherit;color:var(--tx)}
+.lbi:hover{border-color:var(--bd)}.lbi:focus{border-color:var(--pri);background:var(--card2);outline:0}
+.lbcell{display:flex;align-items:center;gap:4px}.lbcp{opacity:0;transition:opacity .15s}tr:hover .lbcp,.lbcp:focus{opacity:.85}
+.lbmask{letter-spacing:2px;color:var(--mut);padding:0 6px}
+.lbt td{vertical-align:middle;padding:4px 6px}.lbt th{padding:8px 6px}
+.lbup{cursor:pointer;white-space:nowrap}
+.lbcell button,.lbcell a,.lbcell .s{white-space:nowrap}.lbt input[type=date].lbi{min-width:140px}.lbt td:first-child .lbi{min-width:210px}
+.lbm{position:fixed;inset:0;z-index:90;background:rgba(3,7,18,.6);backdrop-filter:blur(4px);display:grid;place-items:center;padding:14px}
+.lbmc{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:20px;width:min(440px,100%);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.lbpl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.lbplb{display:flex!important;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px!important}
+@media print{.lbm{display:none!important}}
 </style>
 <style id="uxcss">/* ===== THEILER EXPERIENCE UPDATE ===== */
 #uxToasts{position:fixed;top:14px;right:14px;z-index:9800;display:flex;flex-direction:column;gap:8px;pointer-events:none;max-width:min(380px,calc(100vw - 28px))}
@@ -1693,6 +1707,272 @@ function vFactScan(){
     <div class="row" style="flex-wrap:wrap;gap:8px">${inp(it.id,'neto','Neto gravado','0,00')}${inp(it.id,'iva','IVA','0,00')}${inp(it.id,'nog','No gravado','0,00')}${inp(it.id,'exe','Exento','0,00')}${inp(it.id,'otros','Otros tributos','0,00')}${inp(it.id,'total','Total','0,00')}</div></div>`}).join('')}`;
 }
 
+/* ===== Libreta: sección libre del estudio (hojas con perfiles, claves cifradas y seguimiento mensual) ===== */
+const LB={H:null,hid:null,F:[],S:{},per:null,q:'',pend:false,key:null,cfg:undefined,t:null,ed:false,st:'',rev:{},sort:null,dir:1,tm:{}};
+const LB_TIPOS=[['texto','Texto'],['clave','Clave (cifrada)'],['numero','Número'],['fecha','Fecha'],['check','Tilde'],['enlace','Enlace']];
+const LB_PLANT=[
+ {n:'Impuestos municipales',e:'🏛️',seg:true,d:'Contribuyente, CUIT y clave, con tilde de presentada/pagada y archivos de DDJJ y boleta por mes.',cols:[['Contribuyente','texto'],['CUIT','texto'],['Clave','clave']]},
+ {n:'Accesos y claves',e:'🔑',seg:false,d:'Sitio, usuario y clave de cualquier página.',cols:[['Sitio o cuenta','texto'],['Usuario','texto'],['Clave','clave'],['Notas','texto']]},
+ {n:'Hoja en blanco',e:'📋',seg:false,d:'Armá las columnas que quieras.',cols:[['Columna 1','texto'],['Columna 2','texto']]}];
+const lbId=()=>'c'+Math.random().toString(36).slice(2,8);
+const lbPer0=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+const lbPerMov=(p,k)=>{let [y,m]=p.split('-').map(Number);m+=k;while(m>12){m-=12;y++}while(m<1){m+=12;y--}return y+'-'+String(m).padStart(2,'0')};
+const lbPerTxt=p=>{const [y,m]=p.split('-');return ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'][+m-1]+' '+y};
+const lbHoja=()=>(LB.H||[]).find(h=>h.id===LB.hid)||null;
+/* ---- cifrado (AES-GCM, clave derivada con PBKDF2; la clave maestra nunca se guarda) ---- */
+const lbB64=u=>{let s='';new Uint8Array(u).forEach(b=>s+=String.fromCharCode(b));return btoa(s)};
+const lbUn=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function lbDerivar(pass,salt){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function lbCifrar(txt,key){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key||LB.key,new TextEncoder().encode(txt));return 'v1:'+lbB64(iv)+':'+lbB64(ct)}
+async function lbDescifrar(s,key){const [v,iv,ct]=String(s).split(':');if(v!=='v1')throw new Error('formato');const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:lbUn(iv)},key||LB.key,lbUn(ct));return new TextDecoder().decode(p)}
+function lbBloquear(avisar){LB.key=null;LB.rev={};clearTimeout(LB.t);if(avisar)uxToast('Libreta bloqueada.');lbPintar()}
+function lbReloj(){clearTimeout(LB.t);LB.t=setTimeout(()=>lbBloquear(true),15*60*1000)}
+function lbAsegurar(){
+  if(LB.key){lbReloj();return Promise.resolve(true)}
+  return new Promise(async res=>{
+    if(!window.crypto||!crypto.subtle){flash('Este navegador no permite cifrar. Abrí el sistema desde la dirección https.','err');return res(false)}
+    if(LB.cfg===undefined){const r=await sb.from('lib_config').select('*').maybeSingle();LB.cfg=r.error?null:r.data}
+    const nueva=!LB.cfg,m=document.createElement('div');m.className='lbm';m.id='lbkmod';
+    m.innerHTML=`<form class="lbmc" autocomplete="off"><h3 style="margin:0 0 6px">${nueva?'Elegí la clave maestra de la Libreta':'Clave maestra de la Libreta'}</h3>
+     <p class="s" style="margin:0 0 10px">${nueva?'Con esta clave se cifran las claves que guardes acá. <b>No se guarda en ningún lado y no se puede recuperar</b>: si se pierde, hay que volver a cargar las claves. Compartila solo con el equipo.':'Ingresala para ver o copiar las claves guardadas. Se vuelve a pedir después de 15 minutos sin usar.'}</p>
+     <input type="password" id="lbk1" placeholder="Clave maestra" autocomplete="new-password" style="width:100%">${nueva?'<input type="password" id="lbk2" placeholder="Repetila" autocomplete="new-password" style="width:100%;margin-top:8px">':''}
+     <div id="lbke" class="s" style="color:var(--redt);min-height:18px;margin-top:6px"></div>
+     <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="g" id="lbkc">Cancelar</button><button class="b" id="lbko">${nueva?'Crear':'Desbloquear'}</button></div></form>`;
+    document.body.appendChild(m);const f=m.querySelector('form'),e=m.querySelector('#lbke');m.querySelector('#lbk1').focus();
+    const cerrar=v=>{m.remove();res(v)};m.querySelector('#lbkc').onclick=()=>cerrar(false);
+    f.onsubmit=async ev=>{ev.preventDefault();const p=m.querySelector('#lbk1').value,bt=m.querySelector('#lbko');
+      if(p.length<6){e.textContent='Usá al menos 6 caracteres.';return}
+      if(nueva&&p!==m.querySelector('#lbk2').value){e.textContent='Las dos claves no coinciden.';return}
+      bt.disabled=true;bt.textContent='Un momento…';
+      try{
+        if(nueva){const salt=crypto.getRandomValues(new Uint8Array(16)),k=await lbDerivar(p,salt),v=await lbCifrar('theiler-ok',k);
+          const r=await sb.from('lib_config').insert({id:1,salt:lbB64(salt),verif:v}).select().single();if(r.error)throw r.error;LB.cfg=r.data;LB.key=k}
+        else{const k=await lbDerivar(p,lbUn(LB.cfg.salt));let ok=false;try{ok=(await lbDescifrar(LB.cfg.verif,k))==='theiler-ok'}catch(_){}
+          if(!ok){e.textContent='Clave incorrecta.';bt.disabled=false;bt.textContent='Desbloquear';return}LB.key=k}
+        lbReloj();lbPintar();cerrar(true);
+      }catch(er){e.textContent=errTxt(er);bt.disabled=false;bt.textContent=nueva?'Crear':'Desbloquear'}
+    };
+  });
+}
+/* ---- carga ---- */
+async function lbCargar(){
+  const r=await sb.from('lib_hojas').select('*').order('orden').order('created_at');
+  if(r.error){LB.H=[];LB.err=errTxt(r.error);return}LB.err=null;LB.H=r.data;
+  let h=null;try{h=localStorage.getItem('lb_hoja')}catch(e){}
+  if(!LB.H.some(x=>x.id===LB.hid))LB.hid=LB.H.some(x=>x.id===h)?h:(LB.H[0]||{}).id||null;
+  LB.per=LB.per||lbPer0();await lbCargarFilas();
+}
+async function lbCargarFilas(){
+  const h=lbHoja();LB.F=[];LB.S={};if(!h)return;
+  const r=await sb.from('lib_filas').select('*').eq('hoja_id',h.id).order('orden').order('created_at').limit(3000);
+  if(r.error){flash(errTxt(r.error),'err');return}LB.F=r.data;await lbCargarSegs();
+}
+async function lbCargarSegs(){
+  const h=lbHoja();LB.S={};if(!h||!h.seguimiento||!LB.F.length)return;
+  const ids=LB.F.map(f=>f.id);
+  for(let i=0;i<ids.length;i+=150){const r=await sb.from('lib_segs').select('*').eq('periodo',LB.per).in('fila_id',ids.slice(i,i+150));if(r.error){flash(errTxt(r.error),'err');return}r.data.forEach(s=>LB.S[s.fila_id]=s)}
+}
+async function lbSelHoja(id){LB.hid=id;try{localStorage.setItem('lb_hoja',id)}catch(e){}LB.q='';LB.ed=false;LB.sort=null;await lbCargarFilas();lbPintar()}
+async function lbMesMov(k){LB.per=lbPerMov(LB.per,k);await lbCargarSegs();lbPintar()}
+/* ---- vista ---- */
+function vLibreta(){
+  if(LB.H===null)return skel('Cargando la Libreta…');
+  return `<h2>Libreta</h2><div id="lbroot">${lbHtml()}</div>`;
+}
+function lbPintar(){const e=document.getElementById('lbroot');if(e)e.innerHTML=lbHtml()}
+function lbPintarTab(){const e=document.getElementById('lbtab');if(e)e.innerHTML=lbTabla();const s=document.getElementById('lbst');if(s)s.textContent=LB.st}
+function lbEstado(t){LB.st=t;const s=document.getElementById('lbst');if(s)s.textContent=t}
+function lbHtml(){
+  if(LB.err)return `<div class="msg err">${esc(LB.err)} Si recién se creó la sección, actualizá la página.</div>`;
+  if(!LB.H.length)return `<p class="s" style="margin:0 0 14px">Un lugar libre para guardar lo que no entra en el resto del sistema: perfiles con CUIT y clave, cuadros, listas. Elegí cómo empezar:</p>
+   <div class="lbpl">${LB_PLANT.map((p,i)=>`<button class="g lbplb" onclick="lbNuevaHoja(${i})"><span style="font-size:26px">${p.e}</span><b>${esc(p.n)}</b><span class="s">${esc(p.d)}</span></button>`).join('')}</div>`;
+  const h=lbHoja();
+  return `<div class="lbh">${LB.H.map(x=>`<button class="${x.id===LB.hid?'b':'g'} sm" onclick="lbSelHoja('${x.id}')">${esc(x.emoji||'📋')} ${esc(x.nombre)}</button>`).join('')}<button class="g sm" onclick="lbMenuNueva()">＋ Nueva hoja</button>
+   <span style="flex:1"></span><span class="s" id="lbst">${esc(LB.st)}</span>
+   <button class="g sm" onclick="${LB.key?'lbBloquear(true)':'lbAsegurar()'}" title="Las claves se guardan cifradas">${LB.key?'🔓 Bloquear claves':'🔒 Claves bloqueadas'}</button></div>
+   ${h?`<div class="card" style="padding:12px 14px"><div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">
+     <input class="lbi" style="font-weight:700;font-size:16px;max-width:260px" value="${esc(h.nombre)}" onchange="lbRenombrar(this.value)" aria-label="Nombre de la hoja">
+     <input type="search" placeholder="Buscar…" value="${esc(LB.q)}" oninput="LB.q=this.value;lbPintarTab()" style="max-width:200px">
+     <button class="b sm" onclick="lbNuevaFila()">＋ Fila</button><button class="g sm" onclick="lbPegar()">📥 Pegar desde Excel</button><button class="g sm" onclick="LB.ed=!LB.ed;lbPintar()">⚙ Columnas</button><button class="g sm" onclick="lbExcel()">⬇ Excel</button>
+     <label class="s" style="display:flex;gap:6px;align-items:center;margin-left:auto"><input type="checkbox" ${h.seguimiento?'checked':''} onchange="lbSeguimiento(this.checked)"> Seguimiento mensual</label>
+     <button class="dng sm" onclick="lbBorrarHoja()">Borrar hoja</button></div>
+     ${LB.ed?lbColsHtml(h):''}
+     ${h.seguimiento?`<div class="row" style="gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap"><button class="g sm" onclick="lbMesMov(-1)" aria-label="Mes anterior">‹</button><b>${lbPerTxt(LB.per)}</b><button class="g sm" onclick="lbMesMov(1)" aria-label="Mes siguiente">›</button><span class="s" id="lbres">${lbResumen()}</span><label class="s" style="display:flex;gap:6px;align-items:center"><input type="checkbox" ${LB.pend?'checked':''} onchange="LB.pend=this.checked;lbPintarTab()"> Solo pendientes</label></div>`:''}
+    </div><div id="lbtab">${lbTabla()}</div>`:''}`;
+}
+function lbResumen(){const n=LB.F.length,p=LB.F.filter(f=>LB.S[f.id]&&LB.S[f.id].presentada).length,g=LB.F.filter(f=>LB.S[f.id]&&LB.S[f.id].pagada).length;return `Presentadas ${p} de ${n} · Pagadas ${g} de ${n}`}
+function lbColsHtml(h){
+  return `<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)"><b>Columnas</b>${h.columnas.map((c,i)=>`<div class="row" style="gap:6px;margin:6px 0;align-items:center"><input value="${esc(c.n)}" onchange="lbColSet('${c.k}','n',this.value)" style="max-width:200px"><select onchange="lbTipoCol('${c.k}',this.value)">${LB_TIPOS.map(([k,t])=>`<option value="${k}" ${c.t===k?'selected':''}>${t}</option>`).join('')}</select><button class="g sm" ${i?'':'disabled'} onclick="lbColMover('${c.k}',-1)">↑</button><button class="g sm" ${i<h.columnas.length-1?'':'disabled'} onclick="lbColMover('${c.k}',1)">↓</button><button class="dng sm" onclick="lbColBorrar('${c.k}')">Quitar</button></div>`).join('')}<button class="g sm" onclick="lbColNueva()">＋ Agregar columna</button></div>`;
+}
+function lbFiltradas(){
+  const h=lbHoja(),q=LB.q.trim().toLowerCase();let L=LB.F.filter(f=>{
+    if(LB.pend&&h.seguimiento&&LB.S[f.id]&&LB.S[f.id].presentada)return false;
+    if(!q)return true;return h.columnas.some(c=>c.t!=='clave'&&String(f.datos[c.k]??'').toLowerCase().includes(q))});
+  if(LB.sort){const k=LB.sort,c=h.columnas.find(x=>x.k===k);if(c&&c.t!=='clave')L=[...L].sort((a,b)=>LB.dir*String(a.datos[k]??'').localeCompare(String(b.datos[k]??''),'es',{numeric:true}))}
+  return L;
+}
+function lbCelda(f,c){
+  const v=f.datos[c.k],id=f.id,k=c.k;
+  if(c.t==='check')return `<input type="checkbox" ${v?'checked':''} onchange="lbSet('${id}','${k}',this.checked)">`;
+  if(c.t==='clave'){
+    const rk=id+k;
+    if(rk in LB.rev)return `<span class="lbcell"><input class="lbi" value="${esc(LB.rev[rk])}" onchange="lbSetClave('${id}','${k}',this.value)" id="lbk${rk}"><button class="g sm lbcp" style="opacity:1" onclick="lbOcultar('${id}','${k}')" title="Ocultar">🙈</button><button class="g sm lbcp" style="opacity:1" onclick="lbCopiar('${id}','${k}')" title="Copiar">⧉</button></span>`;
+    return `<span class="lbcell">${v?`<span class="lbmask">••••••••</span><button class="g sm" onclick="lbVer('${id}','${k}')" title="Ver">👁</button><button class="g sm" onclick="lbCopiar('${id}','${k}')" title="Copiar">⧉</button>`:`<button class="g sm" onclick="lbVer('${id}','${k}')">＋ Cargar clave</button>`}</span>`;
+  }
+  const tp=c.t==='fecha'?'date':'text',cp=(c.t==='texto'||c.t==='numero')&&v?`<button class="g sm lbcp" onclick="lbCopiarTxt('${id}','${k}')" title="Copiar">⧉</button>`:'';
+  const ln=c.t==='enlace'&&v?`<a class="g sm lbcp" style="text-decoration:none;padding:4px 8px;border:1px solid var(--bd);border-radius:8px" href="${esc(/^https?:/i.test(v)?v:'https://'+v)}" target="_blank" rel="noopener">↗</a>`:'';
+  return `<span class="lbcell"><input class="lbi" type="${tp}" ${c.t==='numero'?'inputmode="decimal"':''} value="${esc(v??'')}" onchange="lbSet('${id}','${k}',this.value)">${cp}${ln}</span>`;
+}
+function lbTabla(){
+  const h=lbHoja();if(!h)return '';const L=lbFiltradas(),seg=h.seguimiento;
+  if(!h.columnas.length)return `<div class="card s">Esta hoja no tiene columnas. Abrí ⚙ Columnas para agregar.</div>`;
+  const th=h.columnas.map(c=>`<th style="cursor:pointer;white-space:nowrap" onclick="lbOrden('${c.k}')">${esc(c.n)}${LB.sort===c.k?(LB.dir>0?' ▲':' ▼'):''}</th>`).join('');
+  return `<div class="tw" style="margin-top:12px"><table class="lbt"><thead><tr>${th}${seg?'<th>Presentada</th><th>Pagada</th><th>DDJJ</th><th>Boleta</th><th>Nota</th>':''}<th></th></tr></thead><tbody>
+  ${L.length?L.map(f=>`<tr>${h.columnas.map(c=>`<td>${lbCelda(f,c)}</td>`).join('')}${seg?lbSegCeldas(f):''}<td style="white-space:nowrap"><button class="g sm" onclick="lbBorrarFila('${f.id}')" title="Borrar fila">🗑</button></td></tr>`).join(''):`<tr><td colspan="${h.columnas.length+(seg?6:1)}" class="s" style="padding:18px;text-align:center">${LB.F.length?'Nada coincide con lo que buscás.':'Todavía no hay filas. Usá “＋ Fila” o “Pegar desde Excel”.'}</td></tr>`}
+  </tbody></table></div>`;
+}
+function lbArch(f,t,s){
+  const p=s&&s[t+'_path'],n=s&&s[t+'_name'];
+  return p?`<span class="lbcell"><button class="g sm" onclick="lbVerArch('${f}','${t}')" title="${esc(n||'')}">📄 Ver</button><button class="g sm" onclick="lbQuitarArch('${f}','${t}')" title="Quitar archivo">✕</button></span>`
+   :`<label class="g sm lbup">⬆ Subir<input type="file" hidden accept=".pdf,image/*,.xls,.xlsx,.doc,.docx" onchange="lbSubir('${f}','${t}',this)"></label>`;
+}
+function lbSegCeldas(f){
+  const s=LB.S[f.id]||{},id=f.id;
+  return `<td><label class="lbcell"><input type="checkbox" ${s.presentada?'checked':''} onchange="lbSeg('${id}','presentada',this.checked)">${s.fecha_pres?`<span class="s">${esc(s.fecha_pres.split('-').reverse().join('/'))}</span>`:''}</label></td>
+  <td><input type="checkbox" ${s.pagada?'checked':''} onchange="lbSeg('${id}','pagada',this.checked)"></td><td>${lbArch(id,'ddjj',s)}</td><td>${lbArch(id,'boleta',s)}</td>
+  <td><input class="lbi" value="${esc(s.nota||'')}" placeholder="…" onchange="lbSeg('${id}','nota',this.value)"></td>`;
+}
+function lbOrden(k){if(LB.sort===k)LB.dir=-LB.dir;else{LB.sort=k;LB.dir=1}lbPintarTab()}
+/* ---- edición de celdas ---- */
+const lbGuardarFila=f=>{clearTimeout(LB.tm[f.id]);lbEstado('Guardando…');LB.tm[f.id]=setTimeout(async()=>{
+  const r=await sb.from('lib_filas').update({datos:f.datos,updated_at:new Date().toISOString()}).eq('id',f.id);
+  if(r.error){lbEstado('');flash(errTxt(r.error),'err');uxToast('No se pudo guardar: '+errTxt(r.error),'err')}else lbEstado('✓ Guardado')},350)};
+function lbSet(id,k,v){const f=LB.F.find(x=>x.id===id);if(!f)return;f.datos[k]=v;lbGuardarFila(f)}
+async function lbSetClave(id,k,v){
+  const f=LB.F.find(x=>x.id===id);if(!f||!(await lbAsegurar()))return;
+  f.datos[k]=v?await lbCifrar(v):'';if(v)LB.rev[id+k]=v;else delete LB.rev[id+k];lbGuardarFila(f);
+}
+async function lbVer(id,k){
+  if(!(await lbAsegurar()))return;const f=LB.F.find(x=>x.id===id);if(!f)return;
+  try{LB.rev[id+k]=f.datos[k]?await lbDescifrar(f.datos[k]):''}catch(e){uxToast('No se pudo descifrar esa clave (¿se cargó con otra clave maestra?).','err');return}
+  lbPintarTab();const i=document.getElementById('lbk'+id+k);if(i)i.focus();
+}
+function lbOcultar(id,k){delete LB.rev[id+k];lbPintarTab()}
+const lbCopia=async t=>{try{await navigator.clipboard.writeText(t);uxToast('Copiado.')}catch(e){uxToast('No se pudo copiar.','err')}};
+async function lbCopiar(id,k){
+  if(id+k in LB.rev)return lbCopia(LB.rev[id+k]);
+  if(!(await lbAsegurar()))return;const f=LB.F.find(x=>x.id===id);try{lbCopia(await lbDescifrar(f.datos[k]))}catch(e){uxToast('No se pudo descifrar esa clave.','err')}
+}
+function lbCopiarTxt(id,k){const f=LB.F.find(x=>x.id===id);if(f)lbCopia(String(f.datos[k]??''))}
+/* ---- filas ---- */
+async function lbNuevaFila(){
+  const h=lbHoja();if(!h)return;const orden=LB.F.reduce((m,f)=>Math.max(m,f.orden||0),0)+1;
+  const r=await sb.from('lib_filas').insert({hoja_id:h.id,datos:{},orden}).select().single();if(r.error)return uxToast(errTxt(r.error),'err');
+  LB.F.push(r.data);LB.q='';lbPintar();const i=document.querySelector('#lbtab tbody tr:last-child input');if(i){i.focus();i.scrollIntoView({block:'center'})}
+}
+async function lbBorrarFila(id){
+  if(!confirm('¿Borrar esta fila? Se pierden también sus archivos y seguimiento.'))return;
+  const s=LB.S[id];const paths=s?[s.ddjj_path,s.boleta_path].filter(Boolean):[];
+  const all=await sb.from('lib_segs').select('ddjj_path,boleta_path').eq('fila_id',id);(all.data||[]).forEach(x=>{[x.ddjj_path,x.boleta_path].forEach(p=>p&&!paths.includes(p)&&paths.push(p))});
+  const r=await sb.from('lib_filas').delete().eq('id',id);if(r.error)return uxToast(errTxt(r.error),'err');
+  if(paths.length)sb.storage.from('libreta').remove(paths).then(()=>{},()=>{});
+  LB.F=LB.F.filter(f=>f.id!==id);delete LB.S[id];lbPintar();
+}
+/* ---- pegar desde Excel ---- */
+function lbPegar(){
+  const h=lbHoja();if(!h)return;const m=document.createElement('div');m.className='lbm';m.id='lbmod';
+  m.innerHTML=`<form class="lbmc" style="max-width:640px"><h3 style="margin:0 0 6px">Pegar filas desde Excel</h3><p class="s" style="margin:0 0 8px">Copiá las celdas en Excel y pegalas acá. Se cargan en el orden de las columnas: <b>${esc(h.columnas.map(c=>c.n).join(' → '))}</b>. Si la primera fila son los títulos, se saltea sola.</p>
+  <textarea id="lbpt" rows="10" style="width:100%;font-family:monospace;font-size:12.5px" placeholder="Pegá acá…"></textarea><div id="lbpe" class="s" style="min-height:18px;margin-top:6px"></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="g" id="lbpc">Cancelar</button><button class="b" id="lbpo">Cargar filas</button></div></form>`;
+  document.body.appendChild(m);m.querySelector('#lbpt').focus();m.querySelector('#lbpc').onclick=()=>m.remove();
+  m.querySelector('form').onsubmit=async ev=>{
+    ev.preventDefault();const e=m.querySelector('#lbpe'),txt=m.querySelector('#lbpt').value;
+    const lines=txt.split(/\r?\n/).filter(l=>l.trim());if(!lines.length){e.textContent='No hay nada para cargar.';return}
+    const sep=txt.includes('\t')?/\t/:(txt.includes(';')?/;/:/\s{2,}/);
+    let rows=lines.map(l=>l.split(sep).map(c=>c.trim()));
+    const nom=h.columnas.map(c=>c.n.toLowerCase());if(rows[0].some(c=>nom.includes(c.toLowerCase()))||/^contribuyente$/i.test(rows[0][0]))rows=rows.slice(1);
+    if(!rows.length){e.textContent='No hay filas para cargar.';return}
+    const hayClave=h.columnas.some(c=>c.t==='clave')&&rows.some(r=>h.columnas.some((c,i)=>c.t==='clave'&&r[i]));
+    if(hayClave&&!(await lbAsegurar()))return;
+    const bt=m.querySelector('#lbpo');bt.disabled=true;bt.textContent='Cargando…';
+    try{
+      let orden=LB.F.reduce((x,f)=>Math.max(x,f.orden||0),0);const ins=[];
+      for(const r of rows){const d={};for(let i=0;i<h.columnas.length;i++){const c=h.columnas[i],v=r[i]??'';if(!v)continue;d[c.k]=c.t==='clave'?await lbCifrar(v):(c.t==='check'?/^(1|si|sí|x|true|ok)$/i.test(v):v)}ins.push({hoja_id:h.id,datos:d,orden:++orden})}
+      const q=await sb.from('lib_filas').insert(ins).select();if(q.error)throw q.error;
+      LB.F.push(...q.data);m.remove();lbPintar();uxToast(`Se cargaron ${q.data.length} filas.`);
+    }catch(er){e.textContent=errTxt(er);bt.disabled=false;bt.textContent='Cargar filas'}
+  };
+}
+/* ---- hojas y columnas ---- */
+function lbMenuNueva(){
+  const m=document.createElement('div');m.className='lbm';m.id='lbmod';
+  m.innerHTML=`<div class="lbmc" style="max-width:600px"><h3 style="margin:0 0 10px">Nueva hoja</h3><div class="lbpl">${LB_PLANT.map((p,i)=>`<button class="g lbplb" onclick="document.getElementById('lbmod').remove();lbNuevaHoja(${i})"><span style="font-size:26px">${p.e}</span><b>${esc(p.n)}</b><span class="s">${esc(p.d)}</span></button>`).join('')}</div><div style="text-align:right;margin-top:10px"><button class="g" onclick="document.getElementById('lbmod').remove()">Cancelar</button></div></div>`;
+  document.body.appendChild(m);
+}
+async function lbNuevaHoja(i){
+  const p=LB_PLANT[i],nombre=(prompt('Nombre de la hoja',p.n)||'').trim();if(!nombre)return;
+  const r=await sb.from('lib_hojas').insert({nombre,emoji:p.e,columnas:p.cols.map(([n,t])=>({k:lbId(),n,t})),seguimiento:p.seg,orden:(LB.H||[]).length+1,created_by:me.id}).select().single();
+  if(r.error)return uxToast(errTxt(r.error),'err');LB.H=LB.H||[];LB.H.push(r.data);await lbSelHoja(r.data.id);
+}
+async function lbHojaSet(patch){const h=lbHoja();if(!h)return false;const r=await sb.from('lib_hojas').update(patch).eq('id',h.id);if(r.error){uxToast(errTxt(r.error),'err');return false}Object.assign(h,patch);return true}
+async function lbRenombrar(v){v=v.trim();if(v&&await lbHojaSet({nombre:v}))lbPintar()}
+async function lbSeguimiento(on){if(await lbHojaSet({seguimiento:on})){await lbCargarSegs();lbPintar()}}
+async function lbBorrarHoja(){
+  const h=lbHoja();if(!h||!confirm(`¿Borrar la hoja "${h.nombre}" con todas sus filas, claves y archivos? No se puede deshacer.`))return;
+  const ids=LB.F.map(f=>f.id),paths=[];
+  for(let i=0;i<ids.length;i+=150){const r=await sb.from('lib_segs').select('ddjj_path,boleta_path').in('fila_id',ids.slice(i,i+150));(r.data||[]).forEach(x=>[x.ddjj_path,x.boleta_path].forEach(p=>p&&paths.push(p)))}
+  const r=await sb.from('lib_hojas').delete().eq('id',h.id);if(r.error)return uxToast(errTxt(r.error),'err');
+  if(paths.length)sb.storage.from('libreta').remove(paths).then(()=>{},()=>{});
+  LB.H=LB.H.filter(x=>x.id!==h.id);LB.hid=null;await lbCargar();lbPintar();
+}
+async function lbColSet(k,campo,v){const h=lbHoja(),cols=h.columnas.map(c=>c.k===k?{...c,[campo]:v}:c);if(await lbHojaSet({columnas:cols}))lbPintarTab()}
+async function lbColNueva(){const h=lbHoja();if(await lbHojaSet({columnas:[...h.columnas,{k:lbId(),n:'Nueva columna',t:'texto'}]}))lbPintar()}
+async function lbColMover(k,d){const h=lbHoja(),c=[...h.columnas],i=c.findIndex(x=>x.k===k),j=i+d;if(j<0||j>=c.length)return;[c[i],c[j]]=[c[j],c[i]];if(await lbHojaSet({columnas:c}))lbPintar()}
+async function lbColBorrar(k){const h=lbHoja(),c=h.columnas.find(x=>x.k===k);if(!confirm(`¿Quitar la columna "${c.n}"? Los datos de esa columna dejan de mostrarse.`))return;if(await lbHojaSet({columnas:h.columnas.filter(x=>x.k!==k)}))lbPintar()}
+async function lbTipoCol(k,t){
+  const h=lbHoja(),c=h.columnas.find(x=>x.k===k);if(!c||c.t===t)return;
+  const eraClave=c.t==='clave',seraClave=t==='clave',conDatos=LB.F.some(f=>f.datos[k]);
+  if((eraClave||seraClave)&&conDatos){
+    if(!confirm(seraClave?'Los valores actuales de esa columna se van a cifrar.':'Los valores de esa columna van a quedar guardados SIN cifrar.'))return lbPintar();
+    if(!(await lbAsegurar()))return lbPintar();
+    try{for(const f of LB.F){const v=f.datos[k];if(!v)continue;f.datos[k]=seraClave?await lbCifrar(String(v)):await lbDescifrar(v);await sb.from('lib_filas').update({datos:f.datos}).eq('id',f.id)}}catch(e){uxToast('No se pudo convertir: '+errTxt(e),'err');await lbCargarFilas();return lbPintar()}
+  }
+  if(await lbHojaSet({columnas:h.columnas.map(x=>x.k===k?{...x,t}:x)})){if(!seraClave)LB.rev={};lbPintar()}
+}
+/* ---- seguimiento y archivos ---- */
+async function lbSegGuardar(id,patch){
+  const cur=LB.S[id]||{},row={...cur,...patch,fila_id:id,periodo:LB.per,updated_at:new Date().toISOString()};delete row.id;
+  const r=await sb.from('lib_segs').upsert(row,{onConflict:'fila_id,periodo'}).select().single();
+  if(r.error){uxToast(errTxt(r.error),'err');return false}LB.S[id]=r.data;return true;
+}
+async function lbSeg(id,campo,v){
+  const patch={[campo]:v};if(campo==='presentada')patch.fecha_pres=v?new Date().toISOString().slice(0,10):null;
+  if(await lbSegGuardar(id,patch)){lbEstado('✓ Guardado');lbPintar()}else lbPintar();
+}
+async function lbSubir(id,t,inp){
+  const file=inp.files&&inp.files[0];if(!file)return;if(file.size>25*1024*1024){uxToast('El archivo pesa más de 25 MB.','err');inp.value='';return}
+  const h=lbHoja(),nm=file.name.replace(/[^\w.\- ]+/g,'_'),path=`${h.id}/${id}/${LB.per}/${t}_${Date.now()}_${nm}`;
+  lbEstado('Subiendo…');const up=await sb.storage.from('libreta').upload(path,file,{contentType:file.type||'application/octet-stream',upsert:false});
+  if(up.error){lbEstado('');uxToast(errTxt(up.error),'err');inp.value='';return}
+  const old=(LB.S[id]||{})[t+'_path'],patch={[t+'_path']:path,[t+'_name']:file.name};
+  if(t==='ddjj'&&!(LB.S[id]&&LB.S[id].presentada)){patch.presentada=true;patch.fecha_pres=new Date().toISOString().slice(0,10)}
+  if(await lbSegGuardar(id,patch)){if(old)sb.storage.from('libreta').remove([old]).then(()=>{},()=>{});lbEstado('✓ Guardado')}
+  lbPintar();
+}
+async function lbQuitarArch(id,t){
+  if(!confirm('¿Quitar este archivo?'))return;const old=(LB.S[id]||{})[t+'_path'];
+  if(await lbSegGuardar(id,{[t+'_path']:null,[t+'_name']:null})&&old)sb.storage.from('libreta').remove([old]).then(()=>{},()=>{});lbPintar();
+}
+async function lbVerArch(id,t){
+  const p=(LB.S[id]||{})[t+'_path'];if(!p)return;const w=window.open('about:blank','_blank');
+  try{const {data,error}=await sb.storage.from('libreta').createSignedUrl(p,300);if(error)throw error;if(w)w.location.href=data.signedUrl;else location.href=data.signedUrl}catch(e){try{w&&w.close()}catch(_){}uxToast(errTxt(e),'err')}
+}
+function lbExcel(){
+  const h=lbHoja();if(!h)return;const cols=h.columnas.filter(c=>c.t!=='clave'),A=[cols.map(c=>c.n)];
+  LB.F.forEach(f=>A.push(cols.map(c=>c.t==='check'?(f.datos[c.k]?'Sí':''):(f.datos[c.k]??''))));
+  const ws=XLSX.utils.aoa_to_sheet(A),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,h.nombre.slice(0,30).replace(/[\\\/?*\[\]:]/g,' '));XLSX.writeFile(wb,'Libreta_'+h.nombre.replace(/[^\w\- ]+/g,'')+'.xlsx');uxToast('Excel generado (sin las columnas de claves).');
+}
+
 /* ===== Arranque / login ===== */
 async function init(){
   $('main').innerHTML='<div class="boot"><span class="lgld lg"></span><div class="s">Estudio Theiler</div></div>';
@@ -1823,7 +2103,7 @@ function inicioHero(){
 }
 
 /* ===== Navegación y carga de datos ===== */
-const TABS=[['inicio','Inicio'],['avisos','Avisos'],['cumplimiento','Cumplimiento'],['vencimientos','Vencimientos'],['clientes','Clientes'],['portal','Portal de clientes'],['portalacc','Accesos del portal'],['portalbib','Biblioteca de clientes'],['importar','Importar compras'],['factscan','Escáner de facturas'],['comprobantes','Comprobantes de compra'],['ventas','Ventas'],['bibman','Biblioteca manual'],['iibb','Liquidación IIBB'],['iva','IVA aproximado'],['reclamos','Reclamos'],['anticipos','Anticipos'],['sueldos','Sueldos'],['carga','Carga de sueldos'],['pdf','Herramientas PDF'],['balances','Preparación de balances'],['contab','Contabilidad'],['bancos','Resúmenes bancarios'],['escanear','Escanear QR']];
+const TABS=[['inicio','Inicio'],['avisos','Avisos'],['cumplimiento','Cumplimiento'],['vencimientos','Vencimientos'],['clientes','Clientes'],['portal','Portal de clientes'],['portalacc','Accesos del portal'],['portalbib','Biblioteca de clientes'],['importar','Importar compras'],['factscan','Escáner de facturas'],['comprobantes','Comprobantes de compra'],['ventas','Ventas'],['bibman','Biblioteca manual'],['libreta','Libreta'],['iibb','Liquidación IIBB'],['iva','IVA aproximado'],['reclamos','Reclamos'],['anticipos','Anticipos'],['sueldos','Sueldos'],['carga','Carga de sueldos'],['pdf','Herramientas PDF'],['balances','Preparación de balances'],['contab','Contabilidad'],['bancos','Resúmenes bancarios'],['escanear','Escanear QR']];
 async function show(t){
   if(isLiq()&&t!=='carga')t='carga';
   if(t==='admin'&&!isAdmin()){flash('Esa sección es solo para administradores.','err');t='inicio'}
@@ -1847,6 +2127,7 @@ async function show(t){
     if(t==='portal'||t==='portalacc'||t==='portalbib')await portalCargar(t==='portal');
     if(t==='portalbib')await bibResumen();
     if(t==='bibman')await bmCargar();
+    if(t==='libreta')await lbCargar();
     if(t==='iibb'){IB.sinCargar=true;if(ibCli())try{await ibCargar()}catch(e){IB.sinCargar=false;flash(errTxt(e),'err')}else IB.sinCargar=false}
   }catch(e){flash(errTxt(e),'err')}
   draw();
@@ -2047,7 +2328,10 @@ function portalPintaNav(){
   if(!t){t=document.createElement('span');t.className='tag ptb';t.style.cssText='background:var(--red);color:var(--redt);margin-left:4px';b.appendChild(t)}t.textContent=PP.n;
 }
 async function portalContar(sinAuto){
-  try{const {count,error}=await sb.from('portal_envios').select('id',{count:'exact',head:true}).eq('leido_staff',false);if(error||count===null)return;if(count!==PP.n){PP.n=count;portalPintaNav()}}catch(e){}
+  try{const {count,error}=await sb.from('portal_envios').select('id',{count:'exact',head:true}).eq('leido_staff',false);if(error||count===null)return;
+    let ev=0;try{const r=await sb.from('portal_eventos').select('id',{count:'exact',head:true}).eq('leido_staff',false);ev=r.error?0:(r.count||0)}catch(e){}
+    if(PP.evPrev!==undefined&&ev>PP.evPrev&&typeof uxToast==='function')uxToast('Un cliente cambió su contraseña del portal. Mirá la sección Portal.','ok');
+    PP.evPrev=ev;PP.evN=ev;const tot=count+ev;if(tot!==PP.n){PP.n=tot;portalPintaNav()}}catch(e){}
   if(!sinAuto)portalAutoSeguro();
 }
 async function portalCargar(leer){
@@ -2056,8 +2340,18 @@ async function portalCargar(leer){
     const [ev,us]=await Promise.all([sb.from('portal_envios').select('*').order('created_at',{ascending:false}).limit(300),fetchAll((a,b)=>sb.from('portal_users').select('*').range(a,b))]);
     if(ev.error)throw ev.error;PP.envios=ev.data;PP.users=us;
     try{const dd=await sb.from('portal_docs').select('*').order('created_at',{ascending:false}).limit(60);PP.docs=dd.error?[]:dd.data}catch(e){PP.docs=[]}
-    if(leer&&PP.envios.some(x=>!x.leido_staff)){await sb.from('portal_envios').update({leido_staff:true}).eq('leido_staff',false);PP.n=0;portalPintaNav()}
+    try{const e2=await sb.from('portal_eventos').select('*').order('created_at',{ascending:false}).limit(40);PP.evs=e2.error?[]:e2.data;PP.evN=PP.evs.filter(x=>!x.leido_staff).length}catch(e){PP.evs=[];PP.evN=0}
+    if(leer&&PP.envios.some(x=>!x.leido_staff)){await sb.from('portal_envios').update({leido_staff:true}).eq('leido_staff',false)}
+    if(leer){PP.n=PP.evN||0;portalPintaNav()}
   }catch(e){PP.envios=[];PP.users=[];PP.err=/portal_|relation|schema cache/i.test((e&&e.message)||'')?'Falta crear las tablas del portal en Supabase: ejecutá el archivo portal.sql en el SQL Editor.':errTxt(e)}
+}
+function portalEvHtml(){
+  const L=(PP.evs||[]).filter(x=>!x.leido_staff);if(!L.length)return '';
+  return `<div class="card" style="border-left:4px solid var(--amb,#f59e0b);margin-bottom:12px"><h3 style="margin-top:0">Avisos del portal</h3>${L.map(x=>{const c=ptCli(x.client_id);return `<div class="row" style="align-items:center;justify-content:space-between;gap:10px;margin:6px 0"><span><b>${esc(c?c.razon_social:'Cliente')}</b> · ${esc(x.detalle||x.tipo)} <span class="s">${esc(new Date(x.created_at).toLocaleString('es-AR',{dateStyle:'short',timeStyle:'short'}))}</span></span><button class="g sm" onclick="portalEvLeido('${x.id}')">Marcar como visto</button></div>`}).join('')}</div>`;
+}
+async function portalEvLeido(id){
+  const r=await sb.from('portal_eventos').update({leido_staff:true}).eq('id',id);if(r.error){flash(errTxt(r.error),'err');return}
+  const e=(PP.evs||[]).find(x=>x.id===id);if(e)e.leido_staff=true;PP.evN=Math.max(0,(PP.evN||0)-1);PP.evPrev=PP.evN;PP.n=Math.max(0,PP.n-1);portalPintaNav();draw();
 }
 const ptCli=id=>(ui.clientsAll||ui.clients).find(c=>c.id===id);
 const PT_EST={recibida:['Nuevo','blu'],en_revision:['En revisión','amb'],procesada:['Procesada','grn'],rechazada:['Se pidió otra foto','red']};
@@ -2065,7 +2359,7 @@ function vPortal(){
   if(PP.envios===null)return skel('Cargando el portal…');
   const ed=canEdit(),F=PP.filtro,L=PP.envios.filter(x=>F==='todos'||(F==='pend'?['recibida','en_revision'].includes(x.estado):x.estado===F));
   const cnt=k=>PP.envios.filter(x=>['recibida','en_revision'].includes(x.estado)).length;
-  return `<h2>Portal de clientes</h2>${PP.err?`<div class="msg err">${esc(PP.err)}</div>`:''}
+  return `<h2>Portal de clientes</h2>${PP.err?`<div class="msg err">${esc(PP.err)}</div>`:''}${portalEvHtml()}
   ${!(PP.users||[]).length&&!PP.err?`<div class="msg info">Todavía no creaste ningún acceso para tus clientes. <button class="b sm" onclick="show('portalacc')">Ir a Accesos del portal</button></div>`:''}
   <h3>Enviado por clientes</h3>
   <div class="card fbar" style="margin-bottom:12px"><label>Mostrar<select onchange="PP.filtro=this.value;PP.vinc=null;draw()">${[['pend',`Pendientes (${cnt()})`],['rechazada','Se pidió otra foto'],['procesada','Procesados'],['todos','Todos']].map(([k,t])=>`<option value="${k}" ${F===k?'selected':''}>${t}</option>`).join('')}</select></label><button class="g" onclick="show('portal')">Actualizar</button></div>
@@ -3458,7 +3752,7 @@ function vContab(){
   if(['diario','mayor','sys','saldos','esp','er','integral','busca','subc','ejer'].includes(CT.sub))return top+err+ctInformes();
   return top+err+`<div class="card">${esc((CT_SUBS.find(x=>x[0]===CT.sub)||[])[1])}: se arma sobre el plan de cuentas y los asientos. Todavía no está disponible.</div>`;
 }
-const NAV_ICO={factscan:'M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 100-7 3.5 3.5 0 000 7',iibb:'M4 20V9M10 20V4M16 20v-8M21 20H3',bibman:'M5 3h14v18H5zM9 7h6M9 11h6M9 15h4',portalbib:'M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z',portalacc:'M21 2l-2 2m-7.6 7.6a5.5 5.5 0 11-7.8 7.8 5.5 5.5 0 017.8-7.8zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3',portal:'M12 3a4 4 0 100 8 4 4 0 000-8zM4 21v-1a6 6 0 016-6h4a6 6 0 016 6v1',inicio:'M3 11l9-8 9 8M5 10v10h14V10',avisos:'M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 004 0',cumplimiento:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4',vencimientos:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',clientes:'M16 20v-1a4 4 0 00-4-4H8a4 4 0 00-4 4v1M10 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7M20 20v-1a3 3 0 00-2-2.8M16 4.2a3.5 3.5 0 010 6.6',balances:'M4 20V10M10 20V4M16 20v-7M22 20H2',contab:'M4 4h12a3 3 0 013 3v13H7a3 3 0 01-3-3zM4 17a3 3 0 013-3h12',bancos:'M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18',importar:'M12 3v12M7 10l5 5 5-5M4 20h16',escanear:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 20h2',comprobantes:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7',ventas:'M3 17l6-6 4 4 8-8M15 7h6v6',iva:'M19 5L5 19M7 9a2 2 0 100-4 2 2 0 000 4M17 19a2 2 0 100-4 2 2 0 000 4',reclamos:'M4 5h16v11H9l-5 4z',anticipos:'M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0',sueldos:'M3 7h16a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2zM3 7V6a2 2 0 012-2h11M16 14h2',carga:'M12 16V4M7 9l5-5 5 5M4 20h16',pdf:'M6 3h9l4 4v14H6zM14 3v5h5',admin:'M12 15a3 3 0 100-6 3 3 0 000 6M4 12h2M18 12h2M12 4v2M12 18v2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M17.7 6.3l-1.4 1.4M7.7 16.3l-1.4 1.4'};
+const NAV_ICO={factscan:'M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 100-7 3.5 3.5 0 000 7',iibb:'M4 20V9M10 20V4M16 20v-8M21 20H3',bibman:'M5 3h14v18H5zM9 7h6M9 11h6M9 15h4',libreta:'M6 3h11a2 2 0 012 2v16H8a2 2 0 01-2-2zM6 19a2 2 0 012-2h11M10 8h5M10 12h5',portalbib:'M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z',portalacc:'M21 2l-2 2m-7.6 7.6a5.5 5.5 0 11-7.8 7.8 5.5 5.5 0 017.8-7.8zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3',portal:'M12 3a4 4 0 100 8 4 4 0 000-8zM4 21v-1a6 6 0 016-6h4a6 6 0 016 6v1',inicio:'M3 11l9-8 9 8M5 10v10h14V10',avisos:'M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 004 0',cumplimiento:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4',vencimientos:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',clientes:'M16 20v-1a4 4 0 00-4-4H8a4 4 0 00-4 4v1M10 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7M20 20v-1a3 3 0 00-2-2.8M16 4.2a3.5 3.5 0 010 6.6',balances:'M4 20V10M10 20V4M16 20v-7M22 20H2',contab:'M4 4h12a3 3 0 013 3v13H7a3 3 0 01-3-3zM4 17a3 3 0 013-3h12',bancos:'M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18',importar:'M12 3v12M7 10l5 5 5-5M4 20h16',escanear:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 20h2',comprobantes:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7',ventas:'M3 17l6-6 4 4 8-8M15 7h6v6',iva:'M19 5L5 19M7 9a2 2 0 100-4 2 2 0 000 4M17 19a2 2 0 100-4 2 2 0 000 4',reclamos:'M4 5h16v11H9l-5 4z',anticipos:'M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0',sueldos:'M3 7h16a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2zM3 7V6a2 2 0 012-2h11M16 14h2',carga:'M12 16V4M7 9l5-5 5 5M4 20h16',pdf:'M6 3h9l4 4v14H6zM14 3v5h5',admin:'M12 15a3 3 0 100-6 3 3 0 000 6M4 12h2M18 12h2M12 4v2M12 18v2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M17.7 6.3l-1.4 1.4M7.7 16.3l-1.4 1.4'};
 const NAV_POCOS=['balances','contab','bancos','escanear'],NAV_PORTAL=['portalacc','portalbib'];
 function navPoToggle(){ui.navPo=!ui.navPo;draw()}
 function navLista(){
@@ -3523,7 +3817,7 @@ function draw(){
   $('nav').innerHTML='<div class="brandn"><span class="logo"></span><h1>Estudio Theiler</h1></div>'+(isLiq()?'':'<button class="g" style="margin:0 0 10px;width:100%" onclick="busqAbrir()">Buscar (Ctrl+K)</button>')+navLista()+
    `<div class="me"><b class="who">${esc(PR.yo||prof.username||prof.full_name||me.email)}</b>${esc(prof.role)}${prCompartido()?' · <a href="#" onclick="prCambiar();return false" style="color:#ffd45a">cambiar</a>':''}<div class="prpill">${prPill()}</div>${uxNavHtml()}<button class="g" onclick="temaToggle()">${document.documentElement.dataset.theme==='light'?'Modo oscuro':'Modo claro'}</button> <button class="g" onclick="logout()">Cerrar sesión</button><br><span style="display:block;margin-top:10px;font-size:11px;opacity:.7">Versión: ${APP_VERSION}</span></div>`;
   const m=ui.msg?`<div class="msg ${ui.msg.k}">${esc(ui.msg.t)}</div>`:'';ui.msg=null;window._fm=m;
-  $('main').innerHTML=(ui.ficha?'':m)+({inicio:vInicio,clientes:vClientes,importar:vImportar,escanear:vEscanear,factscan:vFactScan,comprobantes:vComp,vencimientos:vVenc,anticipos:vAnticipos,sueldos:vSueldosPage,carga:vCarga,ventas:vVentas,iva:vIva,admin:()=>vAdmin()+uxAdminHtml(),balances:vBalances,portal:vPortal,portalacc:vPortalAcc,portalbib:vPortalBib,bibman:vBibMan,iibb:vIibb,contab:vContab,bancos:vBancos,cumplimiento:vCumplimiento,avisos:vAvisos,reclamos:vReclamos,pdf:vPdf})[ui.tab]()+vFicha();
+  $('main').innerHTML=(ui.ficha?'':m)+({inicio:vInicio,clientes:vClientes,importar:vImportar,escanear:vEscanear,factscan:vFactScan,comprobantes:vComp,vencimientos:vVenc,anticipos:vAnticipos,sueldos:vSueldosPage,carga:vCarga,ventas:vVentas,iva:vIva,admin:()=>vAdmin()+uxAdminHtml(),balances:vBalances,portal:vPortal,portalacc:vPortalAcc,portalbib:vPortalBib,bibman:vBibMan,iibb:vIibb,contab:vContab,bancos:vBancos,cumplimiento:vCumplimiento,avisos:vAvisos,reclamos:vReclamos,libreta:vLibreta,pdf:vPdf})[ui.tab]()+vFicha();
   document.body.style.overflow=ui.ficha?'hidden':'';
   {const mn=$('main'),key=ui.tab+'|'+(ui.tab==='contab'?CT.sub:'');const chg=window._lt!==key;mn.classList.toggle('enter',chg);{const nv=document.querySelector('nav');if(nv)nv.classList.toggle('navchg',chg)}window._lt=key;if(mn.classList.contains('enter'))uiCountUp(mn)}wgIniciar();wgRender();
 }
@@ -4130,6 +4424,7 @@ async function abrirFicha(id,tab,periodo){
       sb.from('client_documents').select('*').eq('client_id',id).order('subido_at',{ascending:false})]);
     for(const r of [per,bs,ct,dc])if(r.error)throw r.error;
     Object.assign(ui.ficha,{per:per.data,bs:bs.data,ct:ct.data,docs:dc.data,loading:false});
+    try{const vp=await sb.from('client_venc_portal').select('deadline_id').eq('client_id',id);ui.ficha.vp=vp.error?null:new Set((vp.data||[]).map(x=>x.deadline_id))}catch(e){ui.ficha.vp=null}
   }catch(e){ui.ficha=null;flash(errTxt(e),'err');return draw()}
   if(ui.ficha.tab==='pedir')return initPedir();
   draw();
@@ -12808,7 +13103,21 @@ function fDeclMatriz(c){
 }
 function fVencTable(c,rows){
   if(!(c.impuestos||[]).length)return '<div class="card" style="color:var(--mut)">Todavía no indicaste qué impuestos le corresponden. Marcalos en la pestaña Datos para ver sus vencimientos acá.</div>';
-  return rows.length?`<div class="tw"><table><thead><tr><th>Vence</th><th>Obligación</th><th>Presentación</th><th>Fecha</th></tr></thead><tbody>${rows.map(d=>`<tr><td style="white-space:nowrap">${fAR(d.fecha)}<span class="s">${diaSem(d.fecha)}, ${cuando(diasHasta(d.fecha))}</span></td><td>${esc(d.descripcion)}${d.periodo?`<span class="s">período ${esc(d.periodo)}</span>`:''}</td><td>${presTag(presDeVenc(c,d))}${d.impuesto==='GANANCIAS_PH'?'<span class="s">se controla en Anticipos</span>':''}</td><td>${confTag(d)}${canEdit()?`<br><button class="g sm" style="margin-top:4px" onclick="toggleVerif('${d.id}',${!d.verificado})">${d.verificado?'Desmarcar':'Confirmar fecha'}</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<div class="card" style="color:var(--mut)">No hay vencimientos cargados para este cliente en el período consultado.</div>';
+  const VP=ui.ficha&&ui.ficha.id===c.id?ui.ficha.vp:null,ids=rows.map(d=>d.id);
+  const vpHead=VP?`<th style="white-space:nowrap">En el portal<br><a href="#" class="s" onclick="vpTodos('${c.id}',[${ids.map(i=>`'${i}'`).join(',')}],true);return false">todos</a> · <a href="#" class="s" onclick="vpTodos('${c.id}',[${ids.map(i=>`'${i}'`).join(',')}],false);return false">ninguno</a></th>`:'';
+  return rows.length?`${VP?'<p class="s" style="margin:0 0 8px">Tildá los vencimientos que querés que el cliente vea en su portal. Los que no tildes no le aparecen.</p>':''}<div class="tw"><table><thead><tr>${vpHead}<th>Vence</th><th>Obligación</th><th>Presentación</th><th>Fecha</th></tr></thead><tbody>${rows.map(d=>`<tr>${VP?`<td style="text-align:center"><input type="checkbox" ${VP.has(d.id)?'checked':''} onchange="vpToggle('${c.id}','${d.id}',this.checked)" aria-label="Mostrar en el portal"></td>`:''}<td style="white-space:nowrap">${fAR(d.fecha)}<span class="s">${diaSem(d.fecha)}, ${cuando(diasHasta(d.fecha))}</span></td><td>${esc(d.descripcion)}${d.periodo?`<span class="s">período ${esc(d.periodo)}</span>`:''}</td><td>${presTag(presDeVenc(c,d))}${d.impuesto==='GANANCIAS_PH'?'<span class="s">se controla en Anticipos</span>':''}</td><td>${confTag(d)}${canEdit()?`<br><button class="g sm" style="margin-top:4px" onclick="toggleVerif('${d.id}',${!d.verificado})">${d.verificado?'Desmarcar':'Confirmar fecha'}</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<div class="card" style="color:var(--mut)">No hay vencimientos cargados para este cliente en el período consultado.</div>';
+}
+async function vpToggle(cid,did,on){
+  const f=ui.ficha;if(!f||!f.vp)return;
+  const r=on?await sb.from('client_venc_portal').upsert({client_id:cid,deadline_id:did,created_by:me.id},{onConflict:'client_id,deadline_id'}):await sb.from('client_venc_portal').delete().eq('client_id',cid).eq('deadline_id',did);
+  if(r.error){flash(errTxt(r.error),'err');draw();return}
+  on?f.vp.add(did):f.vp.delete(did);
+}
+async function vpTodos(cid,ids,on){
+  const f=ui.ficha;if(!f||!f.vp||!ids.length)return;
+  const r=on?await sb.from('client_venc_portal').upsert(ids.map(d=>({client_id:cid,deadline_id:d,created_by:me.id})),{onConflict:'client_id,deadline_id'}):await sb.from('client_venc_portal').delete().eq('client_id',cid).in('deadline_id',ids);
+  if(r.error){flash(errTxt(r.error),'err');draw();return}
+  ids.forEach(d=>on?f.vp.add(d):f.vp.delete(d));flash(on?'Ahora el cliente los ve en su portal.':'Ya no los ve en su portal.');draw();
 }
 function vVenc(){
   const n=Number(ui.vdias),sel=ui.vcli;
